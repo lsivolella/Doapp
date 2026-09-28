@@ -1,16 +1,9 @@
 # Artefatos do projeto
 
-Este diretório mantém os artefatos do projeto. 
+Artefatos produzidos pela equipe durante o semestre.
 
+* **[personas.md](personas.md)**: as quatro personas usadas como referência no projeto (dois doadores e dois receptores).
+* **[proposta-de-valor.md](proposta-de-valor.md)**: tarefas, dores e ganhos dos dois segmentos de usuários (doadores e receptores).
+* **[requisitos.md](requisitos.md)**: requisitos funcionais e não funcionais do Doapp.
 
-Liste os artefatos produzidos, com suas localizações e descrição do conteúdo.
-
-Por exemplo, pode-se criar um diretório "atas", que seria descrito da seguinte forma:
-* `/atas`
-	* **Ata_xx_ago_20xx.docx**: Ata de reunião do dia xx de agosto de 20xx.
-
-Pode-se também criar um diretório "canvas", que seria descrito da seguinte forma:
-* `/canvas`
-	* **BusinessModelCanvas.pdf**: Canvas do modelo de negócios.
-
-Assim, sucessivamente para outros artefatos como `processos` e `DER`, etc.
+Os próximos artefatos, como o modelo de dados de objetos e os protótipos de tela, serão adicionados aqui conforme as sprints avançarem.
