@@ -44,6 +44,11 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.NOT_FOUND, "Endereço não encontrado.");
     }
 
+    @ExceptionHandler(NaoAutenticadoException.class)
+    public ResponseEntity<ErroResposta> naoAutenticado(NaoAutenticadoException ex) {
+        return responder(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
     @ExceptionHandler(AcessoNegadoException.class)
     public ResponseEntity<ErroResposta> acessoNegado(AcessoNegadoException ex) {
         return responder(HttpStatus.FORBIDDEN, ex.getMessage());
