@@ -1,0 +1,66 @@
+package br.pucminas.doapp.exception;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
+
+/** Converte as exceções da aplicação no formato padronizado {@link ErroResposta}. */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErroResposta> validacao(MethodArgumentNotValidException ex) {
+        List<CampoInvalido> campos = ex.getBindingResult().getFieldErrors().stream()
+                .map(erro -> new CampoInvalido(erro.getField(), erro.getDefaultMessage()))
+                .toList();
+        var corpo = new ErroResposta(400, "Dados inválidos", "Confira os campos destacados e tente de novo.", campos);
+        return ResponseEntity.badRequest().body(corpo);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErroResposta> corpoInvalido(HttpMessageNotReadableException ex) {
+        return responder(HttpStatus.BAD_REQUEST, "Não foi possível ler os dados enviados.");
+    }
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<ErroResposta> naoEncontrado(RecursoNaoEncontradoException ex) {
+        return responder(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErroResposta> rotaInexistente(NoResourceFoundException ex) {
+        return responder(HttpStatus.NOT_FOUND, "Endereço não encontrado.");
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<ErroResposta> acessoNegado(AcessoNegadoException ex) {
+        return responder(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<ErroResposta> conflito(ConflitoException ex) {
+        return responder(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErroResposta> inesperado(Exception ex) {
+        log.error("Erro inesperado", ex);
+        return responder(HttpStatus.INTERNAL_SERVER_ERROR, "Algo deu errado do nosso lado. Tente de novo em instantes.");
+    }
+
+    private ResponseEntity<ErroResposta> responder(HttpStatus status, String mensagem) {
+        return ResponseEntity.status(status).body(ErroResposta.de(status.value(), status.getReasonPhrase(), mensagem));
+    }
+}
