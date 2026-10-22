@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: doapp
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/doapp}
+  data:
+    mongodb:
+      auto-index-creation: true
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+doapp:
+  cors:
+    origens-permitidas: ${CORS_ORIGENS:http://localhost:5173}
