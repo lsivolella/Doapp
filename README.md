@@ -33,6 +33,8 @@ O projeto está alinhado ao ODS 11 (Cidades e Comunidades Sustentáveis) e é de
 
 As tarefas são acompanhadas no [quadro do projeto no GitHub](https://github.com/orgs/ICEI-PUC-Minas-PPLES-TI/projects/905), dividido nas colunas Backlog, A fazer, Em andamento, Em revisão e Concluído.
 
+O fluxo de trabalho com Git (uma branch por tarefa e Pull Request para a `main`) está descrito no [CONTRIBUTING.md](CONTRIBUTING.md), e o padrão das mensagens de commit no [COMMITS.md](COMMITS.md).
+
 O semestre está dividido em três sprints:
 
 | Sprint | Período | Foco |
