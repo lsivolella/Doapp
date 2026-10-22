@@ -22,3 +22,30 @@ Thumbs.db
 
 # Arquivos locais
 CLAUDE.md
+
+# Java / Spring Boot
+target/
+.gradle/
+*.class
+*.jar
+*.war
+!gradle/wrapper/gradle-wrapper.jar
+HELP.md
+
+# Spring: configurações locais e segredos
+application-local.*
+application-secret*.*
+
+# IDEs (Java)
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.sts4-cache/
+.springBeans
+nbproject/
+
+# Claude Code (local)
+.claude/settings.local.json
