@@ -1,10 +1,15 @@
+import { Route, Routes } from 'react-router';
+
+import ThemeDisplay from '@/pages/ThemeDisplay';
+import Home from './pages/Home';
 
 function App() {
 
   return (
-    <>
-      <p className="text-2xl font-bold">Bem-vindos ao Doapp!</p>
-    </>
+    <Routes>
+      <Route path='/' element={<Home />} />
+      <Route path='/theme' element={<ThemeDisplay />} />
+    </Routes>
   );
 }
 
