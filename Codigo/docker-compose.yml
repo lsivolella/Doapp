@@ -1,0 +1,34 @@
+# Sobe o Doapp completo para desenvolvimento: banco, API e front-end.
+# Uso: docker compose up --build   (a partir da pasta Codigo/)
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-dados:/data/db
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      # Para usar o MongoDB Atlas, defina MONGODB_URI no arquivo .env
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/doapp}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:5173}
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_PROXY: http://backend:8080
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+
+volumes:
+  mongo-dados:
