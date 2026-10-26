@@ -1,4 +1,8 @@
 import { useCategorias } from '@/hooks/useCategorias';
+import { Route, Routes } from 'react-router';
+
+import ThemeDisplay from '@/pages/ThemeDisplay';
+import Home from './pages/Home';
 
 // Página inicial provisória da base técnica (#10): confirma que o front-end conversa com a API.
 // O layout definitivo e a Home entram com a issue #15.
@@ -33,6 +37,10 @@ function App() {
         )}
       </section>
     </main>
+    <Routes>
+      <Route path='/' element={<Home />} />
+      <Route path='/theme' element={<ThemeDisplay />} />
+    </Routes>
   );
 }
 
