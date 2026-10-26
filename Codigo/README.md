@@ -85,6 +85,18 @@ curl http://localhost:8080/actuator/health   # {"status":"UP"}
 curl http://localhost:8080/api/categorias    # lista de categorias
 ```
 
+### Só o front-end, sem Docker
+
+Com a API rodando (veja acima), em outro terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+O site abre em http://localhost:5173. As chamadas para `/api` são encaminhadas para a API em `http://localhost:8080`, então não é preciso configurar CORS nem endereço em desenvolvimento. Scripts, estrutura de pastas e como chamar a API estão no [README do front-end](frontend/README.md).
+
 ### Testes da API
 
 ```bash

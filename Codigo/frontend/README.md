@@ -1,75 +1,67 @@
-# React + TypeScript + Vite
+# Front-end do Doapp
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web do Doapp, feita com React 19, TypeScript, Vite e Tailwind CSS 4.
 
-Currently, two official plugins are available:
+## Como rodar
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Pré-requisito: Node.js 22.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+O site abre em http://localhost:5173. As chamadas para `/api` são encaminhadas para a API Spring Boot em `http://localhost:8080`, então suba a API antes (veja o [README da pasta Codigo](../README.md)). Sem a API, a página mostra uma mensagem de erro no lugar dos dados.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento com recarga automática |
+| `npm run build` | Confere os tipos e gera a versão de produção em `dist/` |
+| `npm run lint` | Verifica o código com o ESLint |
+| `npm run preview` | Serve localmente a versão gerada pelo build |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estrutura
 
 ```
+src/
+├── main.tsx              ponto de entrada
+├── App.tsx               página inicial (provisória)
+├── global.css            Tailwind e estilos globais
+├── services/
+│   ├── api.ts            cliente HTTP único para a API
+│   └── categorias.ts     chamadas de categorias
+├── hooks/
+│   └── useCategorias.ts  carrega as categorias com estado de carregamento e erro
+├── components/           componentes reutilizáveis
+└── assets/               imagens e ícones
+```
+
+Use o alias `@/` para importar a partir de `src/`, por exemplo `import { api } from '@/services/api'`.
+
+## Falando com a API
+
+Toda chamada à API passa pela função `api` de `src/services/api.ts`:
+
+```ts
+import { api, ApiError } from '@/services/api';
+
+try {
+  const doacao = await api<Doacao>('/doacoes', { method: 'POST', body: dados });
+} catch (e) {
+  if (e instanceof ApiError) {
+    e.message;                  // mensagem para mostrar ao usuário
+    e.erroDoCampo('titulo');    // mensagem de um campo específico, para mostrar junto ao input
+  }
+}
+```
+
+- O corpo é enviado como JSON e a resposta já volta convertida.
+- Erros da API viram `ApiError` com a mensagem e os campos inválidos, no formato padronizado do back-end.
+- Depois do login, chame `definirToken(token)` para que as próximas chamadas levem o cabeçalho `Authorization`.
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `VITE_API_URL` | Endereço da API em produção (ex.: `https://api.doapp.com`). Em desenvolvimento fica vazia e o proxy do Vite cuida disso. |
+| `VITE_API_PROXY` | Destino do proxy `/api` no servidor de desenvolvimento. Padrão `http://localhost:8080`; no Docker Compose aponta para o serviço `backend`. |

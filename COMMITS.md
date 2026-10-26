@@ -36,7 +36,7 @@ O Doapp adota o padrão [Conventional Commits](https://www.conventionalcommits.o
 
 | Escopo      | Área                                   |
 | ----------- | -------------------------------------- |
-| `frontend`  | App React Native/Expo (`Codigo/frontend`) |
+| `frontend`  | App React + Vite (`Codigo/frontend`) |
 | `backend`   | API Java Spring Boot (`Codigo/backend`)   |
 | `artefatos` | Personas, requisitos, proposta de valor |
 | `docs`      | Documentação do projeto                |

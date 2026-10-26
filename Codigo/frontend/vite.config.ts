@@ -14,4 +14,10 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, 'src'),
     },
   },
+  server: {
+    // Em desenvolvimento, /api vai para a API Spring Boot (no Docker Compose o endereço vem de VITE_API_PROXY)
+    proxy: {
+      '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8080',
+    },
+  },
 });
