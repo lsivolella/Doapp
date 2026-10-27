@@ -1,0 +1,38 @@
+import type { ComponentType } from 'react';
+
+type Etapa = {
+  titulo: string;
+  descricao: string;
+  /** Dicas da coluna lateral; a revisão não tem lateral. */
+  dicas?: string[];
+  /** Campos da etapa; entram nos passos 11 a 15 do guia. */
+  Conteudo?: ComponentType;
+};
+
+/** Textos de cada etapa do assistente, na ordem de ETAPAS. */
+export const CONTEUDO_ETAPAS: Etapa[] = [
+  {
+    titulo: 'Como se chama o seu item?',
+    descricao: 'Dê um nome claro, conte como ele é e adicione fotos.',
+    dicas: ['Use boa iluminação e um fundo neutro.', 'Mostre detalhes e possíveis defeitos.'],
+  },
+  {
+    titulo: 'Em que categoria ele se encaixa?',
+    descricao: 'Categorias e tags ajudam o item a aparecer nas buscas e nas sugestões de quem precisa.',
+    dicas: ['Escolha a categoria mais específica possível.', 'Tags também ajudam a encontrar pedidos parecidos.'],
+  },
+  {
+    titulo: 'Condição e entrega',
+    descricao: 'Conte em que estado o item está e como prefere fazer a entrega.',
+    dicas: ['Ser honesto sobre a condição gera confiança.', 'Ponto de encontro em local público é a opção mais segura.'],
+  },
+  {
+    titulo: 'Onde o item está?',
+    descricao: 'Informe só o bairro. Ele é usado para mostrar a distância aproximada para quem procura.',
+    dicas: ['A distância é sempre aproximada para quem vê o anúncio.', 'Combine o local exato só pelo chat.'],
+  },
+  {
+    titulo: 'Revise e publique',
+    descricao: 'Confira como o anúncio vai aparecer. Você pode editar qualquer parte antes de publicar.',
+  },
+];

@@ -14,7 +14,7 @@ const variantes: Record<ButtonVariant, string> = {
  */
 export function buttonClasses(variant: ButtonVariant = 'primary', className?: string) {
     return clsx(
-        'inline-flex items-center justify-center gap-2 text-button transition',
+        'inline-flex items-center justify-center gap-2 whitespace-nowrap text-button transition',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         'disabled:cursor-not-allowed disabled:opacity-50',
         variantes[variant],

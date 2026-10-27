@@ -30,7 +30,7 @@ function ConfirmDialog({ open, title, description, onCancel, children }: Confirm
                 evento.preventDefault();
                 onCancel();
             }}
-            className='m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl bg-surface p-6 text-foreground shadow-xl backdrop:bg-foreground/40'
+            className='m-auto w-[min(34rem,calc(100%-2rem))] rounded-2xl bg-surface p-6 text-foreground shadow-xl backdrop:bg-foreground/40'
         >
             <h2 id={`${id}-titulo`} className='text-title-3 leading-tight'>{title}</h2>
             {description && <div id={`${id}-descricao`} className='mt-3 text-body-l leading-snug text-muted'>{description}</div>}
