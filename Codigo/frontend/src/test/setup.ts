@@ -8,3 +8,11 @@ import { afterEach } from 'vitest';
 afterEach(() => {
     cleanup();
 });
+
+// O jsdom ainda não implementa os métodos do <dialog>.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
+    this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+    this.open = false;
+};
