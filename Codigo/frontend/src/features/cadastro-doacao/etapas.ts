@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 
+import EtapaCategorias from './campos/EtapaCategorias';
 import EtapaNomeMidia from './campos/EtapaNomeMidia';
 
 type Etapa = {
@@ -23,6 +24,7 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
     titulo: 'Em que categoria ele se encaixa?',
     descricao: 'Categorias e tags ajudam o item a aparecer nas buscas e nas sugestões de quem precisa.',
     dicas: ['Escolha a categoria mais específica possível.', 'Tags também ajudam a encontrar pedidos parecidos.'],
+    Conteudo: EtapaCategorias,
   },
   {
     titulo: 'Condição e entrega',
