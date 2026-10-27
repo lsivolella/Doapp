@@ -4,7 +4,7 @@ import AppHeader from '@/components/AppHeader/AppHeader';
 
 function MainLayout() {
     return (
-        <div className="px-20 py-5">
+        <div className="px-4 py-5 md:px-10 lg:px-20">
             <AppHeader />
             <main>
                 <Outlet />
