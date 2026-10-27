@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import EtapaCategorias from './campos/EtapaCategorias';
 import EtapaDetalhes from './campos/EtapaDetalhes';
+import EtapaLocalizacao from './campos/EtapaLocalizacao';
 import EtapaNomeMidia from './campos/EtapaNomeMidia';
 
 type Etapa = {
@@ -37,6 +38,7 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
     titulo: 'Onde o item está?',
     descricao: 'Informe só o bairro. Ele é usado para mostrar a distância aproximada para quem procura.',
     dicas: ['A distância é sempre aproximada para quem vê o anúncio.', 'Combine o local exato só pelo chat.'],
+    Conteudo: EtapaLocalizacao,
   },
   {
     titulo: 'Revise e publique',
