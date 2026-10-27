@@ -1,6 +1,7 @@
 package br.pucminas.doapp.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,9 @@ import br.pucminas.doapp.repository.CategoriaRepository;
 
 @Service
 public class CategoriaService {
+
+    /** Categoria cujos itens exigem validade (ou a marcação de não perecível). */
+    public static final String ALIMENTOS = "Alimentos";
 
     /** Categorias criadas na primeira vez que a API sobe. */
     static final List<String> CATEGORIAS_INICIAIS = List.of(
@@ -25,7 +29,7 @@ public class CategoriaService {
             "Eletrônicos",
             "Utensílios de cozinha",
             "Cama, mesa e banho",
-            "Alimentos",
+            ALIMENTOS,
             "Higiene e limpeza",
             "Outros");
 
@@ -44,6 +48,11 @@ public class CategoriaService {
     public Categoria buscar(String id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria não encontrada."));
+    }
+
+    /** Como {@link #buscar(String)}, mas sem erro: para quem precisa tratar a categoria inexistente. */
+    public Optional<Categoria> procurar(String id) {
+        return id == null ? Optional.empty() : repository.findById(id);
     }
 
     /** Cria só as categorias iniciais que ainda não existem; pode rodar várias vezes. */
