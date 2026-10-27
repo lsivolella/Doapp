@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import type { NavLinkProps } from 'react-router';
-import { NavLink } from 'react-router/internal/react-server-client';
+import { NavLink, type NavLinkProps } from 'react-router';
 
 interface NavButtonProps extends Omit<NavLinkProps, 'children'> {
     icon: ReactNode;
