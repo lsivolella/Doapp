@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react';
 
+import EtapaNomeMidia from './campos/EtapaNomeMidia';
+
 type Etapa = {
   titulo: string;
   descricao: string;
@@ -15,6 +17,7 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
     titulo: 'Como se chama o seu item?',
     descricao: 'Dê um nome claro, conte como ele é e adicione fotos.',
     dicas: ['Use boa iluminação e um fundo neutro.', 'Mostre detalhes e possíveis defeitos.'],
+    Conteudo: EtapaNomeMidia,
   },
   {
     titulo: 'Em que categoria ele se encaixa?',
