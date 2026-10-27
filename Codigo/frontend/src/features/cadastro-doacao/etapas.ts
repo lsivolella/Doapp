@@ -4,13 +4,14 @@ import EtapaCategorias from './campos/EtapaCategorias';
 import EtapaDetalhes from './campos/EtapaDetalhes';
 import EtapaLocalizacao from './campos/EtapaLocalizacao';
 import EtapaNomeMidia from './campos/EtapaNomeMidia';
+import EtapaRevisao from './campos/EtapaRevisao';
 
 type Etapa = {
   titulo: string;
   descricao: string;
   /** Dicas da coluna lateral; a revisão não tem lateral. */
   dicas?: string[];
-  /** Campos da etapa; entram nos passos 11 a 15 do guia. */
+  /** Campos da etapa. */
   Conteudo?: ComponentType;
 };
 
@@ -43,5 +44,6 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
   {
     titulo: 'Revise e publique',
     descricao: 'Confira como o anúncio vai aparecer. Você pode editar qualquer parte antes de publicar.',
+    Conteudo: EtapaRevisao,
   },
 ];
