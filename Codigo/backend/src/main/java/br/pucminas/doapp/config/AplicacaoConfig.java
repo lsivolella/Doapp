@@ -1,0 +1,21 @@
+package br.pucminas.doapp.config;
+
+import java.time.Clock;
+import java.time.ZoneId;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/** Configurações gerais da aplicação. */
+@Configuration
+@EnableConfigurationProperties(DoacaoProperties.class)
+public class AplicacaoConfig {
+
+    /** Relógio no fuso da aplicação; os serviços usam este bean em vez de {@code Instant.now()} para serem testáveis. */
+    @Bean
+    Clock relogio(@Value("${doapp.fuso-horario}") ZoneId fuso) {
+        return Clock.system(fuso);
+    }
+}
