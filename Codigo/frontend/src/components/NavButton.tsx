@@ -4,7 +4,7 @@ import { NavLink } from 'react-router/internal/react-server-client';
 
 interface NavButtonProps extends Omit<NavLinkProps, 'children'> {
     icon: ReactNode;
-    label: string;
+    label?: string;
 };
 
 function NavButton({ icon, label, ...props }: NavButtonProps) {
@@ -16,7 +16,7 @@ function NavButton({ icon, label, ...props }: NavButtonProps) {
             }
         >
             {icon}
-            <span className='text-xs'>{label}</span>
+            {label && <span className='text-xs'>{label}</span>}
         </NavLink>
     );
 }

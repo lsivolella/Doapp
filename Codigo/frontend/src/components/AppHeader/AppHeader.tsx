@@ -1,7 +1,7 @@
 import { CirclePlus, House, Menu, MessagesSquare, UserRound } from 'lucide-react';
 
+import NavButton from '../NavButton';
 import Logo from './Logo';
-import NavButton from './NavButton';
 import SearchBar from './SearchBar';
 
 function AppHeader() {
