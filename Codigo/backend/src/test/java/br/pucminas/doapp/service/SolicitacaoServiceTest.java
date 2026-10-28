@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -29,6 +30,7 @@ import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.NaoAutenticadoException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
+import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Solicitacao;
@@ -167,5 +169,72 @@ class SolicitacaoServiceTest {
         assertThatThrownBy(() -> service.editar("s1", requisicao())).isInstanceOf(ConflitoException.class);
         assertThatThrownBy(() -> service.cancelar("s1")).isInstanceOf(ConflitoException.class);
         verify(repository, never()).save(any());
+    }
+
+    @Test
+    void donoAdicionaFotoDeReferencia() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", DONO)));
+        var arquivo = new MockMultipartFile("arquivo", "casaco.jpg", "image/jpeg", new byte[] { 1, 2 });
+        when(armazenamento.salvar("s1", arquivo)).thenReturn(new Foto("f1", "f1.jpg", "image/jpeg", 2));
+
+        var foto = service.adicionarFoto("s1", arquivo);
+
+        assertThat(foto.url()).isEqualTo("/api/fotos/s1/f1.jpg");
+        verify(acesso).garantirDono(DONO);
+        verify(repository).save(any(Solicitacao.class));
+    }
+
+    @Test
+    void naoPassaDoLimiteDeFotos() {
+        Solicitacao comFoto = solicitacao("s1", DONO);
+        comFoto.adicionarFoto(new Foto("f1", "f1.jpg", "image/jpeg", 2));
+        when(repository.findById("s1")).thenReturn(Optional.of(comFoto));
+        var arquivo = new MockMultipartFile("arquivo", "outra.jpg", "image/jpeg", new byte[] { 1 });
+
+        assertThatThrownBy(() -> service.adicionarFoto("s1", arquivo)).isInstanceOf(DadosInvalidosException.class);
+        verify(armazenamento, never()).salvar(any(), any());
+    }
+
+    @Test
+    void apagaOArquivoSeNaoConseguirGravarNoBanco() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", DONO)));
+        var arquivo = new MockMultipartFile("arquivo", "casaco.jpg", "image/jpeg", new byte[] { 1 });
+        when(armazenamento.salvar("s1", arquivo)).thenReturn(new Foto("f1", "f1.jpg", "image/jpeg", 1));
+        when(repository.save(any())).thenThrow(new IllegalStateException("banco fora do ar"));
+
+        assertThatThrownBy(() -> service.adicionarFoto("s1", arquivo)).isInstanceOf(IllegalStateException.class);
+        verify(armazenamento).remover("s1", "f1.jpg");
+    }
+
+    @Test
+    void outraPessoaNaoMexeNaFoto() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", OUTRA_PESSOA)));
+        doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))
+                .when(acesso).garantirDono(OUTRA_PESSOA);
+        var arquivo = new MockMultipartFile("arquivo", "casaco.jpg", "image/jpeg", new byte[] { 1 });
+
+        assertThatThrownBy(() -> service.adicionarFoto("s1", arquivo)).isInstanceOf(AcessoNegadoException.class);
+        assertThatThrownBy(() -> service.removerFoto("s1", "f1")).isInstanceOf(AcessoNegadoException.class);
+        verify(armazenamento, never()).salvar(any(), any());
+        verify(armazenamento, never()).remover(any(), any());
+    }
+
+    @Test
+    void donoRemoveAFotoEOArquivo() {
+        Solicitacao comFoto = solicitacao("s1", DONO);
+        comFoto.adicionarFoto(new Foto("f1", "f1.jpg", "image/jpeg", 2));
+        when(repository.findById("s1")).thenReturn(Optional.of(comFoto));
+
+        service.removerFoto("s1", "f1");
+
+        assertThat(comFoto.getFotosReferencia()).isEmpty();
+        verify(armazenamento).remover("s1", "f1.jpg");
+    }
+
+    @Test
+    void removerFotoInexistenteDevolve404() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", DONO)));
+
+        assertThatThrownBy(() -> service.removerFoto("s1", "nao-existe")).isInstanceOf(RecursoNaoEncontradoException.class);
     }
 }
