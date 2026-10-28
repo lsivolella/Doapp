@@ -41,4 +41,15 @@ class SolicitacaoTest {
 
         assertThatThrownBy(() -> solicitacao.cancelar(DEPOIS)).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void adicionaERemoveFotoDeReferencia() {
+        var solicitacao = new Solicitacao("usuario-1", AGORA);
+        var foto = new Foto("f1", "f1.jpg", "image/jpeg", 100);
+        solicitacao.adicionarFoto(foto);
+
+        assertThat(solicitacao.removerFoto("nao-existe")).isNull();
+        assertThat(solicitacao.removerFoto("f1")).isEqualTo(foto);
+        assertThat(solicitacao.getFotosReferencia()).isEmpty();
+    }
 }
