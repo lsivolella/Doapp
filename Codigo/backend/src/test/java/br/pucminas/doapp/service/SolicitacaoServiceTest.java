@@ -34,6 +34,7 @@ import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
+import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 @ExtendWith(MockitoExtension.class)
 class SolicitacaoServiceTest {
@@ -48,6 +49,9 @@ class SolicitacaoServiceTest {
     private CategoriaService categorias;
 
     @Mock
+    private ArmazenamentoFotos armazenamento;
+
+    @Mock
     private ControleAcessoService acesso;
 
     private SolicitacaoService service;
@@ -55,7 +59,7 @@ class SolicitacaoServiceTest {
     @BeforeEach
     void criarServico() {
         var regras = new RegrasSolicitacao(PROPRIEDADES, categorias);
-        service = new SolicitacaoService(repository, regras, categorias, acesso, RELOGIO);
+        service = new SolicitacaoService(repository, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(acesso.ehDono(DONO)).thenReturn(true);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
