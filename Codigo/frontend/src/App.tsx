@@ -23,10 +23,10 @@ function App() {
         <Route path='/adicionar/item/:id/publicado' element={<ItemPublicado />} />
         {/* Provisória: a página da doação é de outra task. */}
         <Route path='/doacoes/:id' element={<EmConstrucao />} />
-        <Route path='/pedidos/novo' element={<NovaSolicitacao />} />
+        <Route path='/adicionar/pedido' element={<NovaSolicitacao />} />
+        <Route path='/adicionar/pedido/:id/publicado' element={<PedidoPublicado />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
         <Route path='/pedidos/:id/editar' element={<EditarSolicitacao />} />
-        <Route path='/pedidos/:id/publicado' element={<PedidoPublicado />} />
       </Route>
       <Route path='/theme' element={<ThemeDisplay />} />
     </Routes>

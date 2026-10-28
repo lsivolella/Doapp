@@ -4,17 +4,18 @@ import FormularioSolicitacao from '@/features/solicitacao/FormularioSolicitacao'
 import { FORMULARIO_VAZIO } from '@/features/solicitacao/formulario';
 import { cadastrarSolicitacao } from '@/services/solicitacoes';
 
+/** Cadastro de pedido (`/adicionar/pedido`). */
 function NovaSolicitacao() {
     const navigate = useNavigate();
 
     return (
         <FormularioSolicitacao
-            modo="cadastro"
+            modo='cadastro'
             inicial={FORMULARIO_VAZIO}
-            saidaPara="/"
+            saidaPara='/adicionar'
             aoEnviar={async (dados) => {
                 const criada = await cadastrarSolicitacao(dados);
-                navigate(`/pedidos/${criada.id}/publicado`);
+                navigate(`/adicionar/pedido/${criada.id}/publicado`);
             }}
         />
     );

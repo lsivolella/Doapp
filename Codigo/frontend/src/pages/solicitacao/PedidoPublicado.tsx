@@ -1,52 +1,64 @@
-import { Check } from 'lucide-react';
+import { HandHeart, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
-import { botaoPrimario, botaoSecundario, linkTexto } from '@/features/solicitacao/estilos';
+import { buttonClasses } from '@/components/Button/buttonStyles';
+import InfoBanner from '@/components/InfoBanner';
+import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 
+/** Confirmação depois de publicar (`/adicionar/pedido/:id/publicado`), no mesmo formato do ItemPublicado. */
 function PedidoPublicado() {
     const { id } = useParams();
-    const { solicitacao } = useSolicitacao(id);
+    const { solicitacao, carregando, erro } = useSolicitacao(id);
+
+    if (carregando) {
+        return (
+            <p role='status' className='flex items-center justify-center gap-2 py-16 text-body-l text-muted'>
+                <LoaderCircle size={20} className='animate-spin' aria-hidden />
+                Carregando…
+            </p>
+        );
+    }
+    if (erro || !solicitacao) {
+        return <AvisoPagina titulo='Algo deu errado' mensagem={erro ?? undefined} voltarPara='/adicionar' textoVoltar='Voltar para Adicionar' />;
+    }
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10 md:px-6 md:py-16 lg:flex-row lg:items-start lg:gap-12">
-            <section className="flex flex-1 flex-col items-start gap-6">
-                <span className="flex size-20 items-center justify-center rounded-full bg-highlight">
-                    <Check className="size-10" strokeWidth={2.5} aria-hidden />
+        <div className='mx-auto grid max-w-5xl items-start gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]'>
+            <section className='flex flex-col gap-6'>
+                <span className='flex size-20 items-center justify-center rounded-full bg-accent/15 text-accent' aria-hidden>
+                    <HandHeart size={40} />
                 </span>
-                <div className="flex flex-col gap-3">
-                    <h1 className="text-title-2 leading-tight md:text-display">Seu pedido está no ar!</h1>
-                    <p className="text-body-l leading-relaxed text-muted md:text-subtitle-l md:font-normal">
-                        Pessoas perto de você já podem ver do que você precisa. Quando alguém oferecer ajuda, vocês
-                        conversam pelo Doapp, sem expor seus contatos.
+                <div className='flex flex-col gap-3'>
+                    <h1 className='text-title-1 leading-tight'>Pedido publicado!</h1>
+                    <p className='text-body-l leading-snug'>
+                        Pessoas próximas já podem ver do que você precisa. Quando alguém oferecer ajuda, vocês conversam
+                        pelo Doapp, sem expor seus contatos.
                     </p>
                 </div>
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                    <Link to={`/pedidos/${id}`} className={botaoPrimario}>
-                        Ver meu pedido
-                    </Link>
-                    <Link to="/pedidos/novo" className={botaoSecundario}>
-                        Fazer outro pedido
-                    </Link>
+
+                <div className='flex flex-col gap-3 sm:flex-row'>
+                    <Link to={`/pedidos/${solicitacao.id}`} className={buttonClasses('outline')}>Ver meu pedido</Link>
+                    <Link to='/adicionar/pedido' className={buttonClasses('primary')}>Cadastrar outro pedido</Link>
                 </div>
-                <Link to="/" className={linkTexto}>
-                    Voltar para o início
-                </Link>
+
+                <InfoBanner title='Você pode mudar de ideia' icon={<ShieldCheck size={18} />}>
+                    Enquanto o pedido estiver aberto, você pode editá-lo ou cancelá-lo na página do pedido.
+                </InfoBanner>
             </section>
 
-            {solicitacao && (
-                <aside className="flex flex-col gap-3 lg:w-96">
-                    <h2 className="text-subtitle">Assim seu pedido aparece</h2>
-                    <SolicitacaoCard
-                        titulo={solicitacao.titulo}
-                        descricao={solicitacao.descricao}
-                        nomeCategoria={solicitacao.categoria?.nome}
-                        urgencia={solicitacao.urgencia}
-                        localizacao={solicitacao.localizacao}
-                    />
-                </aside>
-            )}
+            <aside aria-labelledby='previa-publicada' className='flex flex-col gap-3 rounded-2xl border border-border/15 bg-surface p-5'>
+                <h2 id='previa-publicada' className='text-subtitle'>Pré-visualização</h2>
+                <p className='text-caption text-muted'>Assim seu pedido aparece para outras pessoas.</p>
+                <SolicitacaoCard
+                    titulo={solicitacao.titulo}
+                    descricao={solicitacao.descricao}
+                    nomeCategoria={solicitacao.categoria?.nome}
+                    urgencia={solicitacao.urgencia}
+                    localizacao={solicitacao.localizacao}
+                />
+            </aside>
         </div>
     );
 }
