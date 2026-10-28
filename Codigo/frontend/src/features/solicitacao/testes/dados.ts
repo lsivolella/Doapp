@@ -14,6 +14,7 @@ export function solicitacao(campos: Partial<Solicitacao> = {}): Solicitacao {
     categoria: ROUPAS,
     urgencia: 'ALTA',
     localizacao: { bairro: 'Ipiranga', cidade: 'Belo Horizonte' },
+    fotos: [],
     situacao: 'ABERTA',
     dataCadastro: '2026-10-28T15:00:00Z',
     atualizadaEm: '2026-10-28T15:00:00Z',

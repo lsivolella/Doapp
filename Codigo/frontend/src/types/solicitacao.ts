@@ -1,6 +1,6 @@
 import type { Categoria } from '@/services/categorias';
 
-import type { Localizacao } from './doacao';
+import type { Foto, Localizacao } from './doacao';
 
 export type Urgencia = 'BAIXA' | 'MEDIA' | 'ALTA';
 
@@ -17,6 +17,8 @@ export type Solicitacao = {
   categoria: Categoria | null;
   urgencia: Urgencia;
   localizacao: Localizacao | null;
+  /** Foto de referência opcional (no máximo uma). */
+  fotos: Foto[];
   situacao: SituacaoSolicitacao;
   dataCadastro: string;
   atualizadaEm: string;
