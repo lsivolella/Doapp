@@ -12,7 +12,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /** Configurações gerais da aplicação. */
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties(DoacaoProperties.class)
+@EnableConfigurationProperties({ DoacaoProperties.class, SolicitacaoProperties.class })
 public class AplicacaoConfig {
 
     /** Relógio no fuso da aplicação; os serviços usam este bean em vez de {@code Instant.now()} para serem testáveis. */
