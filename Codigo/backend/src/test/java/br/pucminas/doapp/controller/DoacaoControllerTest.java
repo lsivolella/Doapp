@@ -41,6 +41,8 @@ import br.pucminas.doapp.model.Condicao;
 import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.repository.TokenRevogadoRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.DoacaoService;
 
 @WebMvcTest(DoacaoController.class)
@@ -52,6 +54,14 @@ class DoacaoControllerTest {
 
     @MockitoBean
     private DoacaoService service;
+
+    /** Usado pelo JwtDecoder do SecurityConfig para recusar tokens encerrados pelo logout. */
+    @MockitoBean
+    private TokenRevogadoRepository tokensRevogados;
+
+    /** Usado pelo JwtDecoder para conferir se a sessão do token ainda vale. */
+    @MockitoBean
+    private UsuarioRepository usuarios;
 
     @Test
     @WithMockUser

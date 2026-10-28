@@ -19,6 +19,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import br.pucminas.doapp.config.SecurityConfig;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
+import br.pucminas.doapp.repository.TokenRevogadoRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 @WebMvcTest(FotoController.class)
@@ -30,6 +32,14 @@ class FotoControllerTest {
 
     @MockitoBean
     private ArmazenamentoFotos armazenamento;
+
+    /** Usado pelo JwtDecoder do SecurityConfig para recusar tokens encerrados pelo logout. */
+    @MockitoBean
+    private TokenRevogadoRepository tokensRevogados;
+
+    /** Usado pelo JwtDecoder para conferir se a sessão do token ainda vale. */
+    @MockitoBean
+    private UsuarioRepository usuarios;
 
     @Test
     void fotoEhPublicaComTipoECache() throws Exception {
