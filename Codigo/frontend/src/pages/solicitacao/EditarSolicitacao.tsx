@@ -1,8 +1,8 @@
 import { useNavigate, useParams } from 'react-router';
 
-import AvisoPagina from '@/components/solicitacao/AvisoPagina';
-import FormularioSolicitacao from '@/components/solicitacao/FormularioSolicitacao';
-import { formularioDe } from '@/components/solicitacao/formulario';
+import AvisoPagina from '@/features/solicitacao/AvisoPagina';
+import FormularioSolicitacao from '@/features/solicitacao/FormularioSolicitacao';
+import { formularioDe } from '@/features/solicitacao/formulario';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 import { editarSolicitacao } from '@/services/solicitacoes';
 

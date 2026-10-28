@@ -1,8 +1,8 @@
 import { Check } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 
-import { botaoPrimario, botaoSecundario, linkTexto } from '@/components/solicitacao/estilos';
-import SolicitacaoCard from '@/components/solicitacao/SolicitacaoCard';
+import { botaoPrimario, botaoSecundario, linkTexto } from '@/features/solicitacao/estilos';
+import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 
 function PedidoPublicado() {

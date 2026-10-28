@@ -1,11 +1,11 @@
 import { Clock, MapPin, MessageCircle, Pencil, ShieldCheck } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router';
 
-import AvisoPagina from '@/components/solicitacao/AvisoPagina';
-import CancelarSolicitacao from '@/components/solicitacao/CancelarSolicitacao';
-import { botaoPrimario } from '@/components/solicitacao/estilos';
-import { tempoDesde, textoLocalizacao } from '@/components/solicitacao/formatos';
-import UrgenciaBadge from '@/components/solicitacao/UrgenciaBadge';
+import AvisoPagina from '@/features/solicitacao/AvisoPagina';
+import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
+import { botaoPrimario } from '@/features/solicitacao/estilos';
+import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
+import UrgenciaBadge from '@/features/solicitacao/UrgenciaBadge';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 import type { Solicitacao } from '@/types/solicitacao';
 

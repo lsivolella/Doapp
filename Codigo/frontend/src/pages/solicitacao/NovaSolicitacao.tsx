@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 
-import FormularioSolicitacao from '@/components/solicitacao/FormularioSolicitacao';
-import { FORMULARIO_VAZIO } from '@/components/solicitacao/formulario';
+import FormularioSolicitacao from '@/features/solicitacao/FormularioSolicitacao';
+import { FORMULARIO_VAZIO } from '@/features/solicitacao/formulario';
 import { cadastrarSolicitacao } from '@/services/solicitacoes';
 
 function NovaSolicitacao() {
