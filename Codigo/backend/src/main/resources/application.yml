@@ -1,11 +1,20 @@
 spring:
   application:
     name: doapp
+  profiles:
+    # Sem SPRING_PROFILES_ACTIVE a API sobe no perfil dev, que liga o usuário fixo de desenvolvimento (veja doapp.dev).
+    # Em produção, defina SPRING_PROFILES_ACTIVE=prod.
+    default: dev
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/doapp}
   data:
     mongodb:
       auto-index-creation: true
+  servlet:
+    multipart:
+      # Mantenha max-file-size igual a doapp.doacoes.fotos.tamanho-maximo.
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${PORT:8080}
@@ -21,3 +30,32 @@ management:
 doapp:
   cors:
     origens-permitidas: ${CORS_ORIGENS:http://localhost:5173}
+
+  # Fuso usado para datas como "hoje" (validade) e para o prazo das doações.
+  fuso-horario: America/Sao_Paulo
+
+  # Regras do cadastro de doações. O front-end repete estes limites em src/config/doacao.ts.
+  doacoes:
+    dias-disponivel: 30
+    expiracao-cron: "0 0 3 * * *" # todo dia às 03:00
+    titulo-maximo: 90
+    descricao-maximo: 300
+    tags-maximo: 5
+    fotos:
+      diretorio: ${DOAPP_FOTOS_DIRETORIO:./uploads/fotos}
+      minimo: 1
+      maximo: 10
+      tamanho-maximo: 5MB
+      tipos-permitidos:
+        - image/jpeg
+        - image/png
+        - image/webp
+
+  # >>> USUÁRIO FIXO DE DESENVOLVIMENTO — remover quando a autenticação (#11) entrar <<<
+  # Só é usado no perfil dev: toda requisição sem login passa a ser feita por este usuário.
+  dev:
+    usuario:
+      id: "000000000000000000000001"
+      nome: Pessoa de Desenvolvimento
+      bairro: Ipiranga
+      cidade: Belo Horizonte

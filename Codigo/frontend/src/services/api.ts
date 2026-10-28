@@ -32,17 +32,22 @@ export function definirToken(novoToken: string | null) {
 
 type Opcoes = Omit<RequestInit, 'body'> & { body?: unknown };
 
+/**
+ * Chama a API. Um `body` comum vai como JSON; um `FormData` (envio de arquivos) vai como está,
+ * e o navegador define o `Content-Type` multipart com o separador correto.
+ */
 export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opcoes = {}): Promise<T> {
+  const ehJson = body !== undefined && !(body instanceof FormData);
   let resposta: Response;
   try {
     resposta = await fetch(`${BASE_URL}/api${caminho}`, {
       ...opcoes,
       headers: {
-        ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(ehJson && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: ehJson ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch {
     throw new ApiError(0, 'Não foi possível conectar. Confira sua internet e tente de novo.');

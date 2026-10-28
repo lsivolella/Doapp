@@ -97,14 +97,27 @@ npm run dev
 
 O site abre em http://localhost:5173. As chamadas para `/api` são encaminhadas para a API em `http://localhost:8080`, então não é preciso configurar CORS nem endereço em desenvolvimento. Scripts, estrutura de pastas e como chamar a API estão no [README do front-end](frontend/README.md).
 
-### Testes da API
+### Testes
 
 ```bash
 cd backend
 ./mvnw test
 ```
 
-Os testes não precisam de banco de dados.
+```bash
+cd frontend
+npm test
+```
+
+Nenhum dos dois precisa de banco de dados nem da API rodando.
+
+### Usuário fixo de desenvolvimento
+
+Enquanto a autenticação (#11) não existe, a API sobe no perfil `dev` (o padrão quando `SPRING_PROFILES_ACTIVE` não é definido). Nele, toda requisição sem login é feita por um usuário fixo, configurado no bloco `doapp.dev.usuario` do [`application.yml`](backend/src/main/resources/application.yml). Em produção, use `SPRING_PROFILES_ACTIVE=prod`: sem o perfil `dev`, escrever na API volta a exigir login.
+
+### Fotos das doações
+
+As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a pasta, defina `DOAPP_FOTOS_DIRETORIO`. No Docker Compose elas ficam no volume `fotos-doacoes`. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
 
 ## API
 
@@ -113,9 +126,18 @@ Os testes não precisam de banco de dados.
 | Método | Caminho | Acesso | Descrição |
 |---|---|---|---|
 | GET | `/api/categorias` | público | Lista as categorias em ordem alfabética |
+| GET | `/api/doacoes/rascunho` | logado | Rascunho de doação do usuário (204 se não houver) |
+| POST | `/api/doacoes` | logado | Cria o rascunho (409 se já existir um) |
+| GET | `/api/doacoes/{id}` | público* | Doação publicada; um rascunho só para quem o criou |
+| PUT | `/api/doacoes/{id}` | dono | Atualiza o rascunho |
+| DELETE | `/api/doacoes/{id}` | dono | Descarta o rascunho e as fotos dele |
+| POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) |
+| DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto |
+| POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
+| GET | `/api/fotos/{doacaoId}/{arquivo}` | público | Arquivo da foto |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
-Toda leitura (`GET /api/**`) é pública. Criar, editar ou excluir exige usuário autenticado.
+Toda leitura (`GET /api/**`) é pública. Criar, editar ou excluir exige usuário autenticado. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 ### Formato dos erros
 
@@ -132,17 +154,19 @@ Qualquer erro da API volta no mesmo formato, para o front-end mostrar a mensagem
 
 | Status | Quando |
 |---|---|
-| 400 | Dados inválidos (validação do `@Valid`) |
+| 400 | Dados inválidos (validação do `@Valid` ou regra do serviço) |
 | 401 | Precisa estar logado |
 | 403 | O usuário não é dono do documento |
 | 404 | Recurso ou endereço inexistente |
+| 405 | Método HTTP que o endereço não aceita |
 | 409 | Conflito, como e-mail já cadastrado |
+| 413 | Arquivo enviado acima do tamanho permitido |
 | 500 | Erro inesperado (sem detalhes técnicos na resposta) |
 
-Para devolver esses erros a partir de um service, lance `RecursoNaoEncontradoException`, `AcessoNegadoException`, `ConflitoException` ou `NaoAutenticadoException` (pacote `exception`).
+Para devolver esses erros a partir de um service, lance `DadosInvalidosException` (com os campos), `RecursoNaoEncontradoException`, `AcessoNegadoException`, `ConflitoException`, `ArquivoMuitoGrandeException` ou `NaoAutenticadoException` (pacote `exception`).
 
 ### Como os outros pacotes usam esta base
 
-- **Autenticação (#11):** registrar o filtro de JWT em `config/SecurityConfig` com `http.addFilterBefore(...)`, colocando o id do usuário como nome da `Authentication`. O `PasswordEncoder` (BCrypt) já está disponível para injeção. No front, chamar `definirToken(token)` de `src/services/api.ts` depois do login.
+- **Autenticação (#11):** registrar o filtro de JWT em `config/SecurityConfig` com `http.addFilterBefore(...)`, colocando o id do usuário como nome da `Authentication`, e remover o pacote `config/dev` e o bloco `doapp.dev` do `application.yml` (os pontos estão marcados com `TODO(#11)`). O `PasswordEncoder` (BCrypt) já está disponível para injeção. No front, chamar `definirToken(token)` de `src/services/api.ts` depois do login.
 - **Doações, solicitações e conta (#12, #13, #14):** antes de alterar um documento, chamar `controleAcessoService.garantirDono(donoId)`. Ele devolve 401 se não houver login e 403 se o usuário não for o dono (F46).
 - **Categorias:** use `CategoriaService.buscar(id)` para validar a categoria de uma doação ou solicitação.

@@ -9,6 +9,7 @@
     --color-accent: var(--theme-accent);
     --color-accent-foreground: var(--theme-accent-foreground);
     --color-highlight: var(--theme-highlight);
+    --color-danger: var(--theme-danger);
 
     --font-display: var(--theme-font-display);
     --font-label: var(--theme-font-label);

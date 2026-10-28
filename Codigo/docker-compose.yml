@@ -16,6 +16,11 @@ services:
       # Para usar o MongoDB Atlas, defina MONGODB_URI no arquivo .env
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/doapp}
       CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:5173}
+      # dev liga o usuário fixo de desenvolvimento (até a autenticação, #11)
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    volumes:
+      # Fotos das doações (doapp.doacoes.fotos.diretorio), preservadas entre reinícios do container
+      - fotos-doacoes:/app/uploads/fotos
     depends_on:
       - mongo
 
@@ -32,3 +37,4 @@ services:
 
 volumes:
   mongo-dados:
+  fotos-doacoes:
