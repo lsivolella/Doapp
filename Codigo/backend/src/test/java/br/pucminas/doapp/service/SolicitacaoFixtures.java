@@ -20,7 +20,7 @@ final class SolicitacaoFixtures {
     static final Instant AGORA = Instant.parse("2026-10-28T15:00:00Z");
     static final Clock RELOGIO = Clock.fixed(AGORA, FUSO);
 
-    static final SolicitacaoProperties PROPRIEDADES = new SolicitacaoProperties(90, 500);
+    static final SolicitacaoProperties PROPRIEDADES = new SolicitacaoProperties(90, 500, 1);
 
     static final Categoria ROUPAS = DoacaoFixtures.categoria("cat-roupas", "Roupas");
 

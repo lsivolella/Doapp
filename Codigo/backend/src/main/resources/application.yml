@@ -38,6 +38,7 @@ doapp:
   solicitacoes:
     titulo-maximo: 90
     descricao-maximo: 500
+    fotos-maximo: 1 # foto de referência opcional; tamanho e tipos seguem doapp.doacoes.fotos
 
   # Regras do cadastro de doações. O front-end repete estes limites em src/config/doacao.ts.
   doacoes:
