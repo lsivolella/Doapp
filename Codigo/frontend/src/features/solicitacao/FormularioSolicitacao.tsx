@@ -1,16 +1,19 @@
-import { ArrowLeft, ArrowRight, CircleAlert } from 'lucide-react';
+import { CircleAlert, ShieldCheck } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 
+import Button from '@/components/Button/Button';
+import { buttonClasses } from '@/components/Button/buttonStyles';
+import InfoBanner from '@/components/InfoBanner';
+import PageHeader from '@/components/PageHeader';
+import ProgressStepper from '@/components/ProgressStepper/ProgressStepper';
 import { useCategorias } from '@/hooks/useCategorias';
 import { ApiError } from '@/services/api';
 import type { SolicitacaoRequisicao } from '@/types/solicitacao';
-import AvisoPrivacidade from './AvisoPrivacidade';
-import { botaoIcone, botaoPrimario, botaoSecundario, linkTexto } from './estilos';
+
 import EtapaCategoriaUrgencia from './EtapaCategoriaUrgencia';
 import EtapaOQuePrecisa from './EtapaOQuePrecisa';
 import EtapaRevisar from './EtapaRevisar';
-import Etapas from './Etapas';
 import {
     errosDaApi,
     errosDaEtapa,
@@ -26,37 +29,33 @@ import SolicitacaoCard from './SolicitacaoCard';
 
 const TEXTOS = {
     cadastro: {
-        titulo: 'Fazer um pedido',
-        sair: 'Sair sem publicar',
+        titulo: 'Cadastrar pedido de doação',
         ultimaEtapa: 'Revisar e publicar',
         pergunta: 'Tudo certo para publicar?',
         enviar: 'Publicar pedido',
-        enviando: 'Publicando…',
     },
     edicao: {
         titulo: 'Editar pedido',
-        sair: 'Sair sem salvar',
         ultimaEtapa: 'Revisar e salvar',
         pergunta: 'Tudo certo para salvar?',
         enviar: 'Salvar alterações',
-        enviando: 'Salvando…',
     },
 };
 
-const AVISO_ERROS = 'Falta pouco: confira o que está destacado abaixo.';
+const AVISO_ERROS = 'Falta pouco: confira os campos destacados.';
 
 interface FormularioSolicitacaoProps {
     modo: 'cadastro' | 'edicao';
     inicial: Formulario;
-    /** Para onde vão o "voltar" da primeira etapa e o link de sair. */
+    /** Para onde vão o "voltar" e o "Cancelar" do cabeçalho. */
     saidaPara: string;
     aoEnviar: (dados: SolicitacaoRequisicao) => Promise<void>;
 }
 
-/** Assistente em 3 etapas para fazer ou editar um pedido. Valida cada etapa antes de avançar. */
+/** Assistente em 3 etapas para cadastrar ou editar um pedido. Confere cada etapa antes de avançar. */
 function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: FormularioSolicitacaoProps) {
     const textos = TEXTOS[modo];
-    const nomesEtapas = ['O que você precisa', 'Categoria e urgência', textos.ultimaEtapa];
+    const nomesEtapas = ['Título e descrição', 'Categoria e urgência', textos.ultimaEtapa];
     const cabecalhos = [
         { titulo: 'Do que você precisa?', texto: 'Conte com suas palavras. Quanto mais claro, mais fácil para alguém ajudar.' },
         { titulo: 'Que tipo de item e para quando?', texto: 'Assim seu pedido chega a quem tem itens parecidos para doar.' },
@@ -66,6 +65,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
 
     const [formulario, setFormulario] = useState(inicial);
     const [etapa, setEtapa] = useState(0);
+    const [etapaMaxima, setEtapaMaxima] = useState(modo === 'edicao' ? ultimaEtapa : 0);
     const [erros, setErros] = useState<Erros>({});
     const [aviso, setAviso] = useState<string | null>(null);
     const [enviando, setEnviando] = useState(false);
@@ -79,9 +79,10 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         setErros((atuais) => ({ ...atuais, [campo]: undefined }));
     }
 
-    /** Troca de etapa e leva o foco ao título dela, para quem usa leitor de tela saber onde está. */
+    /** Troca de etapa e leva o foco ao título dela, para quem usa teclado ou leitor de tela saber onde está. */
     function irPara(nova: number, novoAviso: string | null = null) {
         setEtapa(nova);
+        setEtapaMaxima((maxima) => Math.max(maxima, nova));
         setAviso(novoAviso);
         requestAnimationFrame(() => tituloEtapa.current?.focus());
     }
@@ -120,103 +121,88 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         }
     }
 
-    return (
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:gap-7 md:px-6 md:py-8">
-            <div className="flex items-center justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-2">
-                    {etapa > 0 ? (
-                        <button type="button" onClick={() => irPara(etapa - 1)} className={botaoIcone} aria-label="Voltar para a etapa anterior">
-                            <ArrowLeft className="size-6" aria-hidden />
-                        </button>
-                    ) : (
-                        <Link to={saidaPara} className={botaoIcone} aria-label="Voltar">
-                            <ArrowLeft className="size-6" aria-hidden />
-                        </Link>
-                    )}
-                    <h1 className="text-title-3 leading-tight md:text-title-1">{textos.titulo}</h1>
-                </div>
-                <Link to={saidaPara} className={linkTexto}>
-                    {textos.sair}
-                </Link>
-            </div>
+    const lateral = etapa < ultimaEtapa && (
+        <>
+            <section aria-label='Pré-visualização do pedido' className='flex flex-col gap-3'>
+                <h2 className='text-subtitle'>Pré-visualização do pedido</h2>
+                <SolicitacaoCard
+                    titulo={formulario.titulo}
+                    descricao={formulario.descricao}
+                    nomeCategoria={nomeCategoria}
+                    urgencia={formulario.urgencia}
+                    localizacao={{ bairro: formulario.bairro, cidade: formulario.cidade }}
+                />
+            </section>
+            <InfoBanner title='Sua privacidade' icon={<ShieldCheck size={18} />}>
+                Seu nome, telefone e e-mail não aparecem no pedido. A conversa acontece só pelo Doapp.
+            </InfoBanner>
+        </>
+    );
 
-            <Etapas nomes={nomesEtapas} atual={etapa} />
+    const cartao = (
+        <form noValidate onSubmit={enviar} className='flex flex-col gap-8 rounded-2xl border border-border/15 bg-surface p-5 md:p-8'>
+            <header className='flex flex-col gap-2'>
+                <p className='text-caption text-muted'>Etapa {etapa + 1} de {nomesEtapas.length}</p>
+                <h2 ref={tituloEtapa} tabIndex={-1} className='text-title-3 leading-tight outline-none'>
+                    {cabecalhos[etapa].titulo}
+                </h2>
+                <p className='text-body leading-snug text-muted'>{cabecalhos[etapa].texto}</p>
+            </header>
 
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-                <form
-                    noValidate
-                    onSubmit={enviar}
-                    className="flex min-w-0 flex-1 flex-col gap-7 rounded-3xl border border-border/15 bg-surface p-5 md:p-8"
-                >
-                    <div className="flex flex-col gap-2">
-                        <p className="text-caption-medium text-muted">
-                            Etapa {etapa + 1} de {nomesEtapas.length}
-                        </p>
-                        <h2 ref={tituloEtapa} tabIndex={-1} className="text-title-3 leading-tight outline-none md:text-title-2">
-                            {cabecalhos[etapa].titulo}
-                        </h2>
-                        <p className="text-body-l leading-normal text-muted">{cabecalhos[etapa].texto}</p>
-                    </div>
+            {etapa === 0 && <EtapaOQuePrecisa formulario={formulario} erros={erros} alterar={alterar} />}
+            {etapa === 1 && (
+                <EtapaCategoriaUrgencia
+                    formulario={formulario}
+                    erros={erros}
+                    alterar={alterar}
+                    categorias={categorias}
+                    carregandoCategorias={carregandoCategorias}
+                    erroCategorias={erroCategorias}
+                />
+            )}
+            {etapa === ultimaEtapa && (
+                <EtapaRevisar formulario={formulario} nomeCategoria={nomeCategoria} irPara={(nova) => irPara(nova)} />
+            )}
 
-                    {aviso && (
-                        <div role="alert" className="flex items-start gap-2.5 rounded-xl bg-highlight p-4 text-body leading-normal">
-                            <CircleAlert className="mt-px size-5 shrink-0" aria-hidden />
-                            {aviso}
-                        </div>
-                    )}
+            {aviso && (
+                <p role='alert' className='flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-body leading-snug text-danger'>
+                    <CircleAlert size={18} className='mt-0.5 shrink-0' aria-hidden />
+                    {aviso}
+                </p>
+            )}
 
-                    {etapa === 0 && <EtapaOQuePrecisa formulario={formulario} erros={erros} alterar={alterar} />}
-                    {etapa === 1 && (
-                        <EtapaCategoriaUrgencia
-                            formulario={formulario}
-                            erros={erros}
-                            alterar={alterar}
-                            categorias={categorias}
-                            carregandoCategorias={carregandoCategorias}
-                            erroCategorias={erroCategorias}
-                        />
-                    )}
-                    {etapa === ultimaEtapa && (
-                        <EtapaRevisar formulario={formulario} nomeCategoria={nomeCategoria} irPara={(nova) => irPara(nova)} />
-                    )}
-
-                    <div className="flex flex-wrap justify-end gap-3 border-t border-border/10 pt-6">
-                        {etapa > 0 && (
-                            <button type="button" onClick={() => irPara(etapa - 1)} className={`${botaoSecundario} flex-1 sm:flex-none`}>
-                                Voltar
-                            </button>
-                        )}
-                        <button type="submit" disabled={enviando} className={`${botaoPrimario} flex-2 sm:flex-none`}>
-                            {etapa < ultimaEtapa ? (
-                                <>
-                                    Continuar
-                                    <ArrowRight className="size-5" aria-hidden />
-                                </>
-                            ) : enviando ? (
-                                textos.enviando
-                            ) : (
-                                textos.enviar
-                            )}
-                        </button>
-                    </div>
-                </form>
-
-                {etapa < ultimaEtapa && (
-                    <aside className="hidden flex-col gap-4 lg:flex lg:w-80 xl:w-96">
-                        <h2 className="text-subtitle">Como seu pedido vai aparecer</h2>
-                        <SolicitacaoCard
-                            titulo={formulario.titulo}
-                            descricao={formulario.descricao}
-                            nomeCategoria={nomeCategoria}
-                            urgencia={formulario.urgencia}
-                            localizacao={{ bairro: formulario.bairro, cidade: formulario.cidade }}
-                        />
-                        <AvisoPrivacidade titulo="Sua privacidade">
-                            Seu nome, telefone e e-mail não aparecem no pedido. A conversa acontece só pelo Doapp.
-                        </AvisoPrivacidade>
-                    </aside>
+            <footer className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
+                {etapa > 0 && (
+                    <Button variant='outline' onClick={() => irPara(etapa - 1)} disabled={enviando}>Voltar</Button>
                 )}
-            </div>
+                <Button type='submit' loading={enviando}>
+                    {etapa < ultimaEtapa ? 'Continuar' : textos.enviar}
+                </Button>
+            </footer>
+        </form>
+    );
+
+    return (
+        <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>
+            <PageHeader
+                title={textos.titulo}
+                backTo={saidaPara}
+                actions={<Link to={saidaPara} className={buttonClasses('link')}>Cancelar</Link>}
+            />
+            <ProgressStepper
+                steps={nomesEtapas}
+                currentStep={etapa + 1}
+                maxStep={etapaMaxima + 1}
+                onStepClick={(passo) => irPara(passo - 1)}
+            />
+            {lateral ? (
+                <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]'>
+                    <div className='min-w-0'>{cartao}</div>
+                    <div className='flex flex-col gap-6 lg:sticky lg:top-6'>{lateral}</div>
+                </div>
+            ) : (
+                <div className='mx-auto w-full max-w-3xl'>{cartao}</div>
+            )}
         </div>
     );
 }
