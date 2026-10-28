@@ -1,6 +1,9 @@
 package br.pucminas.doapp.model;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -27,6 +30,9 @@ public class Solicitacao {
     private String categoriaId;
     private Urgencia urgencia;
     private Localizacao localizacao;
+
+    /** Foto opcional que mostra o tipo de item procurado. Usa o mesmo armazenamento das fotos de doação. */
+    private List<Foto> fotosReferencia = new ArrayList<>();
 
     @Indexed
     private SituacaoSolicitacao situacao;
@@ -60,6 +66,24 @@ public class Solicitacao {
 
     public void registrarAlteracao(Instant agora) {
         this.atualizadaEm = agora;
+    }
+
+    public void adicionarFoto(Foto foto) {
+        fotosReferencia.add(foto);
+    }
+
+    /** Remove a foto e a devolve, para que o arquivo também seja apagado; {@code null} se ela não existir. */
+    public Foto removerFoto(String fotoId) {
+        Foto foto = fotosReferencia.stream()
+                .filter(atual -> atual.id().equals(fotoId))
+                .findFirst()
+                .orElse(null);
+        fotosReferencia.remove(foto);
+        return foto;
+    }
+
+    public List<Foto> getFotosReferencia() {
+        return Collections.unmodifiableList(fotosReferencia);
     }
 
     public String getId() {
