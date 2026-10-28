@@ -4,7 +4,8 @@ import { Check } from 'lucide-react';
 import CampoTexto from '@/components/CampoTexto';
 import MensagemErro from '@/components/MensagemErro';
 import type { Categoria } from '@/services/categorias';
-import { LIMITE_LOCAL, type AlterarCampo, type Erros, type Formulario } from './formulario';
+import { SOLICITACAO } from '@/config/solicitacao';
+import { type AlterarCampo, type Erros, type Formulario } from './formulario';
 import { URGENCIAS } from './urgencias';
 
 interface EtapaCategoriaUrgenciaProps {
@@ -136,7 +137,7 @@ function EtapaCategoriaUrgencia({
                         semMarcador
                         valor={formulario.bairro}
                         aoMudar={(valor) => alterar('bairro', valor)}
-                        maximo={LIMITE_LOCAL}
+                        maximo={SOLICITACAO.localMaximo}
                         erro={erros.bairro}
                         autoComplete="address-level3"
                     />
@@ -145,7 +146,7 @@ function EtapaCategoriaUrgencia({
                         semMarcador
                         valor={formulario.cidade}
                         aoMudar={(valor) => alterar('cidade', valor)}
-                        maximo={LIMITE_LOCAL}
+                        maximo={SOLICITACAO.localMaximo}
                         erro={erros.cidade}
                         autoComplete="address-level2"
                     />

@@ -1,5 +1,6 @@
 import CampoTexto from '@/components/CampoTexto';
-import { LIMITE_DESCRICAO, LIMITE_TITULO, type AlterarCampo, type Erros, type Formulario } from './formulario';
+import { SOLICITACAO } from '@/config/solicitacao';
+import { type AlterarCampo, type Erros, type Formulario } from './formulario';
 
 interface EtapaOQuePrecisaProps {
     formulario: Formulario;
@@ -15,7 +16,7 @@ function EtapaOQuePrecisa({ formulario, erros, alterar }: EtapaOQuePrecisaProps)
                 obrigatorio
                 valor={formulario.titulo}
                 aoMudar={(valor) => alterar('titulo', valor)}
-                maximo={LIMITE_TITULO}
+                maximo={SOLICITACAO.tituloMaximo}
                 erro={erros.titulo}
                 dica="Ex.: “casaco infantil tamanho 8” ajuda mais que “roupas”."
             />
@@ -24,7 +25,7 @@ function EtapaOQuePrecisa({ formulario, erros, alterar }: EtapaOQuePrecisaProps)
                 multilinha
                 valor={formulario.descricao}
                 aoMudar={(valor) => alterar('descricao', valor)}
-                maximo={LIMITE_DESCRICAO}
+                maximo={SOLICITACAO.descricaoMaximo}
                 erro={erros.descricao}
                 dica="Para quem é, tamanho, quantidade… Não escreva telefone nem endereço: a conversa acontece pelo Doapp."
             />

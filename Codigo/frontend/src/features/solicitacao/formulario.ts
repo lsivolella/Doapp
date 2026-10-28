@@ -1,9 +1,8 @@
+import { SOLICITACAO } from '@/config/solicitacao';
 import type { CampoInvalido } from '@/services/api';
 import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/types/solicitacao';
 
-export const LIMITE_TITULO = 90;
-export const LIMITE_DESCRICAO = 500;
-export const LIMITE_LOCAL = 60;
+const { tituloMinimo, tituloMaximo, descricaoMaximo, localMaximo } = SOLICITACAO;
 
 /** Estado do formulário de pedido, como vem dos inputs. */
 export type Formulario = {
@@ -59,16 +58,16 @@ export function validar(formulario: Formulario): Erros {
   const erros: Erros = {};
   const titulo = formulario.titulo.trim();
 
-  if (!titulo) erros.titulo = 'Conte em poucas palavras do que você precisa.';
-  else if (titulo.length > LIMITE_TITULO) erros.titulo = `Use no máximo ${LIMITE_TITULO} caracteres.`;
+  if (titulo.length < tituloMinimo) erros.titulo = `Conte do que você precisa com pelo menos ${tituloMinimo} letras.`;
+  else if (titulo.length > tituloMaximo) erros.titulo = `O título pode ter até ${tituloMaximo} caracteres.`;
 
-  if (formulario.descricao.trim().length > LIMITE_DESCRICAO) {
-    erros.descricao = `Use no máximo ${LIMITE_DESCRICAO} caracteres.`;
+  if (formulario.descricao.trim().length > descricaoMaximo) {
+    erros.descricao = `A descrição pode ter até ${descricaoMaximo} caracteres.`;
   }
-  if (!formulario.categoriaId) erros.categoriaId = 'Escolha uma categoria para continuar.';
+  if (!formulario.categoriaId) erros.categoriaId = 'Escolha uma categoria da lista.';
   if (!formulario.urgencia) erros.urgencia = 'Escolha para quando você precisa.';
-  if (formulario.bairro.trim().length > LIMITE_LOCAL) erros.bairro = `Use no máximo ${LIMITE_LOCAL} caracteres.`;
-  if (formulario.cidade.trim().length > LIMITE_LOCAL) erros.cidade = `Use no máximo ${LIMITE_LOCAL} caracteres.`;
+  if (formulario.bairro.trim().length > localMaximo) erros.bairro = `O bairro pode ter até ${localMaximo} caracteres.`;
+  if (formulario.cidade.trim().length > localMaximo) erros.cidade = `A cidade pode ter até ${localMaximo} caracteres.`;
 
   return erros;
 }
