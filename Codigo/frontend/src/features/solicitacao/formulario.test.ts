@@ -74,6 +74,7 @@ describe('integração com a API', () => {
     expect(formularioDe(solicitacao({ descricao: null, localizacao: null }))).toEqual({
       titulo: 'Roupas de frio para crianças',
       descricao: '',
+      foto: null,
       categoriaId: ROUPAS.id,
       urgencia: 'ALTA',
       bairro: '',

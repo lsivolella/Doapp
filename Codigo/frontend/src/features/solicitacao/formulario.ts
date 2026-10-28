@@ -2,12 +2,19 @@ import { SOLICITACAO } from '@/config/solicitacao';
 import type { CampoInvalido } from '@/services/api';
 import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/types/solicitacao';
 
-const { tituloMinimo, tituloMaximo, descricaoMaximo, localMaximo } = SOLICITACAO;
+const { tituloMinimo, tituloMaximo, descricaoMaximo, localMaximo, fotos } = SOLICITACAO;
+
+/**
+ * Foto de referência no formulário: uma já salva no pedido (com `id`) ou uma escolhida agora (com `arquivo`),
+ * que só é enviada depois que o pedido é salvo. `url` serve para a prévia.
+ */
+export type FotoFormulario = { id?: string; arquivo?: File; url: string };
 
 /** Estado do formulário de pedido, como vem dos inputs. */
 export type Formulario = {
   titulo: string;
   descricao: string;
+  foto: FotoFormulario | null;
   categoriaId: string;
   urgencia: Urgencia | null;
   bairro: string;
@@ -23,6 +30,7 @@ export type AlterarCampo = <C extends CampoFormulario>(campo: C, valor: Formular
 export const FORMULARIO_VAZIO: Formulario = {
   titulo: '',
   descricao: '',
+  foto: null,
   categoriaId: '',
   urgencia: null,
   bairro: '',
@@ -30,12 +38,14 @@ export const FORMULARIO_VAZIO: Formulario = {
 };
 
 /** Campos conferidos em cada etapa do assistente; a última só revisa. */
-const CAMPOS_POR_ETAPA: CampoFormulario[][] = [['titulo', 'descricao'], ['categoriaId', 'urgencia', 'bairro', 'cidade'], []];
+const CAMPOS_POR_ETAPA: CampoFormulario[][] = [['titulo', 'descricao', 'foto'], ['categoriaId', 'urgencia', 'bairro', 'cidade'], []];
 
 /** Nome do campo na API (formato dos erros padronizados) para o campo do formulário. */
 const CAMPOS_DA_API: Record<string, CampoFormulario> = {
   titulo: 'titulo',
   descricao: 'descricao',
+  arquivo: 'foto',
+  fotos: 'foto',
   categoriaId: 'categoriaId',
   urgencia: 'urgencia',
   'localizacao.bairro': 'bairro',
@@ -46,6 +56,7 @@ export function formularioDe(solicitacao: Solicitacao): Formulario {
   return {
     titulo: solicitacao.titulo,
     descricao: solicitacao.descricao ?? '',
+    foto: solicitacao.fotos[0] ? { id: solicitacao.fotos[0].id, url: solicitacao.fotos[0].url } : null,
     categoriaId: solicitacao.categoria?.id ?? '',
     urgencia: solicitacao.urgencia,
     bairro: solicitacao.localizacao?.bairro ?? '',
@@ -64,6 +75,15 @@ export function validar(formulario: Formulario): Erros {
   if (formulario.descricao.trim().length > descricaoMaximo) {
     erros.descricao = `A descrição pode ter até ${descricaoMaximo} caracteres.`;
   }
+
+  // O back-end confere de novo o tipo pelo conteúdo do arquivo; aqui é para avisar antes de enviar.
+  const arquivo = formulario.foto?.arquivo;
+  if (arquivo && !(fotos.tiposPermitidos as readonly string[]).includes(arquivo.type)) {
+    erros.foto = 'Envie uma foto em JPG, PNG ou WEBP.';
+  } else if (arquivo && arquivo.size > fotos.tamanhoMaximoMb * 1024 * 1024) {
+    erros.foto = `Esta foto passa de ${fotos.tamanhoMaximoMb} MB. Escolha uma foto menor.`;
+  }
+
   if (!formulario.categoriaId) erros.categoriaId = 'Escolha uma categoria da lista.';
   if (!formulario.urgencia) erros.urgencia = 'Escolha para quando você precisa.';
   if (formulario.bairro.trim().length > localMaximo) erros.bairro = `O bairro pode ter até ${localMaximo} caracteres.`;
