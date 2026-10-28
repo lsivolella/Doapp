@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import br.pucminas.doapp.config.SecurityConfig;
 import br.pucminas.doapp.dto.CategoriaResposta;
+import br.pucminas.doapp.dto.FotoResposta;
 import br.pucminas.doapp.dto.SolicitacaoRequisicao;
 import br.pucminas.doapp.dto.SolicitacaoResposta;
 import br.pucminas.doapp.exception.AcessoNegadoException;
@@ -139,6 +140,8 @@ class SolicitacaoControllerTest {
         Instant agora = Instant.parse("2026-10-28T15:00:00Z");
         return new SolicitacaoResposta(id, "Roupas de frio para crianças", null,
                 new CategoriaResposta("cat-roupas", "Roupas"), Urgencia.ALTA,
-                new Localizacao("Ipiranga", "Belo Horizonte"), situacao, agora, agora, true);
+                new Localizacao("Ipiranga", "Belo Horizonte"),
+                List.of(new FotoResposta("f1", "/api/fotos/" + id + "/f1.jpg", "image/jpeg", 100)),
+                situacao, agora, agora, true);
     }
 }

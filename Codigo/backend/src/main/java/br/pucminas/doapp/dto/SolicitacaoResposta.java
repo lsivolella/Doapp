@@ -1,6 +1,7 @@
 package br.pucminas.doapp.dto;
 
 import java.time.Instant;
+import java.util.List;
 
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
@@ -18,6 +19,7 @@ public record SolicitacaoResposta(
         CategoriaResposta categoria,
         Urgencia urgencia,
         Localizacao localizacao,
+        List<FotoResposta> fotos,
         SituacaoSolicitacao situacao,
         Instant dataCadastro,
         Instant atualizadaEm,
@@ -32,6 +34,7 @@ public record SolicitacaoResposta(
                 categoria,
                 solicitacao.getUrgencia(),
                 solicitacao.getLocalizacao(),
+                solicitacao.getFotosReferencia().stream().map(foto -> FotoResposta.de(solicitacao.getId(), foto)).toList(),
                 solicitacao.getSituacao(),
                 solicitacao.getDataCadastro(),
                 solicitacao.getAtualizadaEm(),
