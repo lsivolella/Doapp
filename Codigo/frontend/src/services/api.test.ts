@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { api, ApiError } from './api';
+import { aoExpirarSessao, api, ApiError, definirToken } from './api';
 
 function resposta(status: number, corpo?: unknown) {
     return new Response(corpo === undefined ? null : JSON.stringify(corpo), { status });
@@ -65,5 +65,54 @@ describe('api', () => {
         fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
         await expect(api('/categorias')).rejects.toMatchObject({ status: 0 });
+    });
+
+    describe('sessão', () => {
+        const expirou = vi.fn();
+        let cancelar: () => void;
+
+        beforeEach(() => {
+            cancelar = aoExpirarSessao(expirou);
+        });
+
+        afterEach(() => {
+            cancelar();
+            definirToken(null);
+            expirou.mockReset();
+        });
+
+        it('envia o token no cabeçalho Authorization', async () => {
+            definirToken('t1');
+            fetchMock.mockResolvedValue(resposta(200, {}));
+
+            await api('/auth/eu');
+
+            expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ Authorization: 'Bearer t1' });
+        });
+
+        it('um 401 com token avisa que a sessão expirou', async () => {
+            definirToken('t1');
+            fetchMock.mockResolvedValue(resposta(401, { mensagem: 'Sua sessão expirou. Entre de novo para continuar.' }));
+
+            await expect(api('/doacoes/rascunho')).rejects.toMatchObject({ status: 401 });
+            expect(expirou).toHaveBeenCalledOnce();
+        });
+
+        it('um 401 sem token (senha errada no login) não mexe na sessão', async () => {
+            fetchMock.mockResolvedValue(resposta(401, { mensagem: 'E-mail ou senha incorretos.' }));
+
+            await expect(api('/auth/login', { method: 'POST', body: {} })).rejects.toMatchObject({ status: 401 });
+            expect(expirou).not.toHaveBeenCalled();
+        });
+
+        it('cancelar o registro para de avisar', async () => {
+            cancelar();
+            definirToken('t1');
+            fetchMock.mockResolvedValue(resposta(401, {}));
+
+            await api('/doacoes/rascunho').catch(() => {});
+
+            expect(expirou).not.toHaveBeenCalled();
+        });
     });
 });
