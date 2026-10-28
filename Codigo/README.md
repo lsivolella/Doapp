@@ -135,9 +135,15 @@ As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a 
 | DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto |
 | POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
 | GET | `/api/fotos/{doacaoId}/{arquivo}` | público | Arquivo da foto |
+| POST | `/api/solicitacoes` | logado | Cadastra um pedido (obrigatórios: `titulo`, `categoriaId`, `urgencia`) |
+| GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
+| PUT | `/api/solicitacoes/{id}` | dono | Edita um pedido aberto |
+| POST | `/api/solicitacoes/{id}/cancelar` | dono | Cancela um pedido aberto (não dá para reabrir) |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
 Toda leitura (`GET /api/**`) é pública. Criar, editar ou excluir exige usuário autenticado. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
+
+A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
 
 ### Formato dos erros
 
