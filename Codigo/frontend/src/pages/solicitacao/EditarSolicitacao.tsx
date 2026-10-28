@@ -1,3 +1,4 @@
+import { LoaderCircle } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
@@ -6,6 +7,7 @@ import { formularioDe } from '@/features/solicitacao/formulario';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 import { editarSolicitacao } from '@/services/solicitacoes';
 
+/** Edição de um pedido aberto (`/pedidos/:id/editar`). */
 function EditarSolicitacao() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -13,20 +15,22 @@ function EditarSolicitacao() {
 
     if (carregando) {
         return (
-            <p role="status" className="px-4 py-16 text-center text-body-l text-muted">
-                Carregando pedido…
+            <p role='status' className='flex items-center justify-center gap-2 py-16 text-body-l text-muted'>
+                <LoaderCircle size={20} className='animate-spin' aria-hidden />
+                Carregando…
             </p>
         );
     }
-    if (erro || !solicitacao) return <AvisoPagina titulo={erro ?? 'Não encontramos este pedido.'} />;
+    if (erro || !solicitacao) return <AvisoPagina titulo='Algo deu errado' mensagem={erro ?? undefined} />;
 
     // A API também confere (403/409); aqui é só para não mostrar um formulário que não vai funcionar.
     if (!solicitacao.souDono || solicitacao.situacao !== 'ABERTA') {
         return (
             <AvisoPagina
-                titulo="Este pedido não pode ser editado."
+                titulo='Este pedido não pode ser editado'
+                mensagem='Só quem fez o pedido pode editá-lo, e só enquanto ele estiver aberto.'
                 voltarPara={`/pedidos/${solicitacao.id}`}
-                textoVoltar="Ver o pedido"
+                textoVoltar='Ver o pedido'
             />
         );
     }
@@ -34,7 +38,7 @@ function EditarSolicitacao() {
     return (
         <FormularioSolicitacao
             key={solicitacao.id}
-            modo="edicao"
+            modo='edicao'
             inicial={formularioDe(solicitacao)}
             saidaPara={`/pedidos/${solicitacao.id}`}
             aoEnviar={async (dados) => {
