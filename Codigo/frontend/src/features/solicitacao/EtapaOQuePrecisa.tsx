@@ -1,6 +1,8 @@
-import CampoTexto from '@/components/CampoTexto';
+import TextArea from '@/components/Field/TextArea';
+import TextField from '@/components/Field/TextField';
 import { SOLICITACAO } from '@/config/solicitacao';
-import { type AlterarCampo, type Erros, type Formulario } from './formulario';
+
+import type { AlterarCampo, Erros, Formulario } from './formulario';
 
 interface EtapaOQuePrecisaProps {
     formulario: Formulario;
@@ -11,23 +13,25 @@ interface EtapaOQuePrecisaProps {
 function EtapaOQuePrecisa({ formulario, erros, alterar }: EtapaOQuePrecisaProps) {
     return (
         <>
-            <CampoTexto
-                rotulo="Título"
-                obrigatorio
-                valor={formulario.titulo}
-                aoMudar={(valor) => alterar('titulo', valor)}
-                maximo={SOLICITACAO.tituloMaximo}
-                erro={erros.titulo}
-                dica="Ex.: “casaco infantil tamanho 8” ajuda mais que “roupas”."
+            <TextField
+                label='Título'
+                value={formulario.titulo}
+                onChange={(evento) => alterar('titulo', evento.target.value)}
+                maxLength={SOLICITACAO.tituloMaximo}
+                showCounter
+                error={erros.titulo}
+                hint='Ex.: “casaco infantil tamanho 8” ajuda mais que “roupas”.'
             />
-            <CampoTexto
-                rotulo="Descrição"
-                multilinha
-                valor={formulario.descricao}
-                aoMudar={(valor) => alterar('descricao', valor)}
-                maximo={SOLICITACAO.descricaoMaximo}
-                erro={erros.descricao}
-                dica="Para quem é, tamanho, quantidade… Não escreva telefone nem endereço: a conversa acontece pelo Doapp."
+            <TextArea
+                label='Descrição'
+                optional
+                rows={5}
+                value={formulario.descricao}
+                onChange={(evento) => alterar('descricao', evento.target.value)}
+                maxLength={SOLICITACAO.descricaoMaximo}
+                showCounter
+                error={erros.descricao}
+                hint='Para quem é, tamanho, quantidade… Não escreva telefone nem endereço: a conversa acontece pelo Doapp.'
             />
         </>
     );
