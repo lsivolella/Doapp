@@ -4,7 +4,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -19,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -127,6 +130,35 @@ class SolicitacaoControllerTest {
         mvc.perform(post("/api/solicitacoes/s1/cancelar"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensagem").value("Este pedido já foi encerrado e não pode mais ser alterado."));
+    }
+
+    @Test
+    @WithMockUser
+    void enviaFotoDeReferenciaComoMultipart() throws Exception {
+        var arquivo = new MockMultipartFile("arquivo", "casaco.jpg", "image/jpeg", new byte[] { 1, 2 });
+        when(service.adicionarFoto(eq("s1"), any()))
+                .thenReturn(new FotoResposta("f1", "/api/fotos/s1/f1.jpg", "image/jpeg", 2));
+
+        mvc.perform(multipart("/api/solicitacoes/s1/fotos").file(arquivo))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.url").value("/api/fotos/s1/f1.jpg"));
+    }
+
+    @Test
+    @WithMockUser
+    void removerFotoDevolve204() throws Exception {
+        mvc.perform(delete("/api/solicitacoes/s1/fotos/f1")).andExpect(status().isNoContent());
+
+        verify(service).removerFoto("s1", "f1");
+    }
+
+    @Test
+    void respostaTrazAFotoDeReferencia() throws Exception {
+        when(service.buscar("s1")).thenReturn(resposta("s1", SituacaoSolicitacao.ABERTA));
+
+        mvc.perform(get("/api/solicitacoes/s1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.fotos[0].url").value("/api/fotos/s1/f1.jpg"));
     }
 
     @Test
