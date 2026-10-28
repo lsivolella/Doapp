@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 
 import { useCategorias } from '@/hooks/useCategorias';
 import { ApiError } from '@/services/api';
-import type { SolicitacaoRequisicao } from '@/services/solicitacoes';
+import type { SolicitacaoRequisicao } from '@/types/solicitacao';
 import AvisoPrivacidade from './AvisoPrivacidade';
 import { botaoIcone, botaoPrimario, botaoSecundario, linkTexto } from './estilos';
 import EtapaCategoriaUrgencia from './EtapaCategoriaUrgencia';

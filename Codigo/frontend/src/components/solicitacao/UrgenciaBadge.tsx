@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 
-import type { Urgencia } from '@/services/solicitacoes';
+import type { Urgencia } from '@/types/solicitacao';
 import { textosDaUrgencia } from './urgencias';
 
 interface UrgenciaBadgeProps {

@@ -1,15 +1,13 @@
 import { CalendarDays, Clock, Zap, type LucideIcon } from 'lucide-react';
 
-import type { Urgencia } from '@/services/solicitacoes';
+import { URGENCIAS as OPCOES, type Urgencia } from '@/types/solicitacao';
 
-type TextosUrgencia = { valor: Urgencia; rotulo: string; descricao: string; icone: LucideIcon };
+const ICONES: Record<Urgencia, LucideIcon> = { BAIXA: CalendarDays, MEDIA: Clock, ALTA: Zap };
 
-/** Como cada urgência aparece na tela, na ordem de escolha. O back-end só conhece o valor. */
-export const URGENCIAS: TextosUrgencia[] = [
-  { valor: 'BAIXA', rotulo: 'Sem pressa', descricao: 'Posso esperar algumas semanas.', icone: CalendarDays },
-  { valor: 'MEDIA', rotulo: 'Em breve', descricao: 'Preciso nos próximos dias.', icone: Clock },
-  { valor: 'ALTA', rotulo: 'Urgente', descricao: 'Preciso o quanto antes.', icone: Zap },
-];
+type TextosUrgencia = (typeof OPCOES)[number] & { icone: LucideIcon };
+
+/** Opções de urgência com o ícone de cada uma. */
+export const URGENCIAS: TextosUrgencia[] = OPCOES.map((opcao) => ({ ...opcao, icone: ICONES[opcao.valor] }));
 
 export function textosDaUrgencia(valor: Urgencia): TextosUrgencia {
   return URGENCIAS.find((urgencia) => urgencia.valor === valor) ?? URGENCIAS[0];

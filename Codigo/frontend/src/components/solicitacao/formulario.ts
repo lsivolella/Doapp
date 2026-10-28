@@ -1,5 +1,5 @@
 import type { CampoInvalido } from '@/services/api';
-import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/services/solicitacoes';
+import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/types/solicitacao';
 
 export const LIMITE_TITULO = 90;
 export const LIMITE_DESCRICAO = 500;

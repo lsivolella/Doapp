@@ -2,7 +2,8 @@ import { useId, useRef, useState } from 'react';
 
 import MensagemErro from '@/components/MensagemErro';
 import { ApiError } from '@/services/api';
-import { cancelarSolicitacao, type Solicitacao } from '@/services/solicitacoes';
+import { cancelarSolicitacao } from '@/services/solicitacoes';
+import type { Solicitacao } from '@/types/solicitacao';
 import { botaoSecundario } from './estilos';
 
 interface CancelarSolicitacaoProps {

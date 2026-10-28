@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { ApiError } from '@/services/api';
-import { buscarSolicitacao, type Solicitacao } from '@/services/solicitacoes';
+import { buscarSolicitacao } from '@/services/solicitacoes';
+import type { Solicitacao } from '@/types/solicitacao';
 
 type Resultado = { id: string; solicitacao: Solicitacao | null; erro: string | null };
 

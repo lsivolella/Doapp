@@ -7,7 +7,7 @@ import { botaoPrimario } from '@/components/solicitacao/estilos';
 import { tempoDesde, textoLocalizacao } from '@/components/solicitacao/formatos';
 import UrgenciaBadge from '@/components/solicitacao/UrgenciaBadge';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
-import type { Solicitacao } from '@/services/solicitacoes';
+import type { Solicitacao } from '@/types/solicitacao';
 
 const SITUACAO_ENCERRADA = {
     CANCELADA: 'Este pedido foi cancelado e não aparece mais para as pessoas.',

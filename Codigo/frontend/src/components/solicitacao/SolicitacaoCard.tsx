@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react';
 
-import type { Localizacao, Urgencia } from '@/services/solicitacoes';
+import type { Localizacao } from '@/types/doacao';
+import type { Urgencia } from '@/types/solicitacao';
 import { textoLocalizacao } from './formatos';
 import UrgenciaBadge from './UrgenciaBadge';
 

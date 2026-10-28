@@ -1,4 +1,4 @@
-import type { Localizacao } from '@/services/solicitacoes';
+import type { Localizacao } from '@/types/doacao';
 
 /** "Ipiranga, Belo Horizonte", ou só a parte preenchida; vazio quando não há localização. */
 export function textoLocalizacao(localizacao: Localizacao | null) {
