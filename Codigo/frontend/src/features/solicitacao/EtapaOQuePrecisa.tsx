@@ -3,6 +3,7 @@ import TextField from '@/components/Field/TextField';
 import { SOLICITACAO } from '@/config/solicitacao';
 
 import type { AlterarCampo, Erros, Formulario } from './formulario';
+import SeletorFoto from './SeletorFoto';
 
 interface EtapaOQuePrecisaProps {
     formulario: Formulario;
@@ -33,6 +34,7 @@ function EtapaOQuePrecisa({ formulario, erros, alterar }: EtapaOQuePrecisaProps)
                 error={erros.descricao}
                 hint='Para quem é, tamanho, quantidade… Não escreva telefone nem endereço: a conversa acontece pelo Doapp.'
             />
+            <SeletorFoto foto={formulario.foto} erro={erros.foto} aoMudar={(foto) => alterar('foto', foto)} />
         </>
     );
 }
