@@ -1,6 +1,7 @@
 package br.pucminas.doapp.controller;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -36,6 +37,12 @@ public class SolicitacaoController {
     public ResponseEntity<SolicitacaoResposta> cadastrar(@RequestBody SolicitacaoRequisicao dados) {
         SolicitacaoResposta criada = service.cadastrar(dados);
         return ResponseEntity.created(URI.create("/api/solicitacoes/" + criada.id())).body(criada);
+    }
+
+    /** Pedidos abertos recentes, urgentes primeiro; {@code limite} padrão 20. */
+    @GetMapping
+    public List<SolicitacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
+        return service.listar(Math.min(limite, 100));
     }
 
     @GetMapping("/{id}")

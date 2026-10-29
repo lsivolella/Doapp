@@ -2,8 +2,10 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -113,6 +115,14 @@ public class DoacaoService {
         regras.validarPublicacao(doacao);
         doacao.publicar(agora(), doacoes.prazoDisponivel());
         return resposta(repository.save(doacao));
+    }
+
+    /** Doações disponíveis, da mais recente para a mais antiga; máximo de {@code limite} itens. */
+    public List<DoacaoResposta> listar(int limite) {
+        return repository.findBySituacaoOrderByPublicadaEmDesc(SituacaoDoacao.DISPONIVEL, PageRequest.of(0, limite))
+                .stream()
+                .map(this::resposta)
+                .toList();
     }
 
     /** Doação publicada (qualquer pessoa) ou rascunho (só quem o criou; para os demais, ele não existe). */

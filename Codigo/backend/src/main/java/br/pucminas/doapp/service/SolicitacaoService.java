@@ -2,7 +2,9 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,6 +19,7 @@ import br.pucminas.doapp.exception.NaoAutenticadoException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.Solicitacao;
+import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
@@ -51,6 +54,15 @@ public class SolicitacaoService {
         var solicitacao = new Solicitacao(acesso.idUsuarioAtual(), agora());
         regras.aplicar(solicitacao, dados);
         return resposta(repository.save(solicitacao));
+    }
+
+    /** Pedidos abertos, urgentes primeiro; máximo de {@code limite} itens. */
+    public List<SolicitacaoResposta> listar(int limite) {
+        return repository.findBySituacaoOrderByUrgenciaDescDataCadastroDesc(
+                        SituacaoSolicitacao.ABERTA, PageRequest.of(0, limite))
+                .stream()
+                .map(s -> resposta(s))
+                .toList();
     }
 
     /** Pedido de qualquer pessoa, sem login. */

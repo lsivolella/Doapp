@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import br.pucminas.doapp.model.Doacao;
@@ -16,4 +17,7 @@ public interface DoacaoRepository extends MongoRepository<Doacao, String> {
 
     /** Usado pela expiração: doações numa situação com prazo vencido. */
     List<Doacao> findBySituacaoAndExpiraEmBefore(SituacaoDoacao situacao, Instant agora);
+
+    /** Doações disponíveis, da mais recente para a mais antiga. */
+    List<Doacao> findBySituacaoOrderByPublicadaEmDesc(SituacaoDoacao situacao, Pageable pageable);
 }
