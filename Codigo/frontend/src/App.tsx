@@ -16,6 +16,7 @@ import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import RedefinirSenha from './pages/RedefinirSenha';
+import DetalheDoacao from './pages/DetalheDoacao';
 import DetalheSolicitacao from './pages/solicitacao/DetalheSolicitacao';
 import EditarSolicitacao from './pages/solicitacao/EditarSolicitacao';
 import NovaSolicitacao from './pages/solicitacao/NovaSolicitacao';
@@ -41,7 +42,7 @@ function App() {
         </Route>
         <Route path='/buscar' element={<Busca />} />
         {/* Provisória: a página da doação é de outra task. */}
-        <Route path='/doacoes/:id' element={<EmConstrucao />} />
+        <Route path='/doacoes/:id' element={<DetalheDoacao />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
       </Route>
       <Route element={<AuthLayout />}>
