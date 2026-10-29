@@ -47,6 +47,9 @@ async function chegarNaRevisao() {
 describe('NovaSolicitacao', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        // O jsdom não implementa as URLs de prévia de arquivos.
+        URL.createObjectURL = vi.fn(() => 'blob:previa');
+        URL.revokeObjectURL = vi.fn();
     });
 
     it('não avança sem título e mostra o erro junto ao campo', async () => {
@@ -112,5 +115,50 @@ describe('NovaSolicitacao', () => {
         await userEvent.click(screen.getByRole('link', { name: 'Cancelar' }));
 
         await waitFor(() => expect(router.state.location.pathname).toBe('/adicionar'));
+    });
+
+    describe('foto de referência', () => {
+        const casaco = new File(['x'], 'casaco.jpg', { type: 'image/jpeg' });
+
+        async function escolherFotoEPublicar() {
+            await userEvent.upload(screen.getByTestId('seletor-foto'), casaco);
+            expect(screen.getByRole('img', { name: 'Foto de referência escolhida' })).toHaveAttribute('src', 'blob:previa');
+            await chegarNaRevisao();
+            await userEvent.click(screen.getByRole('button', { name: 'Publicar pedido' }));
+        }
+
+        it('envia a foto escolhida depois de criar o pedido', async () => {
+            servico.cadastrarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
+            const router = abrir();
+
+            await escolherFotoEPublicar();
+
+            expect(await screen.findByText('Pedido publicado')).toBeInTheDocument();
+            expect(servico.enviarFotoSolicitacao).toHaveBeenCalledWith('s1', casaco);
+            expect(router.state.location.state).toBeNull();
+        });
+
+        it('se só a foto falhar, publica o pedido e avisa', async () => {
+            servico.cadastrarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
+            servico.enviarFotoSolicitacao.mockRejectedValue(new ApiError(400, 'Envie fotos em JPG, PNG ou WEBP.'));
+            const router = abrir();
+
+            await escolherFotoEPublicar();
+
+            expect(await screen.findByText('Pedido publicado')).toBeInTheDocument();
+            expect(router.state.location.state).toEqual({
+                aviso: 'Seu pedido foi publicado, mas a foto não foi enviada. Envie fotos em JPG, PNG ou WEBP. Você pode adicioná-la editando o pedido.',
+            });
+        });
+
+        it('a foto pode ser removida antes de publicar', async () => {
+            abrir();
+            await userEvent.upload(screen.getByTestId('seletor-foto'), casaco);
+
+            await userEvent.click(screen.getByRole('button', { name: 'Remover a foto' }));
+
+            expect(screen.queryByRole('img', { name: 'Foto de referência escolhida' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Escolher foto' })).toBeInTheDocument();
+        });
     });
 });
