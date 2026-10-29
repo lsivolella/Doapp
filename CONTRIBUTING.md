@@ -64,6 +64,12 @@ git commit -m "feat(backend): adiciona endpoint de cadastro de doação"
 
 Os commits têm que ser feitos por você, na sua conta: é por eles que a contribuição individual é avaliada.
 
+### Final de linha
+
+O projeto usa **LF** como final de linha em todos os arquivos, e o `.gitattributes` garante isso no commit. No Windows, deixe o editor salvar em LF (no VS Code: `"files.eol": "\n"`) e evite converter arquivos para CRLF: senão o arquivo inteiro aparece como alterado no PR e vai parar no seu nome no histórico, mesmo sem mudar o conteúdo.
+
+Para conferir se um PR mudou só o final de linha de algum arquivo: `git diff --ignore-cr-at-eol --stat origin/main...`.
+
 ### 4. Mantenha a branch atualizada com a `main`
 
 Faça isso antes de abrir o PR e sempre que alguém tiver feito merge de algo que você usa:
