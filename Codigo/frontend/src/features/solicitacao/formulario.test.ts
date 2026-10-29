@@ -29,6 +29,18 @@ describe('validar', () => {
     expect(validar(formularioCompleto({ descricao: 'a'.repeat(501) })).descricao).toMatch(/até 500/);
     expect(validar(formularioCompleto({ bairro: 'a'.repeat(61) })).bairro).toMatch(/até 60/);
   });
+
+  it('confere o tipo e o tamanho da foto escolhida', () => {
+    const pdf = new File(['x'], 'lista.pdf', { type: 'application/pdf' });
+    const grande = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'casaco.jpg', { type: 'image/jpeg' });
+    const boa = new File(['x'], 'casaco.png', { type: 'image/png' });
+
+    expect(validar(formularioCompleto({ foto: { arquivo: pdf, url: 'blob:1' } })).foto).toMatch(/JPG, PNG ou WEBP/);
+    expect(validar(formularioCompleto({ foto: { arquivo: grande, url: 'blob:2' } })).foto).toMatch(/passa de 5 MB/);
+    expect(validar(formularioCompleto({ foto: { arquivo: boa, url: 'blob:3' } })).foto).toBeUndefined();
+    // Uma foto já salva no pedido não é conferida de novo.
+    expect(validar(formularioCompleto({ foto: { id: 'f1', url: '/api/fotos/s1/f1.jpg' } })).foto).toBeUndefined();
+  });
 });
 
 describe('etapas', () => {
@@ -79,6 +91,15 @@ describe('integração com a API', () => {
       urgencia: 'ALTA',
       bairro: '',
       cidade: '',
+    });
+  });
+
+  it('traz a foto já salva para a edição e leva o erro da foto para o campo certo', () => {
+    const foto = { id: 'f1', url: '/api/fotos/s1/f1.jpg', tipo: 'image/jpeg', tamanho: 100 };
+
+    expect(formularioDe(solicitacao({ fotos: [foto] })).foto).toEqual({ id: 'f1', url: '/api/fotos/s1/f1.jpg' });
+    expect(errosDaApi([{ campo: 'arquivo', mensagem: 'Envie fotos em JPG, PNG ou WEBP.' }])).toEqual({
+      foto: 'Envie fotos em JPG, PNG ou WEBP.',
     });
   });
 });
