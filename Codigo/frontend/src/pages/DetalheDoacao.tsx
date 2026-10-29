@@ -9,8 +9,8 @@ import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
 import { ApiError } from '@/services/api';
 import { buscarDoacao } from '@/services/doacoes';
 import type { Doacao } from '@/types/doacao';
+import { formatarData } from '@/utils/datas';
 import { rotuloCondicao, rotuloFormaEntrega } from '@/types/doacao';
-import { buttonClasses } from '@/components/Button/buttonStyles';
 
 function useDoacao(id: string | undefined) {
     type Resultado = { id: string; doacao: Doacao | null; erro: string | null };
@@ -153,7 +153,7 @@ function DetalheDoacao() {
                                             <Clock size={16} aria-hidden />
                                             Disponível até
                                         </dt>
-                                        <dd className='text-body-l text-muted'>{tempoDesde(doacao.expiraEm)}</dd>
+                                        <dd className='text-body-l text-muted'>{formatarData(doacao.expiraEm)}</dd>
                                     </div>
                                 )}
                             </dl>

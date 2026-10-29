@@ -7,6 +7,7 @@ import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useDoacoes } from '@/hooks/useDoacoes';
 import { useSolicitacoes } from '@/hooks/useSolicitacoes';
 import ItemCard from '@/components/ItemCard';
+import { rotuloCondicao } from '@/types/doacao';
 
 function CarregandoSecao() {
     return (
@@ -98,7 +99,7 @@ function Home() {
                                         photoUrl={doacao.fotos[0]?.url}
                                         chips={[
                                             doacao.categoria?.nome,
-                                            doacao.condicao ? rotuloCondicao(doacao.condicao) : undefined,
+                                            rotuloCondicao(doacao.condicao),
                                         ].filter(Boolean) as string[]}
                                         location={[doacao.localizacao?.bairro, doacao.localizacao?.cidade].filter(Boolean).join(', ') || undefined}
                                     />
@@ -110,16 +111,6 @@ function Home() {
             </section>
         </div>
     );
-}
-
-function rotuloCondicao(condicao: string) {
-    const rotulos: Record<string, string> = {
-        NOVO: 'Novo',
-        EXCELENTE: 'Excelente',
-        BOM: 'Bom',
-        USADO: 'Usado',
-    };
-    return rotulos[condicao] ?? condicao;
 }
 
 export default Home;

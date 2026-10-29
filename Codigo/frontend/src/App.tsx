@@ -41,7 +41,6 @@ function App() {
           <Route path='/notificacoes' element={<EmConstrucao />} />
         </Route>
         <Route path='/buscar' element={<Busca />} />
-        {/* Provisória: a página da doação é de outra task. */}
         <Route path='/doacoes/:id' element={<DetalheDoacao />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
       </Route>
