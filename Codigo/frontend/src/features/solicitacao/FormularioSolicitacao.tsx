@@ -23,6 +23,7 @@ import {
     validar,
     type CampoFormulario,
     type Erros,
+    type FotoFormulario,
     type Formulario,
 } from './formulario';
 import SolicitacaoCard from './SolicitacaoCard';
@@ -49,7 +50,8 @@ interface FormularioSolicitacaoProps {
     inicial: Formulario;
     /** Para onde vão o "voltar" e o "Cancelar" do cabeçalho. */
     saidaPara: string;
-    aoEnviar: (dados: SolicitacaoRequisicao) => Promise<void>;
+    /** Salva o pedido; a foto vai à parte porque só pode ser enviada depois que o pedido existe. */
+    aoEnviar: (dados: SolicitacaoRequisicao, foto: FotoFormulario | null) => Promise<void>;
 }
 
 /** Assistente em 3 etapas para cadastrar ou editar um pedido. Confere cada etapa antes de avançar. */
@@ -111,7 +113,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         setEnviando(true);
         setAviso(null);
         try {
-            await aoEnviar(paraRequisicao(formulario));
+            await aoEnviar(paraRequisicao(formulario), formulario.foto);
         } catch (e) {
             const doServidor = e instanceof ApiError ? errosDaApi(e.campos) : {};
             if (temErros(doServidor)) mostrarErros(doServidor, (e as ApiError).message);
