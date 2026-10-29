@@ -34,6 +34,17 @@ describe('DetalheSolicitacao', () => {
         expect(screen.getByText('Roupas')).toBeInTheDocument();
         expect(screen.getAllByText(/Ipiranga, Belo Horizonte/).length).toBeGreaterThan(0);
         expect(screen.queryByText(/@|telefone:/i)).not.toBeInTheDocument();
+        expect(screen.queryByRole('img', { name: /Foto de referência/ })).not.toBeInTheDocument();
+    });
+
+    it('mostra a foto de referência quando o pedido tem uma', async () => {
+        servico.buscarSolicitacao.mockResolvedValue(solicitacao({
+            fotos: [{ id: 'f1', url: '/api/fotos/s1/f1.jpg', tipo: 'image/jpeg', tamanho: 100 }],
+        }));
+        abrir();
+
+        expect(await screen.findByRole('img', { name: 'Foto de referência: Roupas de frio para crianças' }))
+            .toHaveAttribute('src', '/api/fotos/s1/f1.jpg');
     });
 
     it('para quem não é dono, não mostra editar nem cancelar', async () => {
