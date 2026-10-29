@@ -7,6 +7,8 @@ Modelo de dados do Doapp no MongoDB: coleções, atributos com os tipos, relacio
 
 As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `combinacoes`, `conversas`, `mensagens`, `notificacoes` e `avaliacoes` estão planejadas para as Sprints 2 e 3.
 
+**Exclusão lógica (soft delete):** `usuarios`, `doacoes` e `solicitacoes` têm o campo `deletadoEm`. Excluir não apaga o documento, só marca a data; as consultas públicas ignoram o que tem `deletadoEm` preenchido. A conta é reativada quando a pessoa se cadastra de novo com o mesmo e-mail (passa pelo credenciamento e o cadastro é atualizado), e doações e pedidos podem ser reativados pelo menu.
+
 ## Diagrama
 
 ```mermaid
@@ -24,6 +26,7 @@ erDiagram
         date senhaAlteradaEm
         object instituicao "embutido, Sprint 2"
         bool verificado "Sprint 3"
+        date deletadoEm "Exclusão lógica"
     }
     CATEGORIAS {
         ObjectId _id PK
@@ -49,6 +52,7 @@ erDiagram
         date expiraEm
         ObjectId receptorId FK "→ usuarios, Sprint 2"
         ObjectId solicitacaoId FK "→ solicitacoes, Sprint 2"
+        date deletadoEm "Exclusão lógica"
     }
     SOLICITACOES {
         ObjectId _id PK
@@ -62,6 +66,7 @@ erDiagram
         string situacao
         date dataCadastro
         date atualizadaEm
+        date deletadoEm "Exclusão lógica"
     }
     COMBINACOES {
         ObjectId _id PK
