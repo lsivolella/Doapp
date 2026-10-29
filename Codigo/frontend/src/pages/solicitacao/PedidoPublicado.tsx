@@ -1,5 +1,5 @@
-import { HandHeart, LoaderCircle, ShieldCheck } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { CircleAlert, HandHeart, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { Link, useLocation, useParams } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
@@ -10,7 +10,9 @@ import { useSolicitacao } from '@/hooks/useSolicitacao';
 /** Confirmação depois de publicar (`/adicionar/pedido/:id/publicado`), no mesmo formato do ItemPublicado. */
 function PedidoPublicado() {
     const { id } = useParams();
+    const { state } = useLocation();
     const { solicitacao, carregando, erro } = useSolicitacao(id);
+    const aviso = (state as { aviso?: string } | null)?.aviso;
 
     if (carregando) {
         return (
@@ -37,6 +39,12 @@ function PedidoPublicado() {
                         pelo Doapp, sem expor seus contatos.
                     </p>
                 </div>
+
+                {aviso && (
+                    <InfoBanner title='A foto não foi enviada' icon={<CircleAlert size={18} />}>
+                        {aviso}
+                    </InfoBanner>
+                )}
 
                 <div className='flex flex-col gap-3 sm:flex-row'>
                     <Link to={`/pedidos/${solicitacao.id}`} className={buttonClasses('outline')}>Ver meu pedido</Link>
