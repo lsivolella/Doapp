@@ -7,9 +7,11 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
+import br.pucminas.doapp.model.Urgencia;
 
 public interface SolicitacaoRepository extends MongoRepository<Solicitacao, String> {
 
-    /** Pedidos abertos, urgentes primeiro, depois mais recentes. */
-    List<Solicitacao> findBySituacaoOrderByUrgenciaDescDataCadastroDesc(SituacaoSolicitacao situacao, Pageable pageable);
+    /** Pedidos numa situação e urgência, do mais recente para o mais antigo. */
+    List<Solicitacao> findBySituacaoAndUrgenciaOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
+            Pageable pageable);
 }

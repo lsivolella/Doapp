@@ -13,7 +13,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -37,6 +39,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 
+import br.pucminas.doapp.model.Doacao;
+import br.pucminas.doapp.model.Solicitacao;
+import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.service.LimiteTentativas;
 import br.pucminas.doapp.service.email.EnvioEmail;
 import tools.jackson.databind.JsonNode;
@@ -76,7 +81,7 @@ class PersistenciaMongoTest {
 
     @BeforeEach
     void limpar() {
-        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes")) {
+        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes")) {
             banco.getCollection(colecao).deleteMany(new Document());
         }
     }
@@ -255,6 +260,56 @@ class PersistenciaMongoTest {
         mvc.perform(delete("/api/doacoes/" + id).header("Authorization", "Bearer " + token))
                 .andExpect(status().is2xxSuccessful());
         assertThat(banco.getCollection("doacoes").countDocuments()).isZero();
+    }
+
+    private void pedido(String titulo, Urgencia urgencia, Instant cadastro) {
+        var solicitacao = new Solicitacao("receptor-1", cadastro);
+        solicitacao.setTitulo(titulo);
+        solicitacao.setUrgencia(urgencia);
+        banco.save(solicitacao);
+    }
+
+    private void doacao(String titulo, Instant publicacao, boolean publicar) {
+        var doacao = new Doacao("doador-1", publicacao);
+        doacao.setTitulo(titulo);
+        if (publicar) {
+            doacao.publicar(publicacao, Duration.ofDays(30));
+        }
+        banco.save(doacao);
+    }
+
+    private List<String> titulos(String rota) throws Exception {
+        String resposta = mvc.perform(get(rota)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<String> titulos = new ArrayList<>();
+        for (JsonNode item : json.readTree(resposta)) {
+            titulos.add(item.get("titulo").asString());
+        }
+        return titulos;
+    }
+
+    @Test
+    void pedidosRecentesVemComOsUrgentesPrimeiro() throws Exception {
+        Instant base = Instant.parse("2026-10-01T12:00:00Z");
+        pedido("Média antiga", Urgencia.MEDIA, base);
+        pedido("Alta antiga", Urgencia.ALTA, base.plusSeconds(60));
+        pedido("Baixa nova", Urgencia.BAIXA, base.plusSeconds(120));
+        pedido("Alta nova", Urgencia.ALTA, base.plusSeconds(180));
+        pedido("Média nova", Urgencia.MEDIA, base.plusSeconds(240));
+
+        assertThat(titulos("/api/solicitacoes"))
+                .containsExactly("Alta nova", "Alta antiga", "Média nova", "Média antiga", "Baixa nova");
+        assertThat(titulos("/api/solicitacoes?limite=3")).containsExactly("Alta nova", "Alta antiga", "Média nova");
+        assertThat(titulos("/api/solicitacoes?limite=0")).containsExactly("Alta nova");
+    }
+
+    @Test
+    void doacoesDisponiveisVemDaMaisRecenteSemRascunhos() throws Exception {
+        Instant base = Instant.parse("2026-10-01T12:00:00Z");
+        doacao("Antiga", base, true);
+        doacao("Rascunho", base.plusSeconds(60), false);
+        doacao("Nova", base.plusSeconds(120), true);
+
+        assertThat(titulos("/api/doacoes")).containsExactly("Nova", "Antiga");
     }
 
     @Test

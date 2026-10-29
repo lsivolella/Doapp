@@ -41,10 +41,10 @@ public class DoacaoController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    /** Doações disponíveis recentes; {@code limite} padrão 20. */
+    /** Doações disponíveis recentes; {@code limite} padrão 20, entre 1 e 100. */
     @GetMapping
     public List<DoacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
-        return service.listar(Math.min(limite, 100));
+        return service.listar(Math.clamp(limite, 1, 100));
     }
 
     @PostMapping

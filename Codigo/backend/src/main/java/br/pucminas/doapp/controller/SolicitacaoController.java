@@ -39,10 +39,10 @@ public class SolicitacaoController {
         return ResponseEntity.created(URI.create("/api/solicitacoes/" + criada.id())).body(criada);
     }
 
-    /** Pedidos abertos recentes, urgentes primeiro; {@code limite} padrão 20. */
+    /** Pedidos abertos recentes, urgentes primeiro; {@code limite} padrão 20, entre 1 e 100. */
     @GetMapping
     public List<SolicitacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
-        return service.listar(Math.min(limite, 100));
+        return service.listar(Math.clamp(limite, 1, 100));
     }
 
     @GetMapping("/{id}")

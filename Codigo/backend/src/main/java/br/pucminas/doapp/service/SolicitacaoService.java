@@ -2,6 +2,7 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +21,7 @@ import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
+import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
@@ -56,13 +58,22 @@ public class SolicitacaoService {
         return resposta(repository.save(solicitacao));
     }
 
-    /** Pedidos abertos, urgentes primeiro; máximo de {@code limite} itens. */
+    /**
+     * Pedidos abertos, urgentes primeiro e, em cada urgência, os mais recentes; máximo de {@code limite} itens.
+     * Uma consulta por urgência porque o Mongo grava o enum como texto e ordenaria em ordem alfabética.
+     */
     public List<SolicitacaoResposta> listar(int limite) {
-        return repository.findBySituacaoOrderByUrgenciaDescDataCadastroDesc(
-                        SituacaoSolicitacao.ABERTA, PageRequest.of(0, limite))
-                .stream()
-                .map(s -> resposta(s))
-                .toList();
+        List<SolicitacaoResposta> pedidos = new ArrayList<>();
+        for (Urgencia urgencia : List.of(Urgencia.ALTA, Urgencia.MEDIA, Urgencia.BAIXA)) {
+            int faltam = limite - pedidos.size();
+            if (faltam == 0) {
+                break;
+            }
+            repository.findBySituacaoAndUrgenciaOrderByDataCadastroDesc(
+                            SituacaoSolicitacao.ABERTA, urgencia, PageRequest.of(0, faltam))
+                    .forEach(solicitacao -> pedidos.add(resposta(solicitacao)));
+        }
+        return pedidos;
     }
 
     /** Pedido de qualquer pessoa, sem login. */
