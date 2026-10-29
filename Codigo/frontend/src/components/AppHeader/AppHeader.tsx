@@ -13,7 +13,7 @@ function AppHeader() {
                 <NavButton icon={<House />} label="Início" to="/" />
                 <NavButton icon={<MessagesSquare />} label="Bate-papo" to="/" />
                 <NavButton icon={<CirclePlus />} label="Adicionar" to="/" />
-                <NavButton icon={<UserRound />} label="Você" to="/" />
+                <NavButton icon={<UserRound />} label="Você" to="/conta" />
                 <NavButton icon={<Menu />} label="Menu" to="/" />
             </div>
         </>

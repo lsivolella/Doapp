@@ -90,4 +90,12 @@
         color: var(--color-foreground);
         font-family: var(--font-label);
     }
+
+    input, select {
+        @apply rounded-lg border border-border bg-background px-3 py-2;
+    }
+
+    button {
+        @apply rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground disabled:cursor-not-allowed disabled:opacity-50;
+    }
 }
