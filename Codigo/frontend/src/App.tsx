@@ -17,6 +17,10 @@ import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import RedefinirSenha from './pages/RedefinirSenha';
+import DetalheSolicitacao from './pages/solicitacao/DetalheSolicitacao';
+import EditarSolicitacao from './pages/solicitacao/EditarSolicitacao';
+import NovaSolicitacao from './pages/solicitacao/NovaSolicitacao';
+import PedidoPublicado from './pages/solicitacao/PedidoPublicado';
 
 function App() {
   return (
@@ -28,6 +32,9 @@ function App() {
           <Route path='/adicionar' element={<Adicionar />} />
           <Route path='/adicionar/item/:id?' element={<CadastrarItem />} />
           <Route path='/adicionar/item/:id/publicado' element={<ItemPublicado />} />
+          <Route path='/adicionar/pedido' element={<NovaSolicitacao />} />
+          <Route path='/adicionar/pedido/:id/publicado' element={<PedidoPublicado />} />
+          <Route path='/pedidos/:id/editar' element={<EditarSolicitacao />} />
           <Route path='/menu' element={<Menu />} />
           {/* Provisórias: telas de outras issues, já ligadas à navegação do cabeçalho. */}
           <Route path='/bate-papo' element={<EmConstrucao />} />
@@ -38,6 +45,7 @@ function App() {
         <Route path='/buscar' element={<Busca />} />
         {/* Provisória: a página da doação é de outra task. */}
         <Route path='/doacoes/:id' element={<EmConstrucao />} />
+        <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
       </Route>
       <Route element={<AuthLayout />}>
         <Route element={<RotaVisitante />}>

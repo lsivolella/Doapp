@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -85,7 +85,11 @@ describe('CadastrarItem', () => {
 
         async function tentarSair() {
             abrir('/adicionar/item/d1');
-            await userEvent.click(await screen.findByRole('link', { name: 'Cancelar' }));
+            const cancelar = await screen.findByRole('link', { name: 'Cancelar' });
+            // O useBlocker só passa a valer uma renderização depois de montar. Sem esvaziar as renderizações
+            // pendentes, o clique às vezes sai do cadastro antes de o bloqueio existir e o diálogo não abre.
+            await act(async () => {});
+            await userEvent.click(cancelar);
             return screen.findByRole('dialog', { name: 'Deseja descartar o rascunho?' });
         }
 
