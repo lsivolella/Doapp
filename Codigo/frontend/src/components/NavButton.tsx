@@ -20,4 +20,4 @@ function NavButton({ icon, label, ...props }: NavButtonProps) {
     );
 }
 
-export default NavButton;
+export default NavButton;
