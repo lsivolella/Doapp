@@ -1,6 +1,7 @@
 package br.pucminas.doapp.controller;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,6 +39,12 @@ public class DoacaoController {
         return service.buscarRascunho()
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Doações disponíveis recentes; {@code limite} padrão 20, entre 1 e 100. */
+    @GetMapping
+    public List<DoacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
+        return service.listar(Math.clamp(limite, 1, 100));
     }
 
     @PostMapping

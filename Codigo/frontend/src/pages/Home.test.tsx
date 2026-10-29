@@ -10,8 +10,11 @@ import * as autenticacao from '@/services/autenticacao';
 import Home from './Home';
 
 vi.mock('@/services/autenticacao');
-vi.mock('@/hooks/useCategorias', () => ({
-    useCategorias: () => ({ categorias: [], carregando: false, erro: null }),
+vi.mock('@/hooks/useDoacoes', () => ({
+    useDoacoes: () => ({ doacoes: [], carregando: false, erro: null }),
+}));
+vi.mock('@/hooks/useSolicitacoes', () => ({
+    useSolicitacoes: () => ({ solicitacoes: [], carregando: false, erro: null }),
 }));
 
 const servico = vi.mocked(autenticacao);
@@ -40,9 +43,15 @@ describe('Home', () => {
         servico.buscarUsuarioAtual.mockResolvedValue(usuario());
         abrir();
 
-        expect(await screen.findByText('Bem-vindos ao Doapp!')).toBeInTheDocument();
         await vi.waitFor(() => expect(servico.buscarUsuarioAtual).toHaveBeenCalled());
         await act(async () => {});
         expect(screen.queryByRole('region', { name: 'Doe e receba' })).not.toBeInTheDocument();
+    });
+
+    it('mostra seções de pedidos e doações', () => {
+        abrir();
+
+        expect(screen.getByRole('region', { name: 'Pedidos recentes' })).toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Doações disponíveis' })).toBeInTheDocument();
     });
 });

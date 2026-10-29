@@ -3,6 +3,11 @@ import type { Solicitacao, SolicitacaoRequisicao } from '@/types/solicitacao';
 
 import { api } from './api';
 
+/** Lista pedidos abertos, urgentes primeiro. */
+export function listarSolicitacoes(limite = 20) {
+  return api<Solicitacao[]>(`/solicitacoes?limite=${limite}`);
+}
+
 export function cadastrarSolicitacao(dados: SolicitacaoRequisicao) {
   return api<Solicitacao>('/solicitacoes', { method: 'POST', body: dados });
 }

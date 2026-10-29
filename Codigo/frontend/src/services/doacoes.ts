@@ -2,6 +2,11 @@ import type { Doacao, Foto, RascunhoDoacao } from '@/types/doacao';
 
 import { api } from './api';
 
+/** Lista doações disponíveis, da mais recente para a mais antiga. */
+export function listarDoacoes(limite = 20) {
+  return api<Doacao[]>(`/doacoes?limite=${limite}`);
+}
+
 /** Rascunho do usuário logado, ou `undefined` se ele não tiver nenhum (204). */
 export function buscarRascunho() {
   return api<Doacao | undefined>('/doacoes/rascunho');
