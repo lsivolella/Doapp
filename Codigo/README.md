@@ -119,6 +119,8 @@ Enquanto a autenticação (#11) não existe, a API sobe no perfil `dev` (o padr�
 
 As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a pasta, defina `DOAPP_FOTOS_DIRETORIO`. No Docker Compose elas ficam no volume `fotos-doacoes`. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
 
+A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id do pedido, e é servida pelo mesmo `GET /api/fotos/{id}/{arquivo}`. Vale o mesmo tamanho e formatos; a quantidade (uma) está em `doapp.solicitacoes.fotos-maximo`.
+
 ## API
 
 ### Endpoints disponíveis
@@ -139,6 +141,8 @@ As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a 
 | GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
 | PUT | `/api/solicitacoes/{id}` | dono | Edita um pedido aberto |
 | POST | `/api/solicitacoes/{id}/cancelar` | dono | Cancela um pedido aberto (não dá para reabrir) |
+| POST | `/api/solicitacoes/{id}/fotos` | dono | Envia a foto de referência opcional (multipart, campo `arquivo`; no máximo 1) |
+| DELETE | `/api/solicitacoes/{id}/fotos/{fotoId}` | dono | Remove a foto de referência |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
 Toda leitura (`GET /api/**`) é pública. Criar, editar ou excluir exige usuário autenticado. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
