@@ -10,12 +10,14 @@ interface FieldProps {
     hint?: string;
     /** Texto do contador, por exemplo `17/90`. */
     counter?: string;
+    /** Link ou botão na linha do rótulo, à direita (por exemplo, "Esqueci minha senha"). */
+    action?: ReactNode;
     error?: string;
     children: ReactNode;
 }
 
 /** Moldura comum dos campos de formulário: rótulo, dica, contador e mensagem de erro. */
-function Field({ id, label, optional, hint, counter, error, children }: FieldProps) {
+function Field({ id, label, optional, hint, counter, action, error, children }: FieldProps) {
     const ids = fieldDescriptionIds(id, { hint, error });
 
     return (
@@ -26,6 +28,7 @@ function Field({ id, label, optional, hint, counter, error, children }: FieldPro
                     {optional && <span className='text-body text-muted'> (opcional)</span>}
                 </label>
                 {counter && <span className='text-caption text-muted tabular-nums'>{counter}</span>}
+                {action}
             </div>
             {hint && <p id={ids.hint} className='text-caption leading-snug text-muted'>{hint}</p>}
             {children}

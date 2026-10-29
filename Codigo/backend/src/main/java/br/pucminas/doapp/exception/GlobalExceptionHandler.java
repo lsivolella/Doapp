@@ -83,6 +83,11 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    @ExceptionHandler(MuitasTentativasException.class)
+    public ResponseEntity<ErroResposta> muitasTentativas(MuitasTentativasException ex) {
+        return responder(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResposta> inesperado(Exception ex) {
         log.error("Erro inesperado", ex);

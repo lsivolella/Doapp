@@ -11,7 +11,7 @@ interface ProgressStepperProps {
     onStepClick?: (step: number) => void;
 }
 
-/** Indicador de progresso de um fluxo em etapas. Em telas pequenas, mostra só os círculos e o nome da etapa atual. */
+/** Indicador de progresso de um fluxo em etapas. Até 1024 px, mostra só os círculos e o nome da etapa atual. */
 function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClick }: ProgressStepperProps) {
     return (
         <nav aria-label='Etapas' className='flex flex-col gap-3'>
@@ -34,7 +34,7 @@ function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClic
                             >
                                 {concluida ? <Check size={16} strokeWidth={3} /> : step}
                             </span>
-                            <span className={clsx('hidden whitespace-nowrap text-label md:inline', !concluida && !atual && 'text-muted', atual && 'font-semibold')}>
+                            <span className={clsx('hidden whitespace-nowrap text-label lg:inline', !concluida && !atual && 'text-muted', atual && 'font-semibold')}>
                                 {label}
                             </span>
                             <span className='sr-only'>
@@ -65,7 +65,7 @@ function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClic
                     );
                 })}
             </ol>
-            <p className='text-label text-muted md:hidden' aria-hidden>
+            <p className='text-label text-muted lg:hidden' aria-hidden>
                 Etapa {currentStep} de {steps.length}: <span className='text-foreground'>{steps[currentStep - 1]}</span>
             </p>
         </nav>

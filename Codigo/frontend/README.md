@@ -56,10 +56,25 @@ src/
 | `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
 | `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar, com as ações fixas no rodapé no celular |
 | `/pedidos/:id/editar` | Edição de um pedido aberto, só para o dono |
+| `/buscar?q=` | Resultado da busca do cabeçalho (provisório, até a busca na API existir) |
+| `/menu` | Menu da conta, com "Sair" |
+| `/bate-papo`, `/voce`, `/localizacao`, `/notificacoes` | Provisórias, já ligadas à navegação do cabeçalho |
+
+### Cabeçalho e navegação
+
+O `AppHeader` segue o "Header desktop" do Figma, com os ícones do [Lucide](https://lucide.dev/icons/):
+
+- **Visitantes:** só o logo e a busca. O convite para entrar fica no cartão da Home.
+- **Quem entrou, a partir de 1024 px:** logo, busca, navegação (Início, Bate-papo, Adicionar, Você, Menu) e os atalhos de localização e notificações.
+- **Quem entrou, abaixo de 1024 px:** a navegação vai para uma barra fixa embaixo da tela (`NavegacaoInferior`), como no wireframe mobile, e o logo some abaixo de 640 px.
+- **Itens da navegação:** ficam em `components/AppHeader/navegacao.ts`.
+- **"Pular para o conteúdo":** o link aparece ao apertar Tab no começo da página.
 
 Sair do cadastro com um rascunho (Cancelar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
 
 ## Serviços externos
+
+O campo de bairro do cadastro de conta sugere bairros enquanto a pessoa digita usando o [Photon](https://photon.komoot.io), também com dados do OpenStreetMap (o Nominatim não permite autocompletar). Sem acesso a ele, o campo avisa e não deixa concluir o cadastro. O botão "Usar minha localização" do mesmo campo faz como a etapa de localização da doação: pede a posição ao navegador e pergunta o bairro ao Nominatim (`localDasCoordenadas`, que também traz a UF). A posição exata não é guardada nem enviada à API.
 
 A etapa de localização usa o [Nominatim](https://nominatim.org/) para converter a localização atual em bairro e cidade e achar o bairro no mapa, e os mapas do [OpenStreetMap](https://www.openstreetmap.org/) com o Leaflet. O Nominatim aceita no máximo uma consulta por segundo, por isso a busca espera a pessoa parar de digitar. Sem acesso a eles, o cadastro continua funcionando; só o mapa e o preenchimento automático ficam indisponíveis.
 
@@ -84,7 +99,13 @@ try {
 
 - O corpo é enviado como JSON e a resposta já volta convertida. Um `FormData` (envio de arquivos) vai como está.
 - Erros da API viram `ApiError` com a mensagem e os campos inválidos, no formato padronizado do back-end.
-- Depois do login, chame `definirToken(token)` para que as próximas chamadas levem o cabeçalho `Authorization`.
+- O token de login vai sozinho no cabeçalho `Authorization` de toda chamada. Quem cuida disso é o `AutenticacaoProvider` (`src/features/autenticacao`). Um 401 com token encerra a sessão.
+
+## Login e rotas protegidas
+
+- Use `useAutenticacao()` para saber quem está logado (`situacao`, `usuario`) e para chamar `entrar`, `cadastrar` e `sair`.
+- Telas que exigem conta ficam dentro de `<Route element={<RotaProtegida />}>` no `App.tsx`. Quem não está logado vai para `/entrar` e volta depois. A API também barra; a rota protegida só evita abrir uma tela que não vai funcionar.
+- Testes que renderizam uma rota protegida precisam do `AutenticacaoProvider`. Veja `abrirApp` em `src/features/autenticacao/testes/dados.tsx`.
 
 ## Variáveis de ambiente
 
