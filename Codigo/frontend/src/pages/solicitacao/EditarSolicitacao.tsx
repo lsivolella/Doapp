@@ -4,7 +4,9 @@ import { useNavigate, useParams } from 'react-router';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import FormularioSolicitacao from '@/features/solicitacao/FormularioSolicitacao';
 import { formularioDe } from '@/features/solicitacao/formulario';
+import { sincronizarFoto } from '@/features/solicitacao/fotos';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
+import { ApiError } from '@/services/api';
 import { editarSolicitacao } from '@/services/solicitacoes';
 
 /** Edição de um pedido aberto (`/pedidos/:id/editar`). */
@@ -35,15 +37,25 @@ function EditarSolicitacao() {
         );
     }
 
+    const inicial = formularioDe(solicitacao);
+
     return (
         <FormularioSolicitacao
             key={solicitacao.id}
             modo='edicao'
-            inicial={formularioDe(solicitacao)}
+            inicial={inicial}
             saidaPara={`/pedidos/${solicitacao.id}`}
-            aoEnviar={async (dados) => {
+            aoEnviar={async (dados, foto) => {
                 await editarSolicitacao(solicitacao.id, dados);
-                navigate(`/pedidos/${solicitacao.id}`, { state: { aviso: 'Pronto! Seu pedido foi atualizado.' } });
+                // Os textos já foram salvos; se só a foto falhar, a pessoa é avisada no detalhe.
+                let aviso = 'Pronto! Seu pedido foi atualizado.';
+                try {
+                    await sincronizarFoto(solicitacao.id, inicial.foto, foto);
+                } catch (e) {
+                    const motivo = e instanceof ApiError ? ` ${e.message}` : '';
+                    aviso = `Seu pedido foi atualizado, mas a foto não foi alterada.${motivo}`;
+                }
+                navigate(`/pedidos/${solicitacao.id}`, { state: { aviso } });
             }}
         />
     );
