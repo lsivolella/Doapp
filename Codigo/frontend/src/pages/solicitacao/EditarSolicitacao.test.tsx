@@ -64,4 +64,56 @@ describe('EditarSolicitacao', () => {
 
         expect(await screen.findByRole('heading', { name: 'Este pedido não pode ser editado' })).toBeInTheDocument();
     });
+
+    describe('foto de referência', () => {
+        const salva = { id: 'f1', url: '/api/fotos/s1/f1.jpg', tipo: 'image/jpeg', tamanho: 100 };
+
+        beforeEach(() => {
+            // O jsdom não implementa as URLs de prévia de arquivos.
+            URL.createObjectURL = vi.fn(() => 'blob:previa');
+            URL.revokeObjectURL = vi.fn();
+            servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: true, fotos: [salva] }));
+            servico.editarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
+        });
+
+        async function salvar() {
+            await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+            await userEvent.click(await screen.findByRole('button', { name: 'Continuar' }));
+            await userEvent.click(await screen.findByRole('button', { name: 'Salvar alterações' }));
+            expect(await screen.findByText('Detalhe do pedido')).toBeInTheDocument();
+        }
+
+        it('mostra a foto salva e a remove ao salvar', async () => {
+            abrir();
+            expect(await screen.findByRole('img', { name: 'Foto de referência escolhida' })).toHaveAttribute('src', salva.url);
+
+            await userEvent.click(screen.getByRole('button', { name: 'Remover a foto' }));
+            await salvar();
+
+            expect(servico.removerFotoSolicitacao).toHaveBeenCalledWith('s1', 'f1');
+            expect(servico.enviarFotoSolicitacao).not.toHaveBeenCalled();
+        });
+
+        it('troca a foto: apaga a antiga e envia a nova', async () => {
+            const nova = new File(['x'], 'tenis.png', { type: 'image/png' });
+            abrir();
+            await userEvent.click(await screen.findByRole('button', { name: 'Remover a foto' }));
+
+            await userEvent.upload(screen.getByTestId('seletor-foto'), nova);
+            await salvar();
+
+            expect(servico.removerFotoSolicitacao).toHaveBeenCalledWith('s1', 'f1');
+            expect(servico.enviarFotoSolicitacao).toHaveBeenCalledWith('s1', nova);
+        });
+
+        it('sem mexer na foto, não chama a API de fotos', async () => {
+            abrir();
+            await screen.findByRole('img', { name: 'Foto de referência escolhida' });
+
+            await salvar();
+
+            expect(servico.removerFotoSolicitacao).not.toHaveBeenCalled();
+            expect(servico.enviarFotoSolicitacao).not.toHaveBeenCalled();
+        });
+    });
 });
