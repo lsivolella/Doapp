@@ -110,6 +110,16 @@ function DetalheSolicitacao() {
                         </div>
                     </header>
 
+                    {solicitacao.fotos[0] && (
+                        <figure className='overflow-hidden rounded-2xl border border-border/15 bg-border/5'>
+                            <img
+                                src={solicitacao.fotos[0].url}
+                                alt={`Foto de referência: ${solicitacao.titulo}`}
+                                className='max-h-96 w-full object-contain'
+                            />
+                        </figure>
+                    )}
+
                     {solicitacao.descricao && (
                         <section className='flex flex-col gap-3 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
                             <h2 className='text-section'>Sobre o pedido</h2>
