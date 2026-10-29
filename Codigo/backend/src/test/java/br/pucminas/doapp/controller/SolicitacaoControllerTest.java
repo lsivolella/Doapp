@@ -38,6 +38,8 @@ import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Urgencia;
+import br.pucminas.doapp.repository.TokenRevogadoRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.SolicitacaoService;
 
 @WebMvcTest(SolicitacaoController.class)
@@ -49,6 +51,14 @@ class SolicitacaoControllerTest {
 
     @MockitoBean
     private SolicitacaoService service;
+
+    /** Usado pelo JwtDecoder do SecurityConfig para recusar tokens encerrados pelo logout. */
+    @MockitoBean
+    private TokenRevogadoRepository tokensRevogados;
+
+    /** Usado pelo JwtDecoder para conferir se a sessão do token ainda vale. */
+    @MockitoBean
+    private UsuarioRepository usuarios;
 
     @Test
     @WithMockUser
