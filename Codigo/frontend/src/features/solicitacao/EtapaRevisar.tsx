@@ -20,6 +20,7 @@ function EtapaRevisar({ formulario, nomeCategoria, irPara }: EtapaRevisarProps) 
 
     const linhas = [
         { rotulo: 'Título e descrição', valor: formulario.titulo.trim(), etapa: 0 },
+        { rotulo: 'Foto de referência', valor: formulario.foto ? 'Adicionada' : 'Sem foto', etapa: 0 },
         { rotulo: 'Categoria', valor: nomeCategoria ?? '', etapa: 1 },
         { rotulo: 'Para quando', valor: urgencia ? `${urgencia.rotulo} · ${urgencia.descricao}` : '', etapa: 1 },
         { rotulo: 'Onde', valor: textoLocalizacao(localizacao) || 'Não informado', etapa: 1 },
@@ -36,6 +37,7 @@ function EtapaRevisar({ formulario, nomeCategoria, irPara }: EtapaRevisarProps) 
                         nomeCategoria={nomeCategoria}
                         urgencia={formulario.urgencia}
                         localizacao={localizacao}
+                        fotoUrl={formulario.foto?.url}
                     />
                 </div>
                 <p className='text-caption text-muted'>É assim que seu pedido aparece na busca e nas sugestões.</p>

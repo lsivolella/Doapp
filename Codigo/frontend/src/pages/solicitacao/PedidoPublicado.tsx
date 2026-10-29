@@ -57,6 +57,7 @@ function PedidoPublicado() {
                     nomeCategoria={solicitacao.categoria?.nome}
                     urgencia={solicitacao.urgencia}
                     localizacao={solicitacao.localizacao}
+                    fotoUrl={solicitacao.fotos[0]?.url}
                 />
             </aside>
         </div>

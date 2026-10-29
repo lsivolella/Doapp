@@ -131,6 +131,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
                     nomeCategoria={nomeCategoria}
                     urgencia={formulario.urgencia}
                     localizacao={{ bairro: formulario.bairro, cidade: formulario.cidade }}
+                    fotoUrl={formulario.foto?.url}
                 />
             </section>
             <InfoBanner title='Sua privacidade' icon={<ShieldCheck size={18} />}>
