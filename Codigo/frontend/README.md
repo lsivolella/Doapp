@@ -30,7 +30,8 @@ src/
 ├── global.css            Tailwind, tokens do tema e escala de texto
 ├── components/           componentes reutilizáveis (botões, campos, cartões, diálogo, etapas…)
 ├── features/
-│   └── cadastro-doacao/  assistente de cadastro de doação: estado, validação, etapas e aviso de saída
+│   ├── cadastro-doacao/  assistente de cadastro de doação: estado, validação, etapas e aviso de saída
+│   └── solicitacao/      assistente de pedido (cadastro e edição), cartão, selo de urgência e cancelamento
 ├── pages/                telas ligadas às rotas
 ├── layouts/              moldura das páginas (cabeçalho)
 ├── services/             chamadas à API e a serviços externos
@@ -51,6 +52,10 @@ src/
 | `/adicionar/item/:id?etapa=N` | Cadastro do rascunho `id`, na etapa `N` |
 | `/adicionar/item/:id/publicado` | Confirmação depois de publicar |
 | `/doacoes/:id` | Provisória, até a página da doação existir |
+| `/adicionar/pedido` | Cadastro de pedido em 3 etapas (só título, categoria e urgência são obrigatórios) |
+| `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
+| `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar, com as ações fixas no rodapé no celular |
+| `/pedidos/:id/editar` | Edição de um pedido aberto, só para o dono |
 
 Sair do cadastro com um rascunho (Cancelar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
 

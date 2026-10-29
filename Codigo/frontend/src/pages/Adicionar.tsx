@@ -64,7 +64,7 @@ function Adicionar() {
                     icone={<HandHeart size={32} />}
                     titulo='Quero cadastrar um pedido para doação'
                     descricao='Precisa de algo? Conte o que é e quem pode ajudar vai te encontrar.'
-                    informar={['Título e descrição', 'Categorias e tags']}
+                    informar={['Título e descrição', 'Categoria e para quando você precisa', 'Bairro, se quiser (nunca o endereço exato)']}
                     acao='Cadastrar pedido'
                     destino='/adicionar/pedido'
                 />
