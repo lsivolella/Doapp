@@ -23,6 +23,8 @@ export interface ThemeTokens {
     accentForeground: string;
     /** Elementos de destaque pequenos, como badges. */
     highlight: string;
+    /** Mensagens de erro e campos inválidos. */
+    danger: string;
     /** Família de fontes para títulos e o nome. */
     fontDisplay: string;
     /** Família de fontes para navegação e rótulos pequenos. */
@@ -74,6 +76,7 @@ export const themes = {
             accent: palette.orange,
             accentForeground: palette.forest,
             highlight: palette.amber,
+            danger: palette.danger,
             fontDisplay: fonts.display,
             fontLabel: fonts.label,
         },

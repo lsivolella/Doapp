@@ -7,9 +7,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
@@ -27,6 +29,28 @@ public class GlobalExceptionHandler {
                 .toList();
         var corpo = new ErroResposta(400, "Dados inválidos", "Confira os campos destacados e tente de novo.", campos);
         return ResponseEntity.badRequest().body(corpo);
+    }
+
+    @ExceptionHandler(DadosInvalidosException.class)
+    public ResponseEntity<ErroResposta> dadosInvalidos(DadosInvalidosException ex) {
+        var corpo = new ErroResposta(400, "Dados inválidos", ex.getMessage(), ex.getCampos());
+        return ResponseEntity.badRequest().body(corpo);
+    }
+
+    @ExceptionHandler(ArquivoMuitoGrandeException.class)
+    public ResponseEntity<ErroResposta> arquivoMuitoGrande(ArquivoMuitoGrandeException ex) {
+        return responder(HttpStatus.CONTENT_TOO_LARGE, ex.getMessage());
+    }
+
+    /** Barrado pelo limite de upload do Spring ({@code spring.servlet.multipart}), antes de chegar ao serviço. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErroResposta> uploadMuitoGrande(MaxUploadSizeExceededException ex) {
+        return responder(HttpStatus.CONTENT_TOO_LARGE, "Esta foto é grande demais. Escolha uma foto menor.");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErroResposta> metodoNaoPermitido(HttpRequestMethodNotSupportedException ex) {
+        return responder(HttpStatus.METHOD_NOT_ALLOWED, "Esta operação não existe neste endereço.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -57,6 +81,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConflitoException.class)
     public ResponseEntity<ErroResposta> conflito(ConflitoException ex) {
         return responder(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(MuitasTentativasException.class)
+    public ResponseEntity<ErroResposta> muitasTentativas(MuitasTentativasException ex) {
+        return responder(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)

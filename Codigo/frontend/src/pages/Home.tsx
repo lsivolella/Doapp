@@ -1,15 +1,27 @@
 import { Link } from 'react-router';
 
+import ConviteVisitante from '@/features/autenticacao/ConviteVisitante';
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import { useCategorias } from '@/hooks/useCategorias';
 
 // Página inicial provisória da base técnica (#10): confirma que o front-end conversa com a API.
-// O layout definitivo e a Home entram com a issue #15.
 function Home() {
     const { categorias, carregando, erro } = useCategorias();
+    const { situacao } = useAutenticacao();
 
     return (
-        <main className="space-y-4 p-8">
-            <p className="text-2xl font-bold">Bem-vindos ao Doapp!</p>
+        <div className="space-y-4">
+            <div className="relative largura-total -mt-5">
+                <div aria-hidden className="h-48 bg-border/10 md:h-75" />
+                {situacao === 'visitante' && (
+                    <div className="container-pagina pt-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:-top-11 lg:pt-0">
+                        <div className="lg:pointer-events-auto lg:relative lg:z-40 lg:ml-auto lg:flex lg:min-h-97 lg:w-75">
+                            <ConviteVisitante />
+                        </div>
+                    </div>
+                )}
+            </div>
+            <p className="pt-4 text-2xl font-bold">Bem-vindos ao Doapp!</p>
             <section className="mt-8" aria-labelledby="titulo-categorias">
                 <h2 id="titulo-categorias" className="text-xl font-semibold">
                     Categorias
@@ -39,7 +51,7 @@ function Home() {
             >
                 Ver tema
             </Link>
-        </main>
+        </div>
     );
 }
 

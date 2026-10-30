@@ -17,6 +17,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import br.pucminas.doapp.config.SecurityConfig;
 import br.pucminas.doapp.dto.CategoriaResposta;
+import br.pucminas.doapp.repository.TokenRevogadoRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.CategoriaService;
 
 @WebMvcTest(CategoriaController.class)
@@ -28,6 +30,12 @@ class CategoriaControllerTest {
 
     @MockitoBean
     private CategoriaService service;
+
+    @MockitoBean
+    private TokenRevogadoRepository tokensRevogados;
+
+    @MockitoBean
+    private UsuarioRepository usuarios;
 
     @Test
     void listagemDeCategoriasEhPublica() throws Exception {

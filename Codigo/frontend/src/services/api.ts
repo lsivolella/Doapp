@@ -14,27 +14,49 @@ export class ApiError extends Error {
   erroDoCampo(campo: string) { return this.campos.find((c) => c.campo === campo)?.mensagem; }
 }
 
-let token: string | null = localStorage.getItem('doapp-token');
+let token: string | null = null;
+let sessaoExpirada: (() => void) | null = null;
+
 export function definirToken(novoToken: string | null) {
   token = novoToken;
   if (novoToken) localStorage.setItem('doapp-token', novoToken);
   else localStorage.removeItem('doapp-token');
 }
 
+export function aoExpirarSessao(callback: () => void) {
+  sessaoExpirada = callback;
+  return () => {
+    if (sessaoExpirada === callback) sessaoExpirada = null;
+  };
+}
+
 type Opcoes = Omit<RequestInit, 'body'> & { body?: unknown };
+
 export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opcoes = {}): Promise<T> {
+  const ehJson = body !== undefined && !(body instanceof FormData);
   let resposta: Response;
   try {
     resposta = await fetch(`${BASE_URL}/api${caminho}`, {
       ...opcoes,
-      headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }), ...headers },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      headers: {
+        ...(ehJson && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...headers,
+      },
+      body: ehJson ? JSON.stringify(body) : (body as FormData | undefined),
     });
   } catch {
     throw new ApiError(0, 'Não foi possível conectar. Confira sua internet e tente de novo.');
   }
   if (resposta.status === 204) return undefined as T;
   const dados = await resposta.json().catch(() => null);
-  if (!resposta.ok) throw new ApiError(resposta.status, dados?.mensagem ?? 'Algo deu errado. Tente de novo em instantes.', dados?.campos ?? []);
+  if (resposta.status === 401 && token) sessaoExpirada?.();
+  if (!resposta.ok) {
+    throw new ApiError(
+      resposta.status,
+      dados?.mensagem ?? 'Algo deu errado. Tente de novo em instantes.',
+      dados?.campos ?? [],
+    );
+  }
   return dados as T;
 }

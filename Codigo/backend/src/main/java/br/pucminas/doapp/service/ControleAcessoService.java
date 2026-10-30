@@ -13,8 +13,9 @@ import br.pucminas.doapp.exception.NaoAutenticadoException;
 /**
  * Regras de acesso usadas pelos serviços de doação, solicitação e conta.
  *
- * <p>O filtro de autenticação (JWT) deve colocar o id do usuário como nome da {@link Authentication}.
- * Assim os serviços só precisam chamar {@link #garantirDono(String)} antes de alterar um documento.
+ * <p>A validação do token JWT (veja o {@code SecurityConfig}) coloca o id do usuário ({@code sub}) como nome da
+ * {@link Authentication}. Assim os serviços só precisam chamar {@link #garantirDono(String)} antes de alterar um
+ * documento.
  */
 @Service
 public class ControleAcessoService {
