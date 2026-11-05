@@ -7,16 +7,17 @@ interface ItemCardProps {
     /** Chips abaixo da descrição, como categoria, condição ou entrega. */
     chips?: string[];
     location?: string;
+    /** Quando informado, mostra o contador de curtidas. Fica oculto na pré-visualização do cadastro. */
     likes?: number;
 }
 
 /** Cartão de um item doado, como aparece para outras pessoas. Também serve de pré-visualização no cadastro. */
-function ItemCard({ title, description, photoUrl, chips = [], location, likes = 0 }: ItemCardProps) {
+function ItemCard({ title, description, photoUrl, chips = [], location, likes }: ItemCardProps) {
     return (
         <article className='overflow-hidden rounded-2xl border border-border/15 bg-surface'>
             <div className='flex aspect-[16/10] items-center justify-center bg-border/5'>
                 {photoUrl
-                    ? <img src={photoUrl} alt='' className='size-full object-cover' />
+                    ? <img src={photoUrl} alt='' className='size-full object-contain' />
                     : <ImageOff size={32} className='text-muted' aria-label='Sem foto' />}
             </div>
             <div className='flex flex-col gap-3 p-4'>
@@ -36,10 +37,12 @@ function ItemCard({ title, description, photoUrl, chips = [], location, likes = 
                         <MapPin size={16} aria-hidden />
                         {location || 'Seu bairro'}
                     </span>
-                    <span className='flex items-center gap-1' aria-label={`${likes} curtidas`}>
-                        <Heart size={16} aria-hidden />
-                        {likes}
-                    </span>
+                    {likes !== undefined && (
+                        <span className='flex items-center gap-1' aria-label={`${likes} curtidas`}>
+                            <Heart size={16} aria-hidden />
+                            {likes}
+                        </span>
+                    )}
                 </div>
             </div>
         </article>
