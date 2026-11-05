@@ -50,11 +50,16 @@ function EtapaRevisao() {
             <section aria-labelledby='resumo' className='flex flex-col gap-2'>
                 <h3 id='resumo' className='text-subtitle'>Resumo</h3>
                 <dl className='flex flex-col'>
-                    <Linha campo='Nome e mídia' valor={juntar(f.titulo.trim(), fotos)} etapa={1} onEditar={irParaEtapa} />
-                    <Linha campo='Categoria' valor={juntar(categoriaEscolhida?.nome, validade, tags)} etapa={2} onEditar={irParaEtapa} />
+                    <Linha campo='Nome e fotos' valor={juntar(f.titulo.trim(), fotos)} etapa={1} onEditar={irParaEtapa} />
                     <Linha
-                        campo='Condição e entrega'
-                        valor={juntar(rotuloCondicao(f.condicao), f.formasEntrega.map(rotuloFormaEntrega).join(', '))}
+                        campo='Categoria e condição'
+                        valor={juntar(categoriaEscolhida?.nome, rotuloCondicao(f.condicao), validade, tags)}
+                        etapa={2}
+                        onEditar={irParaEtapa}
+                    />
+                    <Linha
+                        campo='Localização e entrega'
+                        valor={juntar(juntar(f.bairro.trim(), f.cidade.trim()), f.formasEntrega.map(rotuloFormaEntrega).join(', '))}
                         etapa={3}
                         onEditar={irParaEtapa}
                     />
@@ -64,7 +69,6 @@ function EtapaRevisao() {
                         etapa={3}
                         onEditar={irParaEtapa}
                     />
-                    <Linha campo='Localização' valor={juntar(f.bairro.trim(), f.cidade.trim())} etapa={4} onEditar={irParaEtapa} />
                 </dl>
             </section>
 

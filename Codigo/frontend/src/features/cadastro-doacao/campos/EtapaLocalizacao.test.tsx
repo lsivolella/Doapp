@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as localizacao from '@/services/localizacao';
+import type { FormaEntrega } from '@/types/doacao';
 
 import CadastroDoacaoProvider from '../CadastroDoacaoProvider';
 import { ALIMENTOS, doacao, foto, ROUPAS } from '../testes/dados';
@@ -11,6 +12,9 @@ import EtapaLocalizacao from './EtapaLocalizacao';
 
 vi.mock('@/services/doacoes');
 vi.mock('@/services/localizacao');
+vi.mock('@/features/autenticacao/useAutenticacao', () => ({
+    useAutenticacao: () => ({ usuario: { localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG' } } }),
+}));
 vi.mock('@/hooks/useCategorias', () => ({
     useCategorias: () => ({ categorias: [ROUPAS, ALIMENTOS], carregando: false, erro: null }),
 }));
@@ -28,11 +32,11 @@ function Avancar() {
     return <button type='button' onClick={() => void continuar()}>Continuar</button>;
 }
 
-/** Rascunho com as etapas 1 a 3 preenchidas: sem localização, o assistente abre na etapa 4. */
-function montar(local?: { bairro: string; cidade: string }) {
+/** Rascunho com as etapas 1 e 2 preenchidas: sem localização, o assistente abre na etapa 3. */
+function montar(local?: { bairro: string; cidade: string }, formasEntrega: FormaEntrega[] = ['A_COMBINAR']) {
     const rascunho = doacao({
         titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS,
-        condicao: 'BOM', formasEntrega: ['A_COMBINAR'], localizacao: local ?? null,
+        condicao: 'USADO_BOM', formasEntrega, localizacao: local ?? null,
     });
     render(
         <CadastroDoacaoProvider rascunho={rascunho}>
@@ -54,6 +58,7 @@ describe('EtapaLocalizacao', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+        vi.useRealTimers();
     });
 
     it('preenche bairro e cidade com a localização atual', async () => {
@@ -66,6 +71,44 @@ describe('EtapaLocalizacao', () => {
         expect(await screen.findByDisplayValue('Ipiranga')).toBeInTheDocument();
         expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
         expect(servico.bairroDasCoordenadas).toHaveBeenCalledWith({ lat: -19.91, lon: -43.93 });
+    });
+
+    it('escolhe várias formas de entrega', async () => {
+        montar(undefined, []);
+
+        await userEvent.click(screen.getByRole('checkbox', { name: /A combinar/ }));
+        await userEvent.click(screen.getByRole('checkbox', { name: /Ponto de encontro/ }));
+        await userEvent.click(screen.getByRole('checkbox', { name: /A combinar/ }));
+
+        expect(screen.getByRole('checkbox', { name: /Ponto de encontro/ })).toBeChecked();
+        expect(screen.getByRole('checkbox', { name: /A combinar/ })).not.toBeChecked();
+    });
+
+    it('mostra o prazo de 30 dias a partir de hoje', () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 9, 27, 10));
+        montar();
+
+        expect(screen.getByText('Disponível por 30 dias — até 26/11/2026')).toBeInTheDocument();
+    });
+
+    it('exige bairro, cidade e forma de entrega ao avançar', async () => {
+        montar(undefined, []);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByText('Informe o bairro.')).toBeInTheDocument();
+        expect(screen.getByText('Informe a cidade.')).toBeInTheDocument();
+        expect(screen.getByText('Escolha pelo menos uma forma de entrega.')).toBeInTheDocument();
+    });
+
+    it('preenche bairro e cidade com a localização da conta', async () => {
+        montar();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Usar localização da conta' }));
+
+        expect(screen.getByLabelText('Bairro')).toHaveValue('Savassi');
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
     });
 
     it('sem permissão, avisa e deixa digitar', async () => {

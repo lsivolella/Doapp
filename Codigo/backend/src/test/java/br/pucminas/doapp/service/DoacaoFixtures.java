@@ -58,7 +58,7 @@ final class DoacaoFixtures {
         doacao.adicionarFoto(foto("f1"));
         doacao.setCategoriaId(ROUPAS.getId());
         doacao.setTags(List.of("inverno", "lã"));
-        doacao.setCondicao(Condicao.EXCELENTE);
+        doacao.setCondicao(Condicao.USADO_EXCELENTE);
         doacao.setFormasEntrega(Set.of(FormaEntrega.A_COMBINAR));
         doacao.setLocalizacao(new Localizacao("Ipiranga", "Belo Horizonte"));
         return doacao;

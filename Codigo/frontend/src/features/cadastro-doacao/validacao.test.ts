@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { formularioVazio } from './formulario';
 import { formularioCompleto, foto, HOJE } from './testes/dados';
-import { hojeLocal, primeiraEtapaComErro, validarEtapa } from './validacao';
+import { camposPendentes, hojeLocal, primeiraEtapaComErro, validarEtapa } from './validacao';
 
 const comum = { ehAlimento: false, hoje: HOJE };
 const alimento = { ehAlimento: true, hoje: HOJE };
 
 describe('validarEtapa', () => {
   it('aceita um formulário completo em todas as etapas', () => {
-    for (const etapa of [1, 2, 3, 4]) {
+    for (const etapa of [1, 2, 3]) {
       expect(validarEtapa(etapa, formularioCompleto(), comum)).toEqual({});
     }
   });
@@ -45,20 +45,34 @@ describe('validarEtapa', () => {
     expect(validarEtapa(2, formularioCompleto(), comum)).toEqual({});
   });
 
-  it('etapa 3 exige condição e ao menos uma forma de entrega', () => {
-    expect(Object.keys(validarEtapa(3, formularioCompleto({ condicao: null, formasEntrega: [] }), comum)))
-      .toEqual(['condicao', 'formasEntrega']);
+  it('etapa 2 também exige a condição', () => {
+    expect(validarEtapa(2, formularioCompleto({ condicao: null }), comum))
+      .toEqual({ condicao: 'Conte em que estado o item está.' });
   });
 
-  it('etapa 4 exige bairro e cidade', () => {
-    expect(validarEtapa(4, formularioCompleto({ bairro: ' ', cidade: 'B' }), comum))
-      .toEqual({ bairro: 'Informe o bairro.', cidade: 'Informe a cidade.' });
+  it('etapa 3 exige bairro, cidade e ao menos uma forma de entrega', () => {
+    expect(validarEtapa(3, formularioCompleto({ bairro: ' ', cidade: 'B', formasEntrega: [] }), comum)).toEqual({
+      bairro: 'Informe o bairro.',
+      cidade: 'Informe a cidade.',
+      formasEntrega: 'Escolha pelo menos uma forma de entrega.',
+    });
+  });
+});
+
+describe('camposPendentes', () => {
+  it('lista, na ordem da tela, só os campos com erro da etapa pedida', () => {
+    const erros = { titulo: 'x', fotos: 'y', bairro: 'z', formasEntrega: 'w', condicao: 'v' };
+
+    expect(camposPendentes(erros, 1)).toEqual(['Nome do item', 'Fotos']);
+    expect(camposPendentes(erros, 2)).toEqual(['Condição']);
+    expect(camposPendentes(erros, 3)).toEqual(['Bairro', 'Tipo de entrega']);
+    expect(camposPendentes({}, 1)).toEqual([]);
   });
 });
 
 describe('primeiraEtapaComErro', () => {
   it('aponta a primeira etapa incompleta', () => {
-    expect(primeiraEtapaComErro(formularioCompleto({ condicao: null, bairro: '' }), comum)?.etapa).toBe(3);
+    expect(primeiraEtapaComErro(formularioCompleto({ condicao: null, bairro: '' }), comum)?.etapa).toBe(2);
     expect(primeiraEtapaComErro(formularioCompleto(), comum)).toBeNull();
   });
 });

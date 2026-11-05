@@ -2,15 +2,18 @@ import { LoaderCircle } from 'lucide-react';
 
 import ChipGroup from '@/components/ChipGroup';
 import TextField from '@/components/Field/TextField';
+import FieldGroup from '@/components/Field/FieldGroup';
+import OptionCard from '@/components/OptionCard';
 import TagInput from '@/components/TagInput';
 import Toggle from '@/components/Toggle';
 import { DOACAO } from '@/config/doacao';
+import { CONDICOES } from '@/types/doacao';
 
 import { sugestoesDeTags } from '../sugestoesTags';
 import { useCadastroDoacao } from '../useCadastroDoacao';
 import { hojeLocal } from '../validacao';
 
-/** Etapa 2: categoria, tags e, para alimentos, a validade. */
+/** Etapa 2: categoria, tags, condição do item e, para alimentos, a validade. */
 function EtapaCategorias() {
     const { estado, alterar, categorias, carregandoCategorias, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
     const { formulario, erros } = estado;
@@ -67,6 +70,21 @@ function EtapaCategorias() {
                 suggestions={sugestoesDeTags(categoriaEscolhida?.nome)}
                 error={erros.tags}
             />
+
+            <FieldGroup legend='Condição' error={erros.condicao} className='grid gap-3 sm:grid-cols-2'>
+                {CONDICOES.map((opcao) => (
+                    <OptionCard
+                        key={opcao.valor}
+                        type='radio'
+                        name='condicao'
+                        value={opcao.valor}
+                        title={opcao.rotulo}
+                        description={opcao.descricao}
+                        checked={formulario.condicao === opcao.valor}
+                        onChange={() => alterar({ condicao: opcao.valor })}
+                    />
+                ))}
+            </FieldGroup>
         </div>
     );
 }

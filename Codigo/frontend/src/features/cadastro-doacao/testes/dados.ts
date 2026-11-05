@@ -20,7 +20,7 @@ export function formularioCompleto(campos: Partial<FormularioDoacao> = {}): Form
     fotos: [foto('f1')],
     categoriaId: ROUPAS.id,
     tags: ['inverno'],
-    condicao: 'EXCELENTE',
+    condicao: 'USADO_EXCELENTE',
     formasEntrega: ['A_COMBINAR'],
     bairro: 'Ipiranga',
     cidade: 'Belo Horizonte',

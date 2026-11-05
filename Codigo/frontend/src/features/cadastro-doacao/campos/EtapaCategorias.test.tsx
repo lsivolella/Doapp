@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CadastroDoacaoProvider from '../CadastroDoacaoProvider';
+import PreviaAnuncio from '../PreviaAnuncio';
 import { ALIMENTOS, doacao, foto, ROUPAS } from '../testes/dados';
 import { useCadastroDoacao } from '../useCadastroDoacao';
 import EtapaCategorias from './EtapaCategorias';
@@ -22,6 +23,7 @@ function montar() {
     render(
         <CadastroDoacaoProvider rascunho={doacao({ titulo: 'Cesta básica', descricao: 'Arroz e feijão', fotos: [foto('f1')] })}>
             <EtapaCategorias />
+            <PreviaAnuncio />
             <Avancar />
         </CadastroDoacaoProvider>,
     );
@@ -69,6 +71,39 @@ describe('EtapaCategorias', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
         expect(screen.getByText('Escolha uma categoria.')).toBeInTheDocument();
+    });
+
+    it('escolhe uma condição, que aparece na prévia', async () => {
+        montar();
+
+        await userEvent.click(screen.getByRole('radio', { name: /Usado - Excelente/ }));
+        await userEvent.click(screen.getByRole('radio', { name: /Recondicionado/ }));
+
+        expect(screen.getByRole('radio', { name: /Recondicionado/ })).toBeChecked();
+        expect(screen.getByRole('radio', { name: /Usado - Excelente/ })).not.toBeChecked();
+        const previa = screen.getByRole('region', { name: 'Pré-visualização do anúncio' });
+        expect(within(previa).getByText('Recondicionado')).toBeInTheDocument();
+    });
+
+    it('oferece as cinco condições', () => {
+        montar();
+
+        const nomes = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === 'condicao').map((radio) => radio.closest('label')?.textContent ?? '');
+        expect(nomes).toEqual([
+            expect.stringContaining('Novo'),
+            expect.stringContaining('Usado - Excelente'),
+            expect.stringContaining('Usado - Bom'),
+            expect.stringContaining('Recondicionado'),
+            expect.stringContaining('Com defeito ou avarias'),
+        ]);
+    });
+
+    it('exige a condição ao avançar', async () => {
+        montar();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByText('Conte em que estado o item está.')).toBeInTheDocument();
     });
 
     it('sugere tags da categoria escolhida', async () => {

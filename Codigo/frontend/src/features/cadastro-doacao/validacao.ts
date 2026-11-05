@@ -2,7 +2,7 @@ import { DOACAO } from '@/config/doacao';
 
 import type { CampoFormulario, Erros, FormularioDoacao } from './formulario';
 
-export const ETAPAS = ['Nome e mídia', 'Categorias', 'Detalhes', 'Localização', 'Revisar e publicar'] as const;
+export const ETAPAS = ['Nome e fotos', 'Categorias', 'Localização', 'Revisar e publicar'] as const;
 
 export const TOTAL_ETAPAS = ETAPAS.length;
 
@@ -15,14 +15,36 @@ const ETAPA_DO_CAMPO: Record<CampoFormulario, number> = {
   tags: 2,
   validade: 2,
   naoPerecivel: 2,
-  condicao: 3,
+  condicao: 2,
   formasEntrega: 3,
-  bairro: 4,
-  cidade: 4,
+  bairro: 3,
+  cidade: 3,
 };
 
 export function etapaDoCampo(campo: CampoFormulario) {
   return ETAPA_DO_CAMPO[campo];
+}
+
+/** Nome de cada campo como aparece na lista de pendências perto do botão de envio, na ordem da tela. */
+const ROTULOS: Record<CampoFormulario, string> = {
+  titulo: 'Nome do item',
+  descricao: 'Descrição',
+  fotos: 'Fotos',
+  categoriaId: 'Categoria',
+  validade: 'Data de validade',
+  naoPerecivel: 'Não perecível',
+  tags: 'Tags',
+  condicao: 'Condição',
+  bairro: 'Bairro',
+  cidade: 'Cidade',
+  formasEntrega: 'Tipo de entrega',
+};
+
+/** Nomes dos campos da etapa que têm erro, na ordem em que aparecem na tela. */
+export function camposPendentes(erros: Erros, etapa: number): string[] {
+  return (Object.keys(ROTULOS) as CampoFormulario[])
+    .filter((campo) => erros[campo] && ETAPA_DO_CAMPO[campo] === etapa)
+    .map((campo) => ROTULOS[campo]);
 }
 
 type Contexto = {
@@ -69,30 +91,27 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
         erros.validade = 'A validade precisa ser hoje ou uma data futura.';
       }
     }
-  }
-
-  if (etapa === 3) {
     if (!f.condicao) {
       erros.condicao = 'Conte em que estado o item está.';
     }
-    if (f.formasEntrega.length === 0) {
-      erros.formasEntrega = 'Escolha pelo menos uma forma de entrega.';
-    }
   }
 
-  if (etapa === 4) {
+  if (etapa === 3) {
     if (tamanho(f.bairro) < DOACAO.localMinimo || tamanho(f.bairro) > DOACAO.localMaximo) {
       erros.bairro = 'Informe o bairro.';
     }
     if (tamanho(f.cidade) < DOACAO.localMinimo || tamanho(f.cidade) > DOACAO.localMaximo) {
       erros.cidade = 'Informe a cidade.';
     }
+    if (f.formasEntrega.length === 0) {
+      erros.formasEntrega = 'Escolha pelo menos uma forma de entrega.';
+    }
   }
 
   return erros;
 }
 
-/** Primeira etapa (1 a 4) com erro, ou `null` se tudo estiver certo para publicar. */
+/** Primeira etapa (1 a 3) com erro, ou `null` se tudo estiver certo para publicar. */
 export function primeiraEtapaComErro(f: FormularioDoacao, contexto: Contexto) {
   for (let etapa = 1; etapa < TOTAL_ETAPAS; etapa++) {
     const erros = validarEtapa(etapa, f, contexto);
