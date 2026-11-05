@@ -30,6 +30,8 @@ export function formularioCompleto(campos: Partial<Formulario> = {}): Formulario
     titulo: 'Roupas de frio para crianças',
     categoriaId: ROUPAS.id,
     urgencia: 'ALTA',
+    bairro: 'Ipiranga',
+    cidade: 'Belo Horizonte',
     ...campos,
   };
 }

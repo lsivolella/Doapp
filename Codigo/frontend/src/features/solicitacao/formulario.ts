@@ -64,7 +64,18 @@ export function formularioDe(solicitacao: Solicitacao): Formulario {
   };
 }
 
-/** Mesmas regras do back-end: só título, categoria e urgência são obrigatórios. */
+/** Nome de cada campo como aparece na lista de pendências perto do botão de envio. */
+const ROTULOS: Record<CampoFormulario, string> = {
+  titulo: 'Título',
+  descricao: 'Descrição',
+  foto: 'Foto',
+  categoriaId: 'Categoria',
+  urgencia: 'Para quando você precisa',
+  bairro: 'Bairro',
+  cidade: 'Cidade',
+};
+
+/** Mesmas regras do back-end: título, categoria, urgência, bairro e cidade são obrigatórios; descrição e foto não. */
 export function validar(formulario: Formulario): Erros {
   const erros: Erros = {};
   const titulo = formulario.titulo.trim();
@@ -86,8 +97,12 @@ export function validar(formulario: Formulario): Erros {
 
   if (!formulario.categoriaId) erros.categoriaId = 'Escolha uma categoria da lista.';
   if (!formulario.urgencia) erros.urgencia = 'Escolha para quando você precisa.';
-  if (formulario.bairro.trim().length > localMaximo) erros.bairro = `O bairro pode ter até ${localMaximo} caracteres.`;
-  if (formulario.cidade.trim().length > localMaximo) erros.cidade = `A cidade pode ter até ${localMaximo} caracteres.`;
+  const bairro = formulario.bairro.trim();
+  const cidade = formulario.cidade.trim();
+  if (!bairro) erros.bairro = 'Informe o bairro.';
+  else if (bairro.length > localMaximo) erros.bairro = `O bairro pode ter até ${localMaximo} caracteres.`;
+  if (!cidade) erros.cidade = 'Informe a cidade.';
+  else if (cidade.length > localMaximo) erros.cidade = `A cidade pode ter até ${localMaximo} caracteres.`;
 
   return erros;
 }
@@ -99,6 +114,11 @@ export function temErros(erros: Erros) {
 export function errosDaEtapa(erros: Erros, etapa: number): Erros {
   const campos = CAMPOS_POR_ETAPA[etapa] ?? [];
   return Object.fromEntries(campos.filter((campo) => erros[campo]).map((campo) => [campo, erros[campo]])) as Erros;
+}
+
+/** Nomes dos campos da etapa que têm erro, na ordem em que aparecem na tela. */
+export function camposPendentes(erros: Erros, etapa: number): string[] {
+  return (CAMPOS_POR_ETAPA[etapa] ?? []).filter((campo) => erros[campo]).map((campo) => ROTULOS[campo]);
 }
 
 /** Primeira etapa com algum erro, para levar a pessoa direto até ele. */

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
+import CamposPendentes from '@/components/CamposPendentes';
 import InfoBanner from '@/components/InfoBanner';
 import PageHeader from '@/components/PageHeader';
 import ProgressStepper from '@/components/ProgressStepper/ProgressStepper';
@@ -15,6 +16,7 @@ import EtapaCategoriaUrgencia from './EtapaCategoriaUrgencia';
 import EtapaOQuePrecisa from './EtapaOQuePrecisa';
 import EtapaRevisar from './EtapaRevisar';
 import {
+    camposPendentes,
     errosDaApi,
     errosDaEtapa,
     etapaDoPrimeiroErro,
@@ -42,8 +44,6 @@ const TEXTOS = {
         enviar: 'Salvar alterações',
     },
 };
-
-const AVISO_ERROS = 'Falta pouco: confira os campos destacados.';
 
 interface FormularioSolicitacaoProps {
     modo: 'cadastro' | 'edicao';
@@ -89,7 +89,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         requestAnimationFrame(() => tituloEtapa.current?.focus());
     }
 
-    function mostrarErros(novosErros: Erros, mensagem = AVISO_ERROS) {
+    function mostrarErros(novosErros: Erros, mensagem: string | null = null) {
         setErros(novosErros);
         irPara(etapaDoPrimeiroErro(novosErros, etapa), mensagem);
     }
@@ -173,6 +173,8 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
                     {aviso}
                 </p>
             )}
+
+            <CamposPendentes campos={camposPendentes(erros, etapa)} />
 
             <footer className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
                 {etapa > 0 && (

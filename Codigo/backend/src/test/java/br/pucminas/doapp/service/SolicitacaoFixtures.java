@@ -36,9 +36,10 @@ final class SolicitacaoFixtures {
         return solicitacao;
     }
 
-    /** Requisição válida, só com os campos obrigatórios. */
+    /** Requisição válida, só com os campos obrigatórios (sem descrição). */
     static SolicitacaoRequisicao requisicao() {
-        return new SolicitacaoRequisicao("Roupas de frio para crianças", null, ROUPAS.getId(), Urgencia.ALTA, null);
+        return new SolicitacaoRequisicao("Roupas de frio para crianças", null, ROUPAS.getId(), Urgencia.ALTA,
+                new Localizacao("Ipiranga", "Belo Horizonte"));
     }
 
     static SolicitacaoRequisicao requisicao(String titulo, String descricao, Localizacao localizacao) {

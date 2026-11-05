@@ -2,6 +2,7 @@ import { CircleAlert } from 'lucide-react';
 import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
 
 import Button from '@/components/Button/Button';
+import CamposPendentes from '@/components/CamposPendentes';
 
 interface StepCardProps {
     etapa: number;
@@ -19,11 +20,13 @@ interface StepCardProps {
     /** Confirmação curta, como "Rascunho salvo." */
     status?: string | null;
     erroGeral?: string | null;
+    /** Campos da etapa que faltam preencher ou corrigir, listados perto do botão de envio. */
+    pendentes?: string[];
 }
 
 /** Cartão de uma etapa do assistente: cabeçalho, campos e rodapé com as ações. */
 function StepCard({
-    etapa, total, titulo, descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral,
+    etapa, total, titulo, descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral, pendentes = [],
 }: StepCardProps) {
     const tituloRef = useRef<HTMLHeadingElement>(null);
     const primeiraEtapaExibida = useRef(etapa);
@@ -57,6 +60,8 @@ function StepCard({
                     {erroGeral}
                 </p>
             )}
+
+            <CamposPendentes campos={pendentes} />
 
             <footer className='flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between'>
                 <div className='flex items-center gap-3'>
