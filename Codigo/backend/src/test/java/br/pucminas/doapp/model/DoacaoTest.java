@@ -55,6 +55,75 @@ class DoacaoTest {
         assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.EXPIRADA);
     }
 
+    private static Doacao disponivel() {
+        var doacao = new Doacao("usuario-1", AGORA);
+        doacao.publicar(AGORA, Duration.ofDays(30));
+        return doacao;
+    }
+
+    @Test
+    void reservarGuardaOReceptorEAReserva() {
+        var doacao = disponivel();
+        Instant depois = AGORA.plusSeconds(60);
+
+        doacao.reservar("reserva-1", "receptor-1", depois);
+
+        assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.RESERVADA);
+        assertThat(doacao.getReceptorId()).isEqualTo("receptor-1");
+        assertThat(doacao.getReservaId()).isEqualTo("reserva-1");
+        assertThat(doacao.getReservadaEm()).isEqualTo(depois);
+    }
+
+    @Test
+    void soUmaDoacaoDisponivelPodeSerReservada() {
+        var doacao = disponivel();
+        doacao.reservar("reserva-1", "receptor-1", AGORA);
+
+        assertThatThrownBy(() -> doacao.reservar("reserva-2", "receptor-2", AGORA))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(doacao.getReceptorId()).isEqualTo("receptor-1");
+        assertThatThrownBy(() -> new Doacao("usuario-1", AGORA).reservar("r", "x", AGORA))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void liberarReservaDevolveADoacaoAoEstadoDisponivel() {
+        var doacao = disponivel();
+        doacao.reservar("reserva-1", "receptor-1", AGORA);
+
+        doacao.liberarReserva(AGORA.plusSeconds(60));
+
+        assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.DISPONIVEL);
+        assertThat(doacao.getReceptorId()).isNull();
+        assertThat(doacao.getReservaId()).isNull();
+        assertThat(doacao.getReservadaEm()).isNull();
+        assertThatThrownBy(() -> doacao.liberarReserva(AGORA)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void entregarSoDepoisDeReservada() {
+        var doacao = disponivel();
+
+        assertThatThrownBy(() -> doacao.entregar(AGORA)).isInstanceOf(IllegalStateException.class);
+
+        doacao.reservar("reserva-1", "receptor-1", AGORA);
+        doacao.entregar(AGORA.plusSeconds(60));
+
+        assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.ENTREGUE);
+        assertThat(doacao.getEntregueEm()).isEqualTo(AGORA.plusSeconds(60));
+        assertThat(doacao.getReceptorId()).isEqualTo("receptor-1");
+        assertThatThrownBy(() -> doacao.liberarReserva(AGORA)).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void doacaoReservadaNaoExpira() {
+        var doacao = disponivel();
+        doacao.reservar("reserva-1", "receptor-1", AGORA);
+
+        assertThatThrownBy(() -> doacao.expirar(AGORA.plus(Duration.ofDays(31))))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
     @Test
     void reordenaFotosEMantemAsNaoListadasNoFim() {
         var doacao = new Doacao("usuario-1", AGORA);
