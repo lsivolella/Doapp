@@ -1,8 +1,10 @@
+import clsx from 'clsx';
 import { Clock, LoaderCircle, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { useEffect, useState } from 'react';
 
 import InfoBanner from '@/components/InfoBanner';
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import AcoesDoacao from '@/features/reserva/AcoesDoacao';
 import PedidosRecebidos from '@/features/reserva/PedidosRecebidos';
 import StatusDoacao from '@/features/reserva/StatusDoacao';
@@ -48,6 +50,7 @@ function useDoacao(id: string | undefined) {
 function DetalheDoacao() {
     const { id } = useParams();
     const { doacao, carregando, erro, recarregar } = useDoacao(id);
+    const logado = useAutenticacao().situacao === 'logado';
 
     if (carregando) {
         return (
@@ -181,7 +184,13 @@ function DetalheDoacao() {
                     {/* No celular, as ações ficam fixas no rodapé da tela (F12). */}
                     <section
                         aria-label='Ações da doação'
-                        className='fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6'
+                        className={clsx(
+                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6',
+                            // Quem está logado vê a navegação inferior (61 px); a barra de ações fica acima dela.
+                            logado
+                                ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
+                                : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+                        )}
                     >
                         <AcoesDoacao doacao={doacao} aoPedir={recarregar} />
                     </section>
