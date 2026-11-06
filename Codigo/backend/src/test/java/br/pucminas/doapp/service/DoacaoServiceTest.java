@@ -21,12 +21,14 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.mock.web.MockMultipartFile;
 
 import br.pucminas.doapp.exception.AcessoNegadoException;
@@ -35,7 +37,10 @@ import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.model.Reserva;
+import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.repository.DoacaoRepository;
+import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,6 +50,9 @@ class DoacaoServiceTest {
 
     @Mock
     private DoacaoRepository repository;
+
+    @Mock
+    private ReservaRepository reservas;
 
     @Mock
     private CategoriaService categorias;
@@ -60,7 +68,7 @@ class DoacaoServiceTest {
     @BeforeEach
     void criarServico() {
         var regras = new RegrasDoacao(PROPRIEDADES, categorias, RELOGIO);
-        service = new DoacaoService(repository, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
+        service = new DoacaoService(repository, reservas, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
         lenient().when(categorias.procurar(ROUPAS.getId())).thenReturn(Optional.of(ROUPAS));
@@ -236,5 +244,62 @@ class DoacaoServiceTest {
         when(acesso.ehDono("outra-pessoa")).thenReturn(false);
 
         assertThatThrownBy(() -> service.buscar("d1")).isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void doadorVeQuantosPedidosPendentesTem() {
+        Doacao publicada = publicada("d1");
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada));
+        when(acesso.idUsuarioOuVisitante()).thenReturn(Optional.of(DONO));
+        when(reservas.countByDoacaoIdAndSituacao("d1", SituacaoReserva.PENDENTE)).thenReturn(3L);
+
+        var resposta = service.buscar("d1");
+
+        assertThat(resposta.souDoador()).isTrue();
+        assertThat(resposta.totalPedidos()).isEqualTo(3);
+        assertThat(resposta.minhaReserva()).isNull();
+    }
+
+    @Test
+    void receptorVeOProprioPedido() {
+        Doacao publicada = publicada("d1");
+        var pedido = new Reserva("d1", "receptor-1", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada));
+        when(acesso.idUsuarioOuVisitante()).thenReturn(Optional.of("receptor-1"));
+        when(reservas.findByDoacaoIdAndReceptorId("d1", "receptor-1")).thenReturn(Optional.of(pedido));
+
+        var resposta = service.buscar("d1");
+
+        assertThat(resposta.souDoador()).isFalse();
+        assertThat(resposta.totalPedidos()).isNull();
+        assertThat(resposta.minhaReserva().situacao()).isEqualTo(SituacaoReserva.PENDENTE);
+    }
+
+    @Test
+    void visitanteVeADoacaoSemDadosPessoais() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        when(acesso.idUsuarioOuVisitante()).thenReturn(Optional.empty());
+
+        var resposta = service.buscar("d1");
+
+        assertThat(resposta.souDoador()).isFalse();
+        assertThat(resposta.minhaReserva()).isNull();
+        assertThat(resposta.totalPedidos()).isNull();
+        verify(reservas, never()).findByDoacaoIdAndReceptorId(any(), any());
+    }
+
+    @Test
+    void vitrineListaDisponiveisEReservadas() {
+        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+                Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
+                .thenReturn(List.of(publicada("d1")));
+
+        assertThat(service.listar(20)).extracting("id").containsExactly("d1");
+    }
+
+    private static Doacao publicada(String id) {
+        Doacao doacao = rascunhoCompleto(id, DONO);
+        doacao.publicar(AGORA, Duration.ofDays(30));
+        return doacao;
     }
 }

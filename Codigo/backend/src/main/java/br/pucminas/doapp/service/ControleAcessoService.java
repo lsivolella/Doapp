@@ -1,6 +1,7 @@
 package br.pucminas.doapp.service;
 
 import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -28,6 +29,15 @@ public class ControleAcessoService {
             throw new NaoAutenticadoException("Entre na sua conta para continuar.");
         }
         return autenticacao.getName();
+    }
+
+    /** Id do usuário logado, ou vazio para quem apenas visita (páginas públicas que mudam conforme o usuário). */
+    public Optional<String> idUsuarioOuVisitante() {
+        try {
+            return Optional.of(idUsuarioAtual());
+        } catch (NaoAutenticadoException e) {
+            return Optional.empty();
+        }
     }
 
     public boolean ehDono(String donoId) {
