@@ -17,6 +17,7 @@ import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import RedefinirSenha from './pages/RedefinirSenha';
 import DetalheDoacao from './pages/DetalheDoacao';
+import DetalheReserva from './pages/reserva/DetalheReserva';
 import DetalheSolicitacao from './pages/solicitacao/DetalheSolicitacao';
 import EditarSolicitacao from './pages/solicitacao/EditarSolicitacao';
 import NovaSolicitacao from './pages/solicitacao/NovaSolicitacao';
@@ -34,6 +35,7 @@ function App() {
           <Route path='/adicionar/pedido' element={<NovaSolicitacao />} />
           <Route path='/adicionar/pedido/:id/publicado' element={<PedidoPublicado />} />
           <Route path='/pedidos/:id/editar' element={<EditarSolicitacao />} />
+          <Route path='/reservas/:id' element={<DetalheReserva />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/bate-papo' element={<EmConstrucao />} />
           <Route path='/voce' element={<EmConstrucao />} />

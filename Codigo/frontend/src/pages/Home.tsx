@@ -97,6 +97,7 @@ function Home() {
                                         title={doacao.titulo ?? undefined}
                                         description={doacao.descricao ?? undefined}
                                         photoUrl={doacao.fotos[0]?.url}
+                                        status={doacao.situacao === 'RESERVADA' ? 'Reservada' : undefined}
                                         chips={[
                                             doacao.categoria?.nome,
                                             rotuloCondicao(doacao.condicao),

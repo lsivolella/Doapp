@@ -1,9 +1,11 @@
-import { Clock, LoaderCircle, MapPin, MessageCircle, ShieldCheck, Star } from 'lucide-react';
+import { Clock, LoaderCircle, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { useEffect, useState } from 'react';
 
-import Button from '@/components/Button/Button';
 import InfoBanner from '@/components/InfoBanner';
+import AcoesDoacao from '@/features/reserva/AcoesDoacao';
+import PedidosRecebidos from '@/features/reserva/PedidosRecebidos';
+import StatusDoacao from '@/features/reserva/StatusDoacao';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
 import { ApiError } from '@/services/api';
@@ -15,6 +17,7 @@ import { rotuloCondicao, rotuloFormaEntrega } from '@/types/doacao';
 function useDoacao(id: string | undefined) {
     type Resultado = { id: string; doacao: Doacao | null; erro: string | null };
     const [resultado, setResultado] = useState<Resultado | null>(null);
+    const [versao, setVersao] = useState(0);
 
     useEffect(() => {
         if (!id) return;
@@ -28,7 +31,7 @@ function useDoacao(id: string | undefined) {
                 if (ativo) setResultado({ id, doacao: null, erro: mensagem });
             });
         return () => { ativo = false; };
-    }, [id]);
+    }, [id, versao]);
 
     const atual = resultado?.id === id ? resultado : null;
 
@@ -36,13 +39,15 @@ function useDoacao(id: string | undefined) {
         doacao: atual?.doacao ?? null,
         carregando: !!id && !atual,
         erro: id ? (atual?.erro ?? null) : 'Não encontramos esta doação.',
+        /** Busca a doação de novo, depois de uma ação como "Pedir item". */
+        recarregar: () => setVersao((v) => v + 1),
     };
 }
 
 /** Detalhe da doação (`/doacoes/:id`). O botão de ação principal fica fixo no rodapé no celular. */
 function DetalheDoacao() {
     const { id } = useParams();
-    const { doacao, carregando, erro } = useDoacao(id);
+    const { doacao, carregando, erro, recarregar } = useDoacao(id);
 
     if (carregando) {
         return (
@@ -56,7 +61,6 @@ function DetalheDoacao() {
     if (doacao.situacao === 'RASCUNHO') return <AvisoPagina titulo='Doação não encontrada' mensagem='Esta doação ainda não foi publicada.' />;
 
     const local = textoLocalizacao(doacao.localizacao);
-    const disponivel = doacao.situacao === 'DISPONIVEL';
 
     return (
         <div className='mx-auto max-w-6xl pt-6 pb-44 lg:pb-16'>
@@ -69,6 +73,7 @@ function DetalheDoacao() {
             <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]'>
                 <article className='flex min-w-0 flex-col gap-6'>
                     <header className='flex flex-col gap-3'>
+                        <StatusDoacao situacao={doacao.situacao} />
                         <div className='flex flex-wrap gap-2'>
                             {doacao.categoria && (
                                 <span className='rounded-md bg-surface px-3 py-2 text-label ring-1 ring-border/15'>
@@ -97,6 +102,8 @@ function DetalheDoacao() {
                             )}
                         </div>
                     </header>
+
+                    {doacao.souDoador && <PedidosRecebidos doacaoId={doacao.id} />}
 
                     {doacao.fotos.length > 0 && (
                         <figure className='overflow-hidden rounded-2xl border border-border/15 bg-border/5'>
@@ -176,28 +183,7 @@ function DetalheDoacao() {
                         aria-label='Ações da doação'
                         className='fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6'
                     >
-                        {disponivel ? (
-                            <>
-                                <h2 className='hidden text-subtitle lg:block'>Quer este item?</h2>
-                                <Button
-                                    disabled
-                                    aria-describedby='aviso-bate-papo-doacao'
-                                    icon={<MessageCircle size={18} aria-hidden />}
-                                    className='w-full'
-                                >
-                                    Pedir item
-                                </Button>
-                                <p id='aviso-bate-papo-doacao' className='text-center text-caption leading-snug text-muted lg:text-left'>
-                                    Em breve você vai poder conversar com o doador, sem expor seus contatos.
-                                </p>
-                            </>
-                        ) : (
-                            <p className='text-body-l leading-snug'>
-                                {doacao.situacao === 'EXPIRADA'
-                                    ? 'Esta doação expirou e não está mais disponível.'
-                                    : 'Esta doação não está mais disponível.'}
-                            </p>
-                        )}
+                        <AcoesDoacao doacao={doacao} aoPedir={recarregar} />
                     </section>
 
                     <InfoBanner title='Dicas de segurança' icon={<ShieldCheck size={18} />}>

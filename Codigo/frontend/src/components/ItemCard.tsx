@@ -9,13 +9,20 @@ interface ItemCardProps {
     location?: string;
     /** Quando informado, mostra o contador de curtidas. Fica oculto na pré-visualização do cadastro. */
     likes?: number;
+    /** Selo sobre a foto, como "Reservada", quando o item não está mais disponível. */
+    status?: string;
 }
 
 /** Cartão de um item doado, como aparece para outras pessoas. Também serve de pré-visualização no cadastro. */
-function ItemCard({ title, description, photoUrl, chips = [], location, likes }: ItemCardProps) {
+function ItemCard({ title, description, photoUrl, chips = [], location, likes, status }: ItemCardProps) {
     return (
         <article className='overflow-hidden rounded-2xl border border-border/15 bg-surface'>
-            <div className='flex aspect-[16/10] items-center justify-center bg-border/5'>
+            <div className='relative flex aspect-[16/10] items-center justify-center bg-border/5'>
+                {status && (
+                    <span className='absolute top-3 left-3 rounded-full bg-highlight px-2.5 py-1.5 text-caption-bold text-foreground'>
+                        {status}
+                    </span>
+                )}
                 {photoUrl
                     ? <img src={photoUrl} alt='' className='size-full object-contain' />
                     : <ImageOff size={32} className='text-muted' aria-label='Sem foto' />}

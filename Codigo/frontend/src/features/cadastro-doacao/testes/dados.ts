@@ -46,6 +46,11 @@ export function doacao(campos: Partial<Doacao> = {}): Doacao {
     atualizadaEm: '2026-10-27T15:00:00Z',
     publicadaEm: null,
     expiraEm: null,
+    reservadaEm: null,
+    entregueEm: null,
+    souDoador: false,
+    minhaReserva: null,
+    totalPedidos: null,
     ...campos,
   };
 }
