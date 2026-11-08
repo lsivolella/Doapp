@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import { sugestao } from '@/features/combinacao/testes/dados';
 import { solicitacao } from '@/features/solicitacao/testes/dados';
 import { ApiError } from '@/services/api';
@@ -13,9 +14,14 @@ import DetalheSolicitacao from './DetalheSolicitacao';
 
 vi.mock('@/services/solicitacoes');
 vi.mock('@/services/combinacoes');
+vi.mock('@/features/autenticacao/useAutenticacao');
 
 const servico = vi.mocked(solicitacoes);
 const servicoCombinacoes = vi.mocked(combinacoes);
+
+function entrarComo(situacao: 'logado' | 'visitante') {
+    vi.mocked(useAutenticacao).mockReturnValue({ situacao } as ReturnType<typeof useAutenticacao>);
+}
 
 function abrir() {
     const router = createMemoryRouter([{ path: '/pedidos/:id', element: <DetalheSolicitacao /> }], {
@@ -28,6 +34,22 @@ describe('DetalheSolicitacao', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         servicoCombinacoes.listarSugestoes.mockResolvedValue([]);
+        entrarComo('logado');
+    });
+
+    it('para quem está logado, as ações ficam acima da navegação inferior', async () => {
+        servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
+        abrir();
+
+        expect(await screen.findByRole('region', { name: 'Ações do pedido' })).toHaveClass('bottom-[calc(3.9rem+env(safe-area-inset-bottom))]');
+    });
+
+    it('para visitante, sem navegação inferior, as ações ficam no fim da tela', async () => {
+        entrarComo('visitante');
+        servico.buscarSolicitacao.mockResolvedValue(solicitacao());
+        abrir();
+
+        expect(await screen.findByRole('region', { name: 'Ações do pedido' })).toHaveClass('bottom-0');
     });
 
     it('o dono vê as doações compatíveis com o pedido', async () => {

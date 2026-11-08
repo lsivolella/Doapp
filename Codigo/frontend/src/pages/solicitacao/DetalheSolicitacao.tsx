@@ -1,9 +1,11 @@
+import clsx from 'clsx';
 import { Clock, LoaderCircle, MapPin, MessageCircle, Pencil, ShieldCheck } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router';
 
 import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import ListaSugestoes from '@/features/combinacao/ListaSugestoes';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
@@ -56,6 +58,7 @@ function DetalheSolicitacao() {
     const { state } = useLocation();
     const { solicitacao, carregando, erro, atualizar } = useSolicitacao(id);
     const aviso = (state as { aviso?: string } | null)?.aviso;
+    const logado = useAutenticacao().situacao === 'logado';
 
     if (carregando) {
         return (
@@ -152,7 +155,13 @@ function DetalheSolicitacao() {
                     {/* No celular, as ações ficam fixas no rodapé da tela (F16). */}
                     <section
                         aria-label='Ações do pedido'
-                        className='fixed inset-x-0 bottom-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6'
+                        className={clsx(
+                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6',
+                            // Quem está logado vê a navegação inferior (61 px); a barra de ações fica acima dela.
+                            logado
+                                ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
+                                : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+                        )}
                     >
                         {solicitacao.souDono ? (
                             <AcoesDono solicitacao={solicitacao} atualizar={atualizar} />
