@@ -15,6 +15,8 @@ public interface SolicitacaoRepository extends MongoRepository<Solicitacao, Stri
     List<Solicitacao> findBySituacaoAndUrgenciaOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
             Pageable pageable);
 
+    List<Solicitacao> findByReceptorIdAndSituacao(String receptorId, SituacaoSolicitacao situacao);
+
     /** Candidatos a combinar com uma doação da mesma categoria. */
     List<Solicitacao> findBySituacaoAndCategoriaId(SituacaoSolicitacao situacao, String categoriaId);
 }
