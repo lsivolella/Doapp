@@ -37,6 +37,7 @@ public class DoacaoService {
 
     private final DoacaoRepository repository;
     private final ReservaRepository reservas;
+    private final GeradorCombinacoes combinacoes;
     private final RegrasDoacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
@@ -44,10 +45,11 @@ public class DoacaoService {
     private final DoacaoProperties doacoes;
     private final Clock relogio;
 
-    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, RegrasDoacao regras, CategoriaService categorias,
-            ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
+    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, GeradorCombinacoes combinacoes,
+            RegrasDoacao regras, CategoriaService categorias, ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
         this.repository = repository;
         this.reservas = reservas;
+        this.combinacoes = combinacoes;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
@@ -121,7 +123,9 @@ public class DoacaoService {
         Doacao doacao = rascunhoDoUsuario(id);
         regras.validarPublicacao(doacao);
         doacao.publicar(agora(), doacoes.prazoDisponivel());
-        return resposta(repository.save(doacao));
+        Doacao publicada = repository.save(doacao);
+        combinacoes.paraDoacao(publicada);
+        return resposta(publicada);
     }
 
     /** Doações disponíveis ou reservadas (as entregues saem da vitrine), da mais recente para a mais antiga. */
