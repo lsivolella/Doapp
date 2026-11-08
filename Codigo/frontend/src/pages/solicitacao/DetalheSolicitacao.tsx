@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
+import ListaSugestoes from '@/features/combinacao/ListaSugestoes';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
 import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
@@ -109,6 +110,16 @@ function DetalheSolicitacao() {
                             </span>
                         </div>
                     </header>
+
+                    {solicitacao.souDono && solicitacao.situacao === 'ABERTA' && (
+                        <section aria-labelledby='titulo-sugestoes' className='flex flex-col gap-3 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
+                            <h2 id='titulo-sugestoes' className='text-section'>Doações compatíveis</h2>
+                            <ListaSugestoes
+                                solicitacaoId={solicitacao.id}
+                                textoVazio='Ainda não encontramos doações na sua cidade para este pedido. Quando surgir uma, ela aparece aqui.'
+                            />
+                        </section>
+                    )}
 
                     {solicitacao.fotos[0] && (
                         <figure className='overflow-hidden rounded-2xl border border-border/15 bg-border/5'>
