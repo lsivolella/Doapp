@@ -32,7 +32,7 @@ describe('ItemPublicado', () => {
     it('confirma a publicação com o prazo, a prévia e os próximos passos', async () => {
         servico.buscarDoacao.mockResolvedValue(doacao({
             situacao: 'DISPONIVEL', titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS,
-            condicao: 'EXCELENTE', formasEntrega: ['A_COMBINAR'], localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte' },
+            condicao: 'USADO_EXCELENTE', formasEntrega: ['A_COMBINAR'], localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte' },
             expiraEm: '2026-11-26T15:00:00Z',
         }));
         abrir();
@@ -42,7 +42,7 @@ describe('ItemPublicado', () => {
         expect(screen.getByRole('link', { name: 'Ver meu item' })).toHaveAttribute('href', '/doacoes/d1');
         expect(screen.getByRole('link', { name: 'Cadastrar outro item' })).toHaveAttribute('href', '/adicionar/item');
         expect(screen.getByText('Savassi')).toBeInTheDocument();
-        expect(screen.getByText('Excelente')).toBeInTheDocument();
+        expect(screen.getByText('Usado - Excelente')).toBeInTheDocument();
     });
 
     it('rascunho ainda não publicado volta para o cadastro', async () => {

@@ -1,6 +1,6 @@
 import type { Categoria } from '@/services/categorias';
 
-export type Condicao = 'NOVO' | 'EXCELENTE' | 'BOM' | 'USADO';
+export type Condicao = 'NOVO' | 'USADO_EXCELENTE' | 'USADO_BOM' | 'RECONDICIONADO' | 'COM_DEFEITO';
 
 export type FormaEntrega = 'A_COMBINAR' | 'RETIRADA_NO_LOCAL' | 'PONTO_DE_ENCONTRO' | 'POSSO_ENTREGAR';
 
@@ -49,9 +49,10 @@ type Opcao<T> = { valor: T; rotulo: string; descricao: string };
 /** Opções de condição, com os textos do wireframe. */
 export const CONDICOES: Opcao<Condicao>[] = [
   { valor: 'NOVO', rotulo: 'Novo', descricao: 'Nunca foi usado' },
-  { valor: 'EXCELENTE', rotulo: 'Excelente', descricao: 'Sem sinais de uso' },
-  { valor: 'BOM', rotulo: 'Bom', descricao: 'Pequenos sinais de uso' },
-  { valor: 'USADO', rotulo: 'Usado', descricao: 'Sinais de uso visíveis' },
+  { valor: 'USADO_EXCELENTE', rotulo: 'Usado - Excelente', descricao: 'Sem sinais de uso' },
+  { valor: 'USADO_BOM', rotulo: 'Usado - Bom', descricao: 'Pequenos sinais de uso' },
+  { valor: 'RECONDICIONADO', rotulo: 'Recondicionado', descricao: 'Foi consertado ou renovado' },
+  { valor: 'COM_DEFEITO', rotulo: 'Com defeito ou avarias', descricao: 'Tem defeitos ou partes danificadas' },
 ];
 
 /** Formas de entrega, com os textos do wireframe. */

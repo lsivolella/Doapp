@@ -1,7 +1,8 @@
+import { Lightbulb } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import TipsCard from '@/components/TipsCard';
+import InfoBanner from '@/components/InfoBanner';
 
 import CadastroLayout from './CadastroLayout';
 import ConfirmarSaidaDialog from './ConfirmarSaidaDialog';
@@ -10,7 +11,7 @@ import PreviaAnuncio from './PreviaAnuncio';
 import StepCard from './StepCard';
 import { useCadastroDoacao } from './useCadastroDoacao';
 import { useConfirmarSaida } from './useConfirmarSaida';
-import { TOTAL_ETAPAS } from './validacao';
+import { camposPendentes, TOTAL_ETAPAS } from './validacao';
 
 const TEMPO_CONFIRMACAO_MS = 4000;
 
@@ -79,7 +80,7 @@ function AssistenteCadastro() {
     const lateral = etapa.dicas && (
         <>
             <PreviaAnuncio />
-            <TipsCard tips={etapa.dicas} />
+            <InfoBanner title='Dicas' icon={<Lightbulb size={18} />} items={etapa.dicas} bullets />
         </>
     );
 
@@ -98,6 +99,7 @@ function AssistenteCadastro() {
                     ocupado={ocupado}
                     status={confirmacao}
                     erroGeral={estado.erroGeral}
+                    pendentes={camposPendentes(estado.erros, estado.etapa)}
                 >
                     {Conteudo && <Conteudo />}
                 </StepCard>

@@ -49,7 +49,7 @@ class RegrasSolicitacaoTest {
         assertThat(solicitacao.getCategoriaId()).isEqualTo(ROUPAS.getId());
         assertThat(solicitacao.getUrgencia()).isEqualTo(Urgencia.ALTA);
         assertThat(solicitacao.getDescricao()).isNull();
-        assertThat(solicitacao.getLocalizacao()).isNull();
+        assertThat(solicitacao.getLocalizacao()).isEqualTo(new Localizacao("Ipiranga", "Belo Horizonte"));
     }
 
     @Test
@@ -59,12 +59,13 @@ class RegrasSolicitacaoTest {
         assertThatThrownBy(() -> regras.aplicar(solicitacao, vazia))
                 .isInstanceOfSatisfying(DadosInvalidosException.class, e -> assertThat(e.getCampos())
                         .extracting(CampoInvalido::campo)
-                        .containsExactly("titulo", "categoriaId", "urgencia"));
+                        .containsExactly("titulo", "categoriaId", "urgencia", "localizacao.bairro", "localizacao.cidade"));
     }
 
     @Test
     void recusaCategoriaQueNaoExiste() {
-        var dados = new SolicitacaoRequisicao("Fraldas", null, "nao-existe", Urgencia.MEDIA, null);
+        var dados = new SolicitacaoRequisicao("Fraldas", null, "nao-existe", Urgencia.MEDIA,
+                new Localizacao("Ipiranga", "Belo Horizonte"));
 
         assertThatThrownBy(() -> regras.aplicar(solicitacao, dados))
                 .isInstanceOfSatisfying(DadosInvalidosException.class, e -> assertThat(e.getCampos())
@@ -85,7 +86,8 @@ class RegrasSolicitacaoTest {
     @Test
     void naoAlteraNadaQuandoHaErro() {
         regras.aplicar(solicitacao, requisicao());
-        var invalida = new SolicitacaoRequisicao("Outro título", null, ROUPAS.getId(), null, null);
+        var invalida = new SolicitacaoRequisicao("Outro título", null, ROUPAS.getId(), null,
+                new Localizacao("Ipiranga", "Belo Horizonte"));
 
         assertThatThrownBy(() -> regras.aplicar(solicitacao, invalida)).isInstanceOf(DadosInvalidosException.class);
         assertThat(solicitacao.getTitulo()).isEqualTo("Roupas de frio para crianças");
@@ -93,17 +95,18 @@ class RegrasSolicitacaoTest {
 
     @Test
     void limpaEspacosEDescartaTextoVazio() {
-        regras.aplicar(solicitacao, requisicao("  Casaco infantil  ", "   ", new Localizacao(" Ipiranga ", " ")));
+        regras.aplicar(solicitacao, requisicao("  Casaco infantil  ", "   ", new Localizacao(" Ipiranga ", " BH ")));
 
         assertThat(solicitacao.getTitulo()).isEqualTo("Casaco infantil");
         assertThat(solicitacao.getDescricao()).isNull();
-        assertThat(solicitacao.getLocalizacao()).isEqualTo(new Localizacao("Ipiranga", null));
+        assertThat(solicitacao.getLocalizacao()).isEqualTo(new Localizacao("Ipiranga", "BH"));
     }
 
     @Test
-    void localizacaoTodaVaziaViraNula() {
-        regras.aplicar(solicitacao, requisicao("Casaco infantil", null, new Localizacao(" ", "")));
-
-        assertThat(solicitacao.getLocalizacao()).isNull();
+    void exigeBairroECidade() {
+        for (Localizacao vazia : new Localizacao[] {null, new Localizacao(" ", ""), new Localizacao("Ipiranga", " ")}) {
+            assertThatThrownBy(() -> regras.aplicar(solicitacao, requisicao("Casaco infantil", null, vazia)))
+                    .isInstanceOf(DadosInvalidosException.class);
+        }
     }
 }

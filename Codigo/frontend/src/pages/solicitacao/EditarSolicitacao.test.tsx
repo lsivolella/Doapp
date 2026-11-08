@@ -9,6 +9,9 @@ import * as solicitacoes from '@/services/solicitacoes';
 import EditarSolicitacao from './EditarSolicitacao';
 
 vi.mock('@/services/solicitacoes');
+vi.mock('@/features/autenticacao/useAutenticacao', () => ({
+    useAutenticacao: () => ({ usuario: { localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG' } } }),
+}));
 vi.mock('@/hooks/useCategorias', () => ({
     useCategorias: () => ({ categorias: [ROUPAS, CALCADOS], carregando: false, erro: null }),
 }));

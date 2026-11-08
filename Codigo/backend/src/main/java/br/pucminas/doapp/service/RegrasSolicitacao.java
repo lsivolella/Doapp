@@ -60,10 +60,14 @@ public class RegrasSolicitacao {
         }
 
         Localizacao localizacao = localizacao(dados.localizacao());
-        if (localizacao != null && localizacao.bairro() != null && localizacao.bairro().length() > LOCAL_MAXIMO) {
+        if (localizacao == null || localizacao.bairro() == null) {
+            erros.add(erro("localizacao.bairro", "Informe o bairro."));
+        } else if (localizacao.bairro().length() > LOCAL_MAXIMO) {
             erros.add(erro("localizacao.bairro", "O bairro pode ter até %d caracteres.".formatted(LOCAL_MAXIMO)));
         }
-        if (localizacao != null && localizacao.cidade() != null && localizacao.cidade().length() > LOCAL_MAXIMO) {
+        if (localizacao == null || localizacao.cidade() == null) {
+            erros.add(erro("localizacao.cidade", "Informe a cidade."));
+        } else if (localizacao.cidade().length() > LOCAL_MAXIMO) {
             erros.add(erro("localizacao.cidade", "A cidade pode ter até %d caracteres.".formatted(LOCAL_MAXIMO)));
         }
 

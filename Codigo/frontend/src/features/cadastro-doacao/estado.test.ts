@@ -27,7 +27,7 @@ describe('cadastroReducer', () => {
 
   it('não sai do intervalo de etapas', () => {
     expect(aplicar(estadoInicial, { tipo: 'irPara', etapa: 0 }).etapa).toBe(1);
-    expect(aplicar(estadoInicial, { tipo: 'irPara', etapa: 9 }).etapa).toBe(5);
+    expect(aplicar(estadoInicial, { tipo: 'irPara', etapa: 9 }).etapa).toBe(4);
   });
 
   it('alterar marca como não salvo e limpa só o erro do campo mexido', () => {

@@ -155,7 +155,7 @@ class DoacaoControllerTest {
         Instant agora = Instant.parse("2026-10-27T15:00:00Z");
         return new DoacaoResposta(id, "Cachecol vermelho", null,
                 List.of(new FotoResposta("f1", "/api/fotos/" + id + "/f1.jpg", "image/jpeg", 100)),
-                new CategoriaResposta("cat-roupas", "Roupas"), List.of("inverno"), Condicao.EXCELENTE,
+                new CategoriaResposta("cat-roupas", "Roupas"), List.of("inverno"), Condicao.USADO_EXCELENTE,
                 List.of(FormaEntrega.A_COMBINAR), null, null, new Localizacao("Ipiranga", "Belo Horizonte"),
                 SituacaoDoacao.RASCUNHO, agora, agora, null, null);
     }

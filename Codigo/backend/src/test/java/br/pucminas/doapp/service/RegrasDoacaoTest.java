@@ -54,7 +54,7 @@ class RegrasDoacaoTest {
     void rascunhoNormalizaTextosETags() {
         var doacao = rascunho("d1", "u1");
         var dados = new DoacaoRascunhoRequisicao("  Cachecol vermelho  ", "   ", null, ROUPAS.getId(),
-                List.of(" Inverno", "inverno", "LÃ", " "), Condicao.BOM, Set.of(FormaEntrega.A_COMBINAR),
+                List.of(" Inverno", "inverno", "LÃ", " "), Condicao.USADO_BOM, Set.of(FormaEntrega.A_COMBINAR),
                 HOJE, true, new Localizacao(" Ipiranga ", ""));
 
         regras.aplicarRascunho(doacao, dados);
@@ -64,7 +64,7 @@ class RegrasDoacaoTest {
         assertThat(doacao.getTags()).containsExactly("inverno", "lã");
         assertThat(doacao.getCategoriaId()).isEqualTo(ROUPAS.getId());
         assertThat(doacao.getLocalizacao()).isEqualTo(new Localizacao("Ipiranga", null));
-        assertThat(doacao.getCondicao()).isEqualTo(Condicao.BOM);
+        assertThat(doacao.getCondicao()).isEqualTo(Condicao.USADO_BOM);
         assertThat(doacao.getFormasEntrega()).containsExactly(FormaEntrega.A_COMBINAR);
     }
 
