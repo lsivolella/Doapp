@@ -67,7 +67,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/login",
                                 "/api/auth/esqueci-senha", "/api/auth/redefinir-senha").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/doacoes/rascunho").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/doacoes/rascunho", "/api/doacoes/*/reservas",
+                                "/api/reservas/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(erros -> erros

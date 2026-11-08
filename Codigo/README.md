@@ -185,6 +185,14 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) |
 | DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto |
 | POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
+| POST | `/api/doacoes/{id}/reservas` | logado | "Pedir item": o usuário pede uma doação disponível (409 se for a própria, se não estiver disponível ou se já pediu) |
+| GET | `/api/doacoes/{id}/reservas` | doador | Pedidos da doação (pendentes, confirmado e entregue), com o primeiro nome de quem pediu |
+| GET | `/api/reservas/minhas` | logado | Pedidos feitos pelo usuário |
+| GET | `/api/reservas/{id}` | doador ou receptor | Um pedido; para quem não participa, 404 |
+| POST | `/api/reservas/{id}/confirmar` | doador | Reserva a doação para este pedido e encerra os outros pendentes (409 se a doação já foi reservada) |
+| POST | `/api/reservas/{id}/revogar` | doador | Desfaz a confirmação; a doação volta a `DISPONIVEL` |
+| POST | `/api/reservas/{id}/cancelar` | receptor | Desiste do pedido, pendente ou já confirmado (se confirmado, a doação volta a `DISPONIVEL`) |
+| POST | `/api/reservas/{id}/receber` | receptor | Confirma o recebimento; pedido e doação passam a `ENTREGUE` |
 | GET | `/api/fotos/{doacaoId}/{arquivo}` | público | Arquivo da foto |
 | POST | `/api/solicitacoes` | logado | Cadastra um pedido (obrigatórios: `titulo`, `categoriaId`, `urgencia`) |
 | GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
@@ -197,6 +205,16 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 A leitura (`GET /api/**`) é pública, menos `/api/auth/eu` e `/api/doacoes/rascunho`, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
+
+### Reserva e status da doação
+
+A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. Só o receptor encerra o ciclo, ao confirmar o recebimento. A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
+
+Cada pedido é um documento da coleção `reservas`, com a situação própria: `PENDENTE`, `CONFIRMADA`, `ENTREGUE`, `CANCELADA`, `REVOGADA` e `ENCERRADA`. Quem cancelou ou foi dispensado pode pedir de novo, reaproveitando o mesmo documento.
+
+- A confirmação usa uma atualização condicional no banco ("só se a doação estiver `DISPONIVEL`"), então dois cliques ou dois dispositivos nunca reservam a mesma doação duas vezes.
+- A resposta nunca traz o `receptorId`. O doador vê só o primeiro nome do receptor (ou o nome da instituição); contato só será liberado no chat, com aprovação das duas partes.
+- `GET /api/doacoes/{id}` acrescenta o que depende de quem olha: `souDoador`, `minhaReserva` (o pedido do usuário logado) e `totalPedidos` (pedidos pendentes, só para o doador).
 
 ### Formato dos erros
 

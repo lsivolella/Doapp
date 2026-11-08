@@ -157,6 +157,6 @@ class DoacaoControllerTest {
                 List.of(new FotoResposta("f1", "/api/fotos/" + id + "/f1.jpg", "image/jpeg", 100)),
                 new CategoriaResposta("cat-roupas", "Roupas"), List.of("inverno"), Condicao.USADO_EXCELENTE,
                 List.of(FormaEntrega.A_COMBINAR), null, null, new Localizacao("Ipiranga", "Belo Horizonte"),
-                SituacaoDoacao.RASCUNHO, agora, agora, null, null);
+                SituacaoDoacao.RASCUNHO, agora, agora, null, null, null, null, false, null, null);
     }
 }

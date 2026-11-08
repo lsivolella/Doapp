@@ -18,6 +18,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 
 import org.bson.Document;
@@ -42,6 +46,7 @@ import org.testcontainers.mongodb.MongoDBContainer;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
+import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.service.LimiteTentativas;
 import br.pucminas.doapp.service.email.EnvioEmail;
 import tools.jackson.databind.JsonNode;
@@ -77,11 +82,14 @@ class PersistenciaMongoTest {
     private MongoTemplate banco;
 
     @Autowired
+    private DoacaoRepository doacoes;
+
+    @Autowired
     private ObjectMapper json;
 
     @BeforeEach
     void limpar() {
-        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes")) {
+        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas")) {
             banco.getCollection(colecao).deleteMany(new Document());
         }
     }
@@ -315,5 +323,110 @@ class PersistenciaMongoTest {
     @Test
     void categoriasIniciaisSaoCriadasNaPrimeiraSubida() {
         assertThat(banco.getCollection("categorias").countDocuments()).isPositive();
+    }
+
+    private Doacao disponivelDe(String doadorId, String titulo) {
+        var doacao = new Doacao(doadorId, Instant.parse("2026-10-01T12:00:00Z"));
+        doacao.setTitulo(titulo);
+        doacao.publicar(Instant.parse("2026-10-01T12:00:00Z"), Duration.ofDays(30));
+        return banco.save(doacao);
+    }
+
+    private JsonNode acao(String metodoERota, String token, int esperado) throws Exception {
+        var requisicao = post(metodoERota).header("Authorization", "Bearer " + token);
+        String corpo = mvc.perform(requisicao).andExpect(status().is(esperado)).andReturn().getResponse().getContentAsString();
+        return corpo.isBlank() ? null : json.readTree(corpo);
+    }
+
+    @Test
+    void soUmaDasConfirmacoesSimultaneasReservaADoacao() throws Exception {
+        Doacao doacao = disponivelDe("doador-1", "Cadeira");
+        int tentativas = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(tentativas);
+        try {
+            List<Callable<Boolean>> disputas = new ArrayList<>();
+            for (int i = 0; i < tentativas; i++) {
+                String reserva = "reserva-" + i;
+                disputas.add(() -> doacoes.reservarSeDisponivel(doacao.getId(), reserva, "receptor-" + reserva, Instant.now()));
+            }
+            int vencedores = 0;
+            for (Future<Boolean> resultado : pool.invokeAll(disputas)) {
+                if (resultado.get()) {
+                    vencedores++;
+                }
+            }
+            assertThat(vencedores).isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        Doacao gravada = banco.findById(doacao.getId(), Doacao.class);
+        assertThat(gravada.getSituacao().name()).isEqualTo("RESERVADA");
+        assertThat(gravada.getReservaId()).startsWith("reserva-");
+        assertThat(gravada.getReceptorId()).isEqualTo("receptor-" + gravada.getReservaId());
+    }
+
+    @Test
+    void cicloCompletoDaReservaGravaNoBancoEMostraNaVitrine() throws Exception {
+        String doadorId = cadastrar("doador@email.com").at("/usuario/id").asString();
+        String tokenDoador = entrar("doador@email.com", "segredo123");
+        String receptorId = cadastrar("maria@email.com").at("/usuario/id").asString();
+        String tokenMaria = entrar("maria@email.com", "segredo123");
+        cadastrar("joao@email.com");
+        String tokenJoao = entrar("joao@email.com", "segredo123");
+        Doacao doacao = disponivelDe(doadorId, "Cadeira de rodas");
+        String rota = "/api/doacoes/" + doacao.getId();
+
+        String pedidoMaria = acao(rota + "/reservas", tokenMaria, 201).get("id").asString();
+        String pedidoJoao = acao(rota + "/reservas", tokenJoao, 201).get("id").asString();
+        acao(rota + "/reservas", tokenMaria, 409);
+        acao(rota + "/reservas", tokenDoador, 409);
+        assertThat(banco.getCollection("reservas").countDocuments()).isEqualTo(2);
+        assertThat(temIndice("reservas", "doacaoId", "unique")).isTrue();
+
+        acao("/api/reservas/" + pedidoMaria + "/confirmar", tokenMaria, 403);
+        acao("/api/reservas/" + pedidoMaria + "/confirmar", tokenDoador, 200);
+        acao("/api/reservas/" + pedidoJoao + "/confirmar", tokenDoador, 409);
+        acao(rota + "/reservas", tokenJoao, 409);
+
+        Document reservada = banco.getCollection("doacoes").find().first();
+        assertThat(reservada.getString("situacao")).isEqualTo("RESERVADA");
+        assertThat(reservada.getString("receptorId")).isEqualTo(receptorId);
+        assertThat(reservada.getString("reservaId")).isEqualTo(pedidoMaria);
+        assertThat(banco.getCollection("reservas").find(new Document("_id", new org.bson.types.ObjectId(pedidoJoao)))
+                .first().getString("situacao")).isEqualTo("ENCERRADA");
+        assertThat(titulos("/api/doacoes")).containsExactly("Cadeira de rodas");
+
+        String vistaPeloDoador = mvc.perform(get(rota).header("Authorization", "Bearer " + tokenDoador))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(vistaPeloDoador).doesNotContain(receptorId);
+        assertThat(json.readTree(vistaPeloDoador).get("souDoador").asBoolean()).isTrue();
+
+        acao("/api/reservas/" + pedidoMaria + "/receber", tokenDoador, 403);
+        acao("/api/reservas/" + pedidoMaria + "/receber", tokenMaria, 200);
+
+        assertThat(banco.getCollection("doacoes").find().first().getString("situacao")).isEqualTo("ENTREGUE");
+        assertThat(titulos("/api/doacoes")).isEmpty();
+    }
+
+    @Test
+    void revogarDevolveADoacaoAVitrineComOsPedidosEncerradosPodendoPedirDeNovo() throws Exception {
+        String doadorId = cadastrar("doador@email.com").at("/usuario/id").asString();
+        String tokenDoador = entrar("doador@email.com", "segredo123");
+        cadastrar("maria@email.com");
+        String tokenMaria = entrar("maria@email.com", "segredo123");
+        Doacao doacao = disponivelDe(doadorId, "Mesa");
+        String rota = "/api/doacoes/" + doacao.getId();
+
+        String pedido = acao(rota + "/reservas", tokenMaria, 201).get("id").asString();
+        acao("/api/reservas/" + pedido + "/confirmar", tokenDoador, 200);
+        acao("/api/reservas/" + pedido + "/revogar", tokenDoador, 200);
+
+        assertThat(banco.getCollection("doacoes").find().first().getString("situacao")).isEqualTo("DISPONIVEL");
+        assertThat(banco.getCollection("doacoes").find().first().getString("receptorId")).isNull();
+
+        String novo = acao(rota + "/reservas", tokenMaria, 201).get("id").asString();
+        assertThat(novo).isEqualTo(pedido);
+        assertThat(banco.getCollection("reservas").countDocuments()).isEqualTo(1);
     }
 }

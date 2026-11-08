@@ -14,7 +14,7 @@
 | RF08 | O contato entre doador e receptor deve permitir mensagens de áudio, além de texto |
 | RF09 | Doador e receptor devem poder agendar data e horário da retirada ou entrega |
 | RF10 | O sistema deve oferecer a opção de retirada em domicílio para itens de grande porte |
-| RF11 | O status da doação deve ficar visível (disponível, reservada, a caminho, entregue) |
+| RF11 | O status da doação deve ficar visível (disponível, reservada, entregue) |
 | RF12 | Instituições parceiras confiáveis devem exibir um selo de verificação |
 | RF13 | O sistema não deve exigir comprovações excessivas do receptor |
 | RF14 | Doadores e receptores devem poder se avaliar após a doação |

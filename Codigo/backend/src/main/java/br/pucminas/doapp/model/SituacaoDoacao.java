@@ -1,14 +1,13 @@
 package br.pucminas.doapp.model;
 
 /**
- * Situação de uma doação. Depois de publicada, segue disponível → reservada → a caminho → entregue;
- * pode ser cancelada ou expirar quando o prazo de disponibilidade termina.
+ * Situação de uma doação. Depois de publicada, segue disponível → reservada → entregue. A reserva pode ser
+ * desfeita, e a doação volta a ficar disponível. Se ninguém a reservar, ela expira quando o prazo termina.
  */
 public enum SituacaoDoacao {
     RASCUNHO,
     DISPONIVEL,
     RESERVADA,
-    A_CAMINHO,
     ENTREGUE,
     CANCELADA,
     EXPIRADA

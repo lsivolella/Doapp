@@ -2,6 +2,7 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -10,11 +11,15 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import br.pucminas.doapp.model.Doacao;
+import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.repository.DoacaoRepository;
+import br.pucminas.doapp.repository.ReservaRepository;
 
 /**
- * Desativa as doações disponíveis cujo prazo terminou, no horário de {@code doapp.doacoes.expiracao-cron}.
+ * Desativa as doações disponíveis cujo prazo terminou, no horário de {@code doapp.doacoes.expiracao-cron},
+ * e encerra os pedidos de reserva que ainda esperavam resposta. Doações reservadas não expiram.
  * O aviso antes do prazo depende das notificações e fica para essa task.
  */
 @Component
@@ -23,10 +28,12 @@ public class ExpiracaoDoacoesJob {
     private static final Logger log = LoggerFactory.getLogger(ExpiracaoDoacoesJob.class);
 
     private final DoacaoRepository repository;
+    private final ReservaRepository reservas;
     private final Clock relogio;
 
-    public ExpiracaoDoacoesJob(DoacaoRepository repository, Clock relogio) {
+    public ExpiracaoDoacoesJob(DoacaoRepository repository, ReservaRepository reservas, Clock relogio) {
         this.repository = repository;
+        this.reservas = reservas;
         this.relogio = relogio;
     }
 
@@ -40,7 +47,15 @@ public class ExpiracaoDoacoesJob {
         }
         vencidas.forEach(doacao -> doacao.expirar(agora));
         repository.saveAll(vencidas);
+        vencidas.forEach(doacao -> encerrarPedidos(doacao, agora));
         log.info("Expiração: {} doações desativadas por fim do prazo", vencidas.size());
         return vencidas.size();
+    }
+
+    private void encerrarPedidos(Doacao doacao, Instant agora) {
+        List<Reserva> pendentes = reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc(
+                doacao.getId(), EnumSet.of(SituacaoReserva.PENDENTE));
+        pendentes.forEach(pendente -> pendente.encerrar(agora));
+        reservas.saveAll(pendentes);
     }
 }

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -14,23 +15,28 @@ import br.pucminas.doapp.dto.CategoriaResposta;
 import br.pucminas.doapp.dto.DoacaoRascunhoRequisicao;
 import br.pucminas.doapp.dto.DoacaoResposta;
 import br.pucminas.doapp.dto.FotoResposta;
+import br.pucminas.doapp.dto.ReservaResumo;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.repository.DoacaoRepository;
+import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 /**
- * Cadastro de doações: o rascunho (um por usuário), suas fotos e a publicação.
+ * Cadastro de doações: o rascunho (um por usuário), suas fotos e a publicação, além da consulta às doações publicadas.
  * Só quem criou o rascunho pode vê-lo ou alterá-lo; depois de publicada, a doação não muda mais por aqui.
+ * Os pedidos de reserva ficam no {@link ReservaService}.
  */
 @Service
 public class DoacaoService {
 
     private final DoacaoRepository repository;
+    private final ReservaRepository reservas;
     private final RegrasDoacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
@@ -38,9 +44,10 @@ public class DoacaoService {
     private final DoacaoProperties doacoes;
     private final Clock relogio;
 
-    public DoacaoService(DoacaoRepository repository, RegrasDoacao regras, CategoriaService categorias,
+    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, RegrasDoacao regras, CategoriaService categorias,
             ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
         this.repository = repository;
+        this.reservas = reservas;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
@@ -117,9 +124,10 @@ public class DoacaoService {
         return resposta(repository.save(doacao));
     }
 
-    /** Doações disponíveis, da mais recente para a mais antiga; máximo de {@code limite} itens. */
+    /** Doações disponíveis ou reservadas (as entregues saem da vitrine), da mais recente para a mais antiga. */
     public List<DoacaoResposta> listar(int limite) {
-        return repository.findBySituacaoOrderByPublicadaEmDesc(SituacaoDoacao.DISPONIVEL, PageRequest.of(0, limite))
+        return repository.findBySituacaoInOrderByPublicadaEmDesc(
+                        Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
                 .stream()
                 .map(this::resposta)
                 .toList();
@@ -131,7 +139,21 @@ public class DoacaoService {
         if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
             throw naoEncontrada();
         }
-        return resposta(doacao);
+        return paraUsuario(doacao, resposta(doacao));
+    }
+
+    /** Acrescenta à resposta o que depende de quem olha: se é o doador e qual é o pedido dele, se for receptor. */
+    private DoacaoResposta paraUsuario(Doacao doacao, DoacaoResposta resposta) {
+        return acesso.idUsuarioOuVisitante().map(usuarioId -> {
+            if (usuarioId.equals(doacao.getDoadorId())) {
+                int pendentes = (int) reservas.countByDoacaoIdAndSituacao(doacao.getId(), SituacaoReserva.PENDENTE);
+                return resposta.paraUsuario(true, null, pendentes);
+            }
+            ReservaResumo meuPedido = reservas.findByDoacaoIdAndReceptorId(doacao.getId(), usuarioId)
+                    .map(ReservaResumo::de)
+                    .orElse(null);
+            return resposta.paraUsuario(false, meuPedido, null);
+        }).orElse(resposta);
     }
 
     private Doacao rascunhoDoUsuario(String id) {

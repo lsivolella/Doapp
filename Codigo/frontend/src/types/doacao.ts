@@ -1,10 +1,12 @@
 import type { Categoria } from '@/services/categorias';
 
+import type { ReservaResumo } from './reserva';
+
 export type Condicao = 'NOVO' | 'USADO_EXCELENTE' | 'USADO_BOM' | 'RECONDICIONADO' | 'COM_DEFEITO';
 
 export type FormaEntrega = 'A_COMBINAR' | 'RETIRADA_NO_LOCAL' | 'PONTO_DE_ENCONTRO' | 'POSSO_ENTREGAR';
 
-export type SituacaoDoacao = 'RASCUNHO' | 'DISPONIVEL' | 'RESERVADA' | 'A_CAMINHO' | 'ENTREGUE' | 'CANCELADA' | 'EXPIRADA';
+export type SituacaoDoacao = 'RASCUNHO' | 'DISPONIVEL' | 'RESERVADA' | 'ENTREGUE' | 'CANCELADA' | 'EXPIRADA';
 
 export type Localizacao = { bairro: string | null; cidade: string | null };
 
@@ -28,6 +30,14 @@ export type Doacao = {
   atualizadaEm: string;
   publicadaEm: string | null;
   expiraEm: string | null;
+  reservadaEm: string | null;
+  entregueEm: string | null;
+  /** Os três campos abaixo dependem de quem olha: só vêm preenchidos ao abrir a doação. */
+  souDoador: boolean;
+  /** O pedido do usuário logado para esta doação, se ele tiver feito algum. */
+  minhaReserva: ReservaResumo | null;
+  /** Pedidos pendentes para o doador analisar; nulo para os demais. */
+  totalPedidos: number | null;
 };
 
 /** Estado do rascunho enviado à API (DoacaoRascunhoRequisicao). */

@@ -51,6 +51,12 @@ public class Doacao {
     private Instant publicadaEm;
     private Instant expiraEm;
 
+    /** Preenchidos enquanto a doação está reservada ou depois de entregue: quem vai receber e por qual reserva. */
+    private String receptorId;
+    private String reservaId;
+    private Instant reservadaEm;
+    private Instant entregueEm;
+
     protected Doacao() {
     }
 
@@ -83,6 +89,47 @@ public class Doacao {
             throw new IllegalStateException("Só uma doação disponível pode expirar.");
         }
         this.situacao = SituacaoDoacao.EXPIRADA;
+        this.atualizadaEm = agora;
+    }
+
+    public boolean ehDisponivel() {
+        return situacao == SituacaoDoacao.DISPONIVEL;
+    }
+
+    /**
+     * Reserva a doação para o receptor da reserva confirmada. Na aplicação, a disputa entre dois pedidos é decidida
+     * no banco ({@code DoacaoReservaOperacoes}); este método vale para o objeto em memória.
+     */
+    public void reservar(String reservaId, String receptorId, Instant agora) {
+        if (!ehDisponivel()) {
+            throw new IllegalStateException("Só uma doação disponível pode ser reservada.");
+        }
+        this.situacao = SituacaoDoacao.RESERVADA;
+        this.reservaId = reservaId;
+        this.receptorId = receptorId;
+        this.reservadaEm = agora;
+        this.atualizadaEm = agora;
+    }
+
+    /** Desfaz a reserva (cancelada pelo receptor ou revogada pelo doador): a doação volta a ficar disponível. */
+    public void liberarReserva(Instant agora) {
+        if (situacao != SituacaoDoacao.RESERVADA) {
+            throw new IllegalStateException("Só uma doação reservada pode voltar a ficar disponível.");
+        }
+        this.situacao = SituacaoDoacao.DISPONIVEL;
+        this.reservaId = null;
+        this.receptorId = null;
+        this.reservadaEm = null;
+        this.atualizadaEm = agora;
+    }
+
+    /** Registra que o receptor recebeu o item e encerra o ciclo da doação. */
+    public void entregar(Instant agora) {
+        if (situacao != SituacaoDoacao.RESERVADA) {
+            throw new IllegalStateException("Só uma doação reservada pode ser entregue.");
+        }
+        this.situacao = SituacaoDoacao.ENTREGUE;
+        this.entregueEm = agora;
         this.atualizadaEm = agora;
     }
 
@@ -221,5 +268,21 @@ public class Doacao {
 
     public Instant getExpiraEm() {
         return expiraEm;
+    }
+
+    public String getReceptorId() {
+        return receptorId;
+    }
+
+    public String getReservaId() {
+        return reservaId;
+    }
+
+    public Instant getReservadaEm() {
+        return reservadaEm;
+    }
+
+    public Instant getEntregueEm() {
+        return entregueEm;
     }
 }
