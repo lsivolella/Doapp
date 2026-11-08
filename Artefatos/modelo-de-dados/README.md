@@ -5,7 +5,7 @@ Modelo de dados do Doapp no MongoDB: coleções, atributos com os tipos, relacio
 * **[modelo-de-dados.html](modelo-de-dados.html)**: documento completo, com diagrama, tabelas de atributos, índices, exemplos de documentos, relacionamentos justificados e regras do minimundo. Baixe e abra no navegador (também imprime em PDF).
 * **[diagrama.png](diagrama.png)**: o diagrama em imagem.
 
-As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `reservas`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `combinacoes`, `conversas`, `mensagens`, `notificacoes` e `avaliacoes` estão planejadas para as Sprints 2 e 3.
+As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `reservas`, `combinacoes`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `conversas`, `mensagens`, `notificacoes` e `avaliacoes` estão planejadas para as Sprints 2 e 3.
 
 **Exclusão lógica (soft delete):** `usuarios`, `doacoes` e `solicitacoes` têm o campo `deletadoEm`. Excluir não apaga o documento, só marca a data; as consultas públicas ignoram o que tem `deletadoEm` preenchido. A conta é reativada quando a pessoa se cadastra de novo com o mesmo e-mail (passa pelo credenciamento e o cadastro é atualizado), e doações e pedidos podem ser reativados pelo menu.
 

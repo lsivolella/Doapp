@@ -200,11 +200,20 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/solicitacoes/{id}/cancelar` | dono | Cancela um pedido aberto (não dá para reabrir) |
 | POST | `/api/solicitacoes/{id}/fotos` | dono | Envia a foto de referência opcional (multipart, campo `arquivo`; no máximo 1) |
 | DELETE | `/api/solicitacoes/{id}/fotos/{fotoId}` | dono | Remove a foto de referência |
+| GET | `/api/combinacoes` | logado | Sugestões de doações para os pedidos abertos do usuário, urgentes primeiro (`solicitacaoId` restringe a um pedido) |
+| POST | `/api/combinacoes/{id}/aceitar` | receptor | Aceita a sugestão e devolve o pedido de reserva da doação (409 se ela não estiver mais disponível) |
+| POST | `/api/combinacoes/{id}/recusar` | receptor | Recusa a sugestão; ela não volta a aparecer |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
-A leitura (`GET /api/**`) é pública, menos `/api/auth/eu` e `/api/doacoes/rascunho`, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
+A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho` e `/api/combinacoes`, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
+
+### Sugestões (match)
+
+Quando uma doação é publicada ou um pedido é criado ou editado, o sistema grava em `combinacoes` os pares compatíveis: mesma categoria e mesma cidade (sem diferenciar acento e maiúsculas), entre pessoas diferentes. O índice único por par evita sugestão repetida, inclusive depois de recusada.
+
+Só o receptor vê as sugestões. Aceitar cria o pedido de reserva, e o doador continua decidindo; se a pessoa já tinha pedido o item, o pedido existente é aproveitado. Uma sugestão deixa de aparecer quando a doação não está mais disponível ou quando o pedido, depois de editado, não combina mais.
 
 ### Reserva e status da doação
 
