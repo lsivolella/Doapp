@@ -33,6 +33,7 @@ import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 public class SolicitacaoService {
 
     private final SolicitacaoRepository repository;
+    private final GeradorCombinacoes combinacoes;
     private final RegrasSolicitacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
@@ -40,10 +41,11 @@ public class SolicitacaoService {
     private final SolicitacaoProperties solicitacoes;
     private final Clock relogio;
 
-    public SolicitacaoService(SolicitacaoRepository repository, RegrasSolicitacao regras, CategoriaService categorias,
+    public SolicitacaoService(SolicitacaoRepository repository, GeradorCombinacoes combinacoes, RegrasSolicitacao regras, CategoriaService categorias,
             ArmazenamentoFotos armazenamento, ControleAcessoService acesso, SolicitacaoProperties solicitacoes,
             Clock relogio) {
         this.repository = repository;
+        this.combinacoes = combinacoes;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
@@ -55,7 +57,7 @@ public class SolicitacaoService {
     public SolicitacaoResposta cadastrar(SolicitacaoRequisicao dados) {
         var solicitacao = new Solicitacao(acesso.idUsuarioAtual(), agora());
         regras.aplicar(solicitacao, dados);
-        return resposta(repository.save(solicitacao));
+        return salvarEGerarCombinacoes(solicitacao);
     }
 
     /**
@@ -85,7 +87,7 @@ public class SolicitacaoService {
         Solicitacao solicitacao = abertaDoUsuario(id);
         regras.aplicar(solicitacao, dados);
         solicitacao.registrarAlteracao(agora());
-        return resposta(repository.save(solicitacao));
+        return salvarEGerarCombinacoes(solicitacao);
     }
 
     public SolicitacaoResposta cancelar(String id) {
@@ -125,6 +127,13 @@ public class SolicitacaoService {
         solicitacao.registrarAlteracao(agora());
         repository.save(solicitacao);
         armazenamento.remover(solicitacao.getId(), foto.arquivo());
+    }
+
+    /** Mudar categoria ou cidade pode trazer doações novas, por isso a edição também gera combinações. */
+    private SolicitacaoResposta salvarEGerarCombinacoes(Solicitacao solicitacao) {
+        Solicitacao salva = repository.save(solicitacao);
+        combinacoes.paraSolicitacao(salva);
+        return resposta(salva);
     }
 
     private Solicitacao abertaDoUsuario(String id) {
