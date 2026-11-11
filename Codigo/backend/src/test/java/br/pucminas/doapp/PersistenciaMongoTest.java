@@ -89,7 +89,8 @@ class PersistenciaMongoTest {
 
     @BeforeEach
     void limpar() {
-        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas")) {
+        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas",
+                "conversas", "mensagens")) {
             banco.getCollection(colecao).deleteMany(new Document());
         }
     }
@@ -318,6 +319,66 @@ class PersistenciaMongoTest {
         doacao("Nova", base.plusSeconds(120), true);
 
         assertThat(titulos("/api/doacoes")).containsExactly("Nova", "Antiga");
+    }
+
+    private JsonNode chamar(org.springframework.test.web.servlet.RequestBuilder requisicao, int status) throws Exception {
+        String resposta = mvc.perform(requisicao).andExpect(status().is(status)).andReturn().getResponse().getContentAsString();
+        return resposta.isEmpty() ? null : json.readTree(resposta);
+    }
+
+    @Test
+    void conversaComMensagemNaoLidaELeituraGravadasNoBanco() throws Exception {
+        String doadoraId = cadastrar("maria@email.com").at("/usuario/id").asString();
+        String doadora = entrar("maria@email.com", "segredo123");
+        cadastrar("joao@email.com");
+        String interessado = entrar("joao@email.com", "segredo123");
+        var doacao = new Doacao(doadoraId, Instant.now());
+        doacao.setTitulo("Berço de madeira");
+        doacao.publicar(Instant.now(), Duration.ofDays(30));
+        String doacaoId = banco.save(doacao).getId();
+
+        String inicio = "{\"doacaoId\": \"%s\"}".formatted(doacaoId);
+        JsonNode conversa = chamar(post("/api/conversas").header("Authorization", "Bearer " + interessado)
+                .contentType(MediaType.APPLICATION_JSON).content(inicio), 201);
+        String conversaId = conversa.get("id").asString();
+        assertThat(conversa.at("/item/titulo").asString()).isEqualTo("Berço de madeira");
+        assertThat(conversa.get("outraPessoa").asString()).isEqualTo("Bazar da Paróquia");
+        chamar(post("/api/conversas").header("Authorization", "Bearer " + interessado)
+                .contentType(MediaType.APPLICATION_JSON).content(inicio), 200);
+        assertThat(banco.getCollection("conversas").countDocuments()).isEqualTo(1);
+        assertThat(temIndice("conversas", "interessadoId", "unique")).isTrue();
+        assertThat(chamar(get("/api/conversas").header("Authorization", "Bearer " + doadora), 200)).isEmpty();
+
+        chamar(post("/api/conversas/" + conversaId + "/mensagens").header("Authorization", "Bearer " + interessado)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"conteudo\": \"Oi! O berço ainda está disponível?\"}"), 201);
+
+        JsonNode lista = chamar(get("/api/conversas").header("Authorization", "Bearer " + doadora), 200);
+        assertThat(lista).hasSize(1);
+        assertThat(lista.at("/0/naoLidas").asLong()).isEqualTo(1);
+        assertThat(lista.at("/0/ultimaMensagem/conteudo").asString()).isEqualTo("Oi! O berço ainda está disponível?");
+        assertThat(lista.at("/0/ultimaMensagem/minha").asBoolean()).isFalse();
+        assertThat(chamar(get("/api/conversas/nao-lidas").header("Authorization", "Bearer " + doadora), 200)
+                .get("total").asLong()).isEqualTo(1);
+        assertThat(chamar(get("/api/conversas/nao-lidas").header("Authorization", "Bearer " + interessado), 200)
+                .get("total").asLong()).isZero();
+
+        chamar(post("/api/conversas/" + conversaId + "/leitura").header("Authorization", "Bearer " + doadora), 204);
+        assertThat(chamar(get("/api/conversas/nao-lidas").header("Authorization", "Bearer " + doadora), 200)
+                .get("total").asLong()).isZero();
+        Document mensagem = banco.getCollection("mensagens").find().first();
+        assertThat(mensagem.getBoolean("lida")).isTrue();
+        assertThat(mensagem.getString("tipo")).isEqualTo("TEXTO");
+
+        String enviadaEm = mensagem.getDate("enviadaEm").toInstant().toString();
+        assertThat(chamar(get("/api/conversas/" + conversaId + "/mensagens").param("desde", enviadaEm)
+                .header("Authorization", "Bearer " + doadora), 200)).hasSize(1);
+        assertThat(chamar(get("/api/conversas/" + conversaId + "/mensagens")
+                .param("desde", Instant.parse(enviadaEm).plusMillis(1).toString())
+                .header("Authorization", "Bearer " + doadora), 200)).isEmpty();
+
+        cadastrar("ana@email.com");
+        String estranha = entrar("ana@email.com", "segredo123");
+        chamar(get("/api/conversas/" + conversaId + "/mensagens").header("Authorization", "Bearer " + estranha), 404);
     }
 
     @Test
