@@ -6,6 +6,7 @@ import ThemeDisplay from '@/pages/ThemeDisplay';
 import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
 import Adicionar from './pages/Adicionar';
+import Conversa from './pages/bate-papo/Conversa';
 import Conversas from './pages/bate-papo/Conversas';
 import Busca from './pages/Busca';
 import CadastrarItem from './pages/CadastrarItem';
@@ -40,6 +41,7 @@ function App() {
           <Route path='/reservas/:id' element={<DetalheReserva />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/bate-papo' element={<Conversas />} />
+          <Route path='/bate-papo/:id' element={<Conversa />} />
           <Route path='/voce' element={<EmConstrucao />} />
           <Route path='/localizacao' element={<EmConstrucao />} />
           <Route path='/notificacoes' element={<EmConstrucao />} />
