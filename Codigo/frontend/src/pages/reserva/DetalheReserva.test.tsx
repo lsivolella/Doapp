@@ -4,12 +4,16 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/services/api';
+import * as conversas from '@/services/conversas';
 import * as reservas from '@/services/reservas';
+import type { Conversa } from '@/types/conversa';
 import type { Reserva } from '@/types/reserva';
 
 import DetalheReserva from './DetalheReserva';
 
 vi.mock('@/services/reservas');
+vi.mock('@/services/conversas');
+vi.mock('@/features/autenticacao/useAutenticacao', () => ({ useAutenticacao: () => ({ situacao: 'logado' }) }));
 
 const servico = vi.mocked(reservas);
 
@@ -37,7 +41,10 @@ function comoReceptor(campos: Partial<Reserva> = {}) {
 }
 
 function abrir() {
-    const router = createMemoryRouter([{ path: '/reservas/:id', element: <DetalheReserva /> }], {
+    const router = createMemoryRouter([
+        { path: '/reservas/:id', element: <DetalheReserva /> },
+        { path: '/bate-papo/:id', element: <p>Tela da conversa</p> },
+    ], {
         initialEntries: ['/reservas/r1'],
     });
     render(<RouterProvider router={router} />);
@@ -136,5 +143,16 @@ describe('DetalheReserva', () => {
         abrir();
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Não encontramos este pedido');
+    });
+
+    it('doador e receptor abrem a conversa sobre o pedido', async () => {
+        servico.buscarReserva.mockResolvedValue(pedido());
+        vi.mocked(conversas).iniciarConversa.mockResolvedValue({ id: 'c1' } as Conversa);
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Conversar com Maria' }));
+
+        expect(vi.mocked(conversas).iniciarConversa).toHaveBeenCalledWith({ reservaId: 'r1' });
+        expect(await screen.findByText('Tela da conversa')).toBeInTheDocument();
     });
 });
