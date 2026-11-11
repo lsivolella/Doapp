@@ -1,9 +1,9 @@
-import { Clock, LoaderCircle, MapPin, MessageCircle, Pencil, ShieldCheck } from 'lucide-react';
+import { Clock, LoaderCircle, MapPin, Pencil, ShieldCheck } from 'lucide-react';
 import { Link, useLocation, useParams } from 'react-router';
 
-import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
+import IniciarConversa from '@/features/bate-papo/IniciarConversa';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
 import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
@@ -35,15 +35,12 @@ function AcoesVisitante({ solicitacao }: { solicitacao: Solicitacao }) {
     if (solicitacao.situacao !== 'ABERTA') {
         return <p className='text-body-l leading-snug'>Este pedido já foi encerrado.</p>;
     }
-    // O bate-papo é a issue #16 (Sprint 2): até lá o botão fica visível, mas desativado.
     return (
         <>
             <h2 className='hidden text-subtitle lg:block'>Tem algo assim para doar?</h2>
-            <Button disabled aria-describedby='aviso-bate-papo' icon={<MessageCircle size={18} aria-hidden />} className='w-full'>
-                Oferecer ajuda
-            </Button>
-            <p id='aviso-bate-papo' className='text-center text-caption leading-snug text-muted lg:text-left'>
-                Em breve você vai poder conversar com quem fez o pedido, sem expor seus contatos.
+            <IniciarConversa inicio={{ solicitacaoId: solicitacao.id }} rotulo='Oferecer ajuda' variant='primary' />
+            <p className='text-center text-caption leading-snug text-muted lg:text-left'>
+                Converse com quem fez o pedido pelo bate-papo do Doapp, sem expor seus contatos.
             </p>
         </>
     );
