@@ -18,7 +18,6 @@ import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoDoacao;
 import br.pucminas.doapp.model.SituacaoReserva;
-import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
@@ -262,10 +261,7 @@ public class ReservaService {
     /** O que o doador pode ver do receptor: o primeiro nome de uma pessoa ou o nome da instituição. */
     private String nomePublico(String receptorId) {
         Optional<Usuario> receptor = usuarios.findById(receptorId);
-        return receptor.map(usuario -> usuario.getTipo() == TipoConta.INSTITUICAO
-                        ? usuario.getNome()
-                        : usuario.getNome().strip().split("\\s+")[0])
-                .orElse(null);
+        return receptor.map(Usuario::nomePublico).orElse(null);
     }
 
     private Instant agora() {
