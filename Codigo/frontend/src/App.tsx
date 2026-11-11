@@ -9,6 +9,7 @@ import Adicionar from './pages/Adicionar';
 import Busca from './pages/Busca';
 import CadastrarItem from './pages/CadastrarItem';
 import CriarConta from './pages/CriarConta';
+import DicasSeguranca from './pages/DicasSeguranca';
 import EmConstrucao from './pages/EmConstrucao';
 import Entrar from './pages/Entrar';
 import EsqueciSenha from './pages/EsqueciSenha';
@@ -43,6 +44,7 @@ function App() {
           <Route path='/notificacoes' element={<EmConstrucao />} />
         </Route>
         <Route path='/buscar' element={<Busca />} />
+        <Route path='/dicas-de-seguranca' element={<DicasSeguranca />} />
         <Route path='/doacoes/:id' element={<DetalheDoacao />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
       </Route>
