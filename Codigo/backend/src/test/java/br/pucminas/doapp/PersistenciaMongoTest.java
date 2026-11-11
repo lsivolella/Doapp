@@ -43,7 +43,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 
+import br.pucminas.doapp.model.Categoria;
 import br.pucminas.doapp.model.Doacao;
+import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.repository.DoacaoRepository;
@@ -89,7 +91,7 @@ class PersistenciaMongoTest {
 
     @BeforeEach
     void limpar() {
-        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas")) {
+        for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas", "combinacoes")) {
             banco.getCollection(colecao).deleteMany(new Document());
         }
     }
@@ -336,6 +338,80 @@ class PersistenciaMongoTest {
         var requisicao = post(metodoERota).header("Authorization", "Bearer " + token);
         String corpo = mvc.perform(requisicao).andExpect(status().is(esperado)).andReturn().getResponse().getContentAsString();
         return corpo.isBlank() ? null : json.readTree(corpo);
+    }
+
+    private Categoria categoriaQualquer() {
+        return banco.findAll(Categoria.class).getFirst();
+    }
+
+    private void doacaoCompativel(String doadorId, Categoria categoria) {
+        var doacao = new Doacao(doadorId, Instant.parse("2026-10-01T12:00:00Z"));
+        doacao.setTitulo("Casaco de inverno");
+        doacao.setCategoriaId(categoria.getId());
+        doacao.setLocalizacao(new Localizacao("Centro", "São Paulo"));
+        doacao.publicar(Instant.now(), Duration.ofDays(30));
+        banco.save(doacao);
+    }
+
+    private String salvarPedido(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder requisicao,
+            String token, Categoria categoria, int esperado) throws Exception {
+        String corpo = """
+                {"titulo": "Casaco para o frio", "categoriaId": "%s", "urgencia": "ALTA",
+                 "localizacao": {"bairro": "Sé", "cidade": "sao paulo"}}
+                """.formatted(categoria.getId());
+        String resposta = mvc.perform(requisicao.header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON).content(corpo))
+                .andExpect(status().is(esperado)).andReturn().getResponse().getContentAsString();
+        return json.readTree(resposta).get("id").asString();
+    }
+
+    private JsonNode sugestoes(String token) throws Exception {
+        return json.readTree(mvc.perform(get("/api/combinacoes").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+    }
+
+    @Test
+    void pedidoCompativelGeraSugestaoSemRepetirEAceitarCriaOPedidoDoItem() throws Exception {
+        String doadorId = cadastrar("doador@email.com").at("/usuario/id").asString();
+        String receptorId = cadastrar("maria@email.com").at("/usuario/id").asString();
+        String tokenMaria = entrar("maria@email.com", "segredo123");
+        String tokenDoador = entrar("doador@email.com", "segredo123");
+        Categoria categoria = categoriaQualquer();
+        doacaoCompativel(doadorId, categoria);
+
+        String pedido = salvarPedido(post("/api/solicitacoes"), tokenMaria, categoria, 201);
+        salvarPedido(put("/api/solicitacoes/" + pedido), tokenMaria, categoria, 200);
+
+        assertThat(banco.getCollection("combinacoes").countDocuments()).isEqualTo(1);
+        assertThat(temIndice("combinacoes", "doacaoId", "unique")).isTrue();
+        assertThat(sugestoes(tokenDoador)).isEmpty();
+        JsonNode lista = sugestoes(tokenMaria);
+        assertThat(lista).hasSize(1);
+        assertThat(lista.toString()).doesNotContain(doadorId, receptorId);
+
+        String reserva = acao("/api/combinacoes/" + lista.get(0).get("id").asString() + "/aceitar", tokenMaria, 200)
+                .get("id").asString();
+
+        assertThat(banco.getCollection("reservas").find().first().getObjectId("_id").toHexString()).isEqualTo(reserva);
+        assertThat(banco.getCollection("combinacoes").find().first().getString("situacao")).isEqualTo("ACEITA");
+        assertThat(sugestoes(tokenMaria)).isEmpty();
+    }
+
+    @Test
+    void sugestaoRecusadaNaoVoltaQuandoOPedidoEEditado() throws Exception {
+        String doadorId = cadastrar("doador@email.com").at("/usuario/id").asString();
+        cadastrar("maria@email.com");
+        String tokenMaria = entrar("maria@email.com", "segredo123");
+        Categoria categoria = categoriaQualquer();
+        doacaoCompativel(doadorId, categoria);
+        String pedido = salvarPedido(post("/api/solicitacoes"), tokenMaria, categoria, 201);
+
+        acao("/api/combinacoes/" + sugestoes(tokenMaria).get(0).get("id").asString() + "/recusar", tokenMaria, 204);
+        salvarPedido(put("/api/solicitacoes/" + pedido), tokenMaria, categoria, 200);
+
+        assertThat(banco.getCollection("combinacoes").countDocuments()).isEqualTo(1);
+        assertThat(sugestoes(tokenMaria)).isEmpty();
+        assertThat(banco.getCollection("reservas").countDocuments()).isZero();
     }
 
     @Test

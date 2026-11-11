@@ -17,7 +17,7 @@ interface ItemCardProps {
 function ItemCard({ title, description, photoUrl, chips = [], location, likes, status }: ItemCardProps) {
     return (
         <article className='overflow-hidden rounded-2xl border border-border/15 bg-surface'>
-            <div className='relative flex aspect-[16/10] items-center justify-center bg-border/5'>
+            <div className='relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-border/5'>
                 {status && (
                     <span className='absolute top-3 left-3 rounded-full bg-highlight px-2.5 py-1.5 text-caption-bold text-foreground'>
                         {status}

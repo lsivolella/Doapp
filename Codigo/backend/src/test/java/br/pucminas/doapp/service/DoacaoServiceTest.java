@@ -55,6 +55,9 @@ class DoacaoServiceTest {
     private ReservaRepository reservas;
 
     @Mock
+    private GeradorCombinacoes combinacoes;
+
+    @Mock
     private CategoriaService categorias;
 
     @Mock
@@ -68,7 +71,7 @@ class DoacaoServiceTest {
     @BeforeEach
     void criarServico() {
         var regras = new RegrasDoacao(PROPRIEDADES, categorias, RELOGIO);
-        service = new DoacaoService(repository, reservas, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
+        service = new DoacaoService(repository, reservas, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
         lenient().when(categorias.procurar(ROUPAS.getId())).thenReturn(Optional.of(ROUPAS));
@@ -207,6 +210,16 @@ class DoacaoServiceTest {
 
         assertThatThrownBy(() -> service.removerFoto("d1", "x")).isInstanceOf(RecursoNaoEncontradoException.class);
         verify(armazenamento, never()).remover(any(), any());
+    }
+
+    @Test
+    void publicarGeraAsCombinacoesDaDoacao() {
+        Doacao rascunho = rascunhoCompleto("d1", DONO);
+        when(repository.findById("d1")).thenReturn(Optional.of(rascunho));
+
+        service.publicar("d1");
+
+        verify(combinacoes).paraDoacao(rascunho);
     }
 
     @Test
