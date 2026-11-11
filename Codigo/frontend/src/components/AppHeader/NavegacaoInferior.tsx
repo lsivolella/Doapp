@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { NavLink } from 'react-router';
 
+import IconeNavegacao from './IconeNavegacao';
 import { NAVEGACAO } from './navegacao';
 
 function NavegacaoInferior() {
@@ -21,8 +22,7 @@ function NavegacaoInferior() {
                                 isActive ? 'border-accent' : 'border-transparent text-foreground/80',
                             )}
                         >
-                            <Icone size={24} aria-hidden />
-                            {rotulo}
+                            <IconeNavegacao para={para} rotulo={rotulo} icone={Icone} />
                         </NavLink>
                     </li>
                 ))}
