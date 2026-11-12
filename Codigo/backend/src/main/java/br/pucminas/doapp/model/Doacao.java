@@ -116,6 +116,14 @@ public class Doacao {
         this.atualizadaEm = agora;
     }
 
+    public void cancelar(Instant agora) {
+        if (!ehDisponivel()) {
+            throw new IllegalStateException("Só uma doação disponível pode ser cancelada.");
+        }
+        this.situacao = SituacaoDoacao.CANCELADA;
+        this.atualizadaEm = agora;
+    }
+
     public void registrarAlteracao(Instant agora) {
         this.atualizadaEm = agora;
     }
