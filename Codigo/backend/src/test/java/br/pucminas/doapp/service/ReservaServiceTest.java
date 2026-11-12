@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -59,12 +60,15 @@ class ReservaServiceTest {
     @Mock
     private ControleAcessoService acesso;
 
+    @Mock
+    private NotificacaoService notificacoes;
+
     private ReservaService service;
     private Doacao doacao;
 
     @BeforeEach
     void criarServico() {
-        service = new ReservaService(reservas, doacoes, usuarios, acesso, RELOGIO);
+        service = new ReservaService(reservas, doacoes, usuarios, acesso, notificacoes, RELOGIO);
         doacao = disponivel("d1");
         lenient().when(doacoes.findById("d1")).thenReturn(Optional.of(doacao));
         lenient().when(reservas.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
@@ -248,6 +252,17 @@ class ReservaServiceTest {
         assertThat(escolhida.getConfirmadaEm()).isEqualTo(AGORA);
         assertThat(outra.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
         verify(reservas).saveAll(List.of(outra));
+        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), any(), contains("confirmado"), eq("/reservas/r1"));
+        verify(notificacoes).avisarSobreDoacao(eq(OUTRO), any(), contains("outra pessoa"), eq("/reservas/r2"));
+    }
+
+    @Test
+    void pedirAvisaODoador() {
+        when(reservas.findByDoacaoIdAndReceptorId("d1", RECEPTOR)).thenReturn(Optional.empty());
+
+        service.pedir("d1");
+
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), contains("Alguém pediu"), eq("/doacoes/d1"));
     }
 
     @Test

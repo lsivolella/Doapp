@@ -20,7 +20,7 @@ import br.pucminas.doapp.repository.ReservaRepository;
 /**
  * Desativa as doações disponíveis cujo prazo terminou, no horário de {@code doapp.doacoes.expiracao-cron},
  * e encerra os pedidos de reserva que ainda esperavam resposta. Doações reservadas não expiram.
- * O aviso antes do prazo depende das notificações e fica para essa task.
+ * O doador e quem tinha pedido o item são avisados.
  */
 @Component
 public class ExpiracaoDoacoesJob {
@@ -29,11 +29,14 @@ public class ExpiracaoDoacoesJob {
 
     private final DoacaoRepository repository;
     private final ReservaRepository reservas;
+    private final NotificacaoService notificacoes;
     private final Clock relogio;
 
-    public ExpiracaoDoacoesJob(DoacaoRepository repository, ReservaRepository reservas, Clock relogio) {
+    public ExpiracaoDoacoesJob(DoacaoRepository repository, ReservaRepository reservas, NotificacaoService notificacoes,
+            Clock relogio) {
         this.repository = repository;
         this.reservas = reservas;
+        this.notificacoes = notificacoes;
         this.relogio = relogio;
     }
 
@@ -57,5 +60,9 @@ public class ExpiracaoDoacoesJob {
                 doacao.getId(), EnumSet.of(SituacaoReserva.PENDENTE));
         pendentes.forEach(pendente -> pendente.encerrar(agora));
         reservas.saveAll(pendentes);
+        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao,
+                "O prazo de “%s” terminou e ela saiu da vitrine.", "/doacoes/" + doacao.getId());
+        pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), doacao,
+                "“%s” não está mais disponível.", "/reservas/" + pendente.getId()));
     }
 }
