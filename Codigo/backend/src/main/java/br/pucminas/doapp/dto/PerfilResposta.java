@@ -2,7 +2,6 @@ package br.pucminas.doapp.dto;
 
 import java.util.List;
 
-/** Painel do perfil (F06): "pedindo" e "recebidos" juntam solicitações e reservas. */
 public record PerfilResposta(
         Contadores contadores,
         List<DoacaoResposta> doando,

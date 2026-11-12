@@ -6,7 +6,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/** Coleção {@code notificacoes}. */
 @Document("notificacoes")
 @CompoundIndex(name = "usuario_data", def = "{'usuarioId': 1, 'dataHora': -1}")
 public class Notificacao {

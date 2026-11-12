@@ -20,7 +20,7 @@ import br.pucminas.doapp.model.TipoNotificacao;
 import br.pucminas.doapp.repository.NotificacaoRepository;
 
 /**
- * Central de notificações (F27). Avisar é um extra: se o banco falhar ao gravar o aviso,
+ * Avisar é um extra: se o banco falhar ao gravar o aviso,
  * o erro fica no log e a ação que o gerou segue normalmente.
  */
 @Service
@@ -46,12 +46,10 @@ public class NotificacaoService {
         }
     }
 
-    /** Aviso de mudança de status de uma doação, com a primeira foto dela como miniatura. */
     public void avisarSobreDoacao(String usuarioId, Doacao doacao, String mensagem, String link) {
         notificar(usuarioId, TipoNotificacao.STATUS, mensagem.formatted(doacao.getTitulo()), link, fotoDe(doacao));
     }
 
-    /** Avisa quem fez o pedido sobre as doações recém-sugeridas a ele, num aviso só. */
     public void avisarCombinacoes(Solicitacao pedido, List<Doacao> sugeridas) {
         if (sugeridas.isEmpty()) {
             return;
