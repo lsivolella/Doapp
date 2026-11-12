@@ -8,6 +8,7 @@ import RotuloNumerado from '@/components/RotuloNumerado';
 import ConviteVisitante from '@/features/autenticacao/ConviteVisitante';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
+import { useCategorias } from '@/hooks/useCategorias';
 import { useDoacoes } from '@/hooks/useDoacoes';
 import { useSolicitacoes } from '@/hooks/useSolicitacoes';
 import ItemCard from '@/components/ItemCard';
@@ -31,6 +32,8 @@ function ErroSecao({ mensagem }: { mensagem: string }) {
 }
 
 function SaudacaoLogado({ nome, bairro }: { nome?: string; bairro?: string }) {
+    const { categorias } = useCategorias();
+
     return (
         <section aria-label='Boas-vindas' className='flex flex-col gap-6 pt-4 md:pt-10'>
             <p className='flex items-center gap-2 text-eyebrow text-muted'>
@@ -40,6 +43,22 @@ function SaudacaoLogado({ nome, bairro }: { nome?: string; bairro?: string }) {
             <h1 className='max-w-3xl text-title-1 md:text-[3.5rem] md:leading-[1.05]'>
                 O que você quer <strong>doar</strong> hoje?
             </h1>
+            {categorias.length > 0 && (
+                <nav aria-label='Categorias'>
+                    <ul className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0'>
+                        {categorias.slice(0, 8).map((categoria) => (
+                            <li key={categoria.id} className='shrink-0'>
+                                <Link
+                                    to={`/buscar?${new URLSearchParams({ q: categoria.nome })}`}
+                                    className='inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-label transition-colors hover:border-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                                >
+                                    {categoria.nome}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            )}
             <div className='flex flex-col gap-3 sm:flex-row'>
                 <Link to='/adicionar/item' className={buttonClasses('primary')}>
                     <Gift size={20} aria-hidden />
