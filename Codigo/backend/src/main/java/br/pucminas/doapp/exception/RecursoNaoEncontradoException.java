@@ -1,6 +1,5 @@
 package br.pucminas.doapp.exception;
 
-/** Recurso pedido não existe (HTTP 404). */
 public class RecursoNaoEncontradoException extends RuntimeException {
 
     public RecursoNaoEncontradoException(String mensagem) {

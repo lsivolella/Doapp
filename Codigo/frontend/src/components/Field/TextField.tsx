@@ -8,11 +8,9 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
     optional?: boolean;
     hint?: string;
     error?: string;
-    /** Mostra o contador `atual/maxLength`. */
     showCounter?: boolean;
 }
 
-/** Campo de uma linha (texto, data etc.) com rótulo, dica, contador e erro. */
 function TextField({ label, optional, hint, error, showCounter, maxLength, value, className, ...props }: TextFieldProps) {
     const id = useId();
     const { describedBy } = fieldDescriptionIds(id, { hint, error });

@@ -6,7 +6,6 @@ import type { Doacao } from '@/types/doacao';
 
 type Estado = { doacoes: Doacao[]; carregando: boolean; erro: string | null };
 
-/** Doações disponíveis vindas da API (GET /api/doacoes). */
 export function useDoacoes(limite = 20): Estado {
   const [estado, setEstado] = useState<Estado>({ doacoes: [], carregando: true, erro: null });
 

@@ -4,19 +4,14 @@ import { formularioDaDoacao, formularioVazio, type CampoFormulario, type Erros, 
 import { TOTAL_ETAPAS } from './validacao';
 
 export type EstadoCadastro = {
-  /** Id do rascunho na API; `null` até o primeiro salvamento. */
   id: string | null;
   formulario: FormularioDoacao;
   etapa: number;
-  /** Maior etapa já alcançada; até ela o stepper deixa voltar e avançar. */
   etapaMaxima: number;
-  /** Há alterações ainda não salvas no rascunho. */
   sujo: boolean;
   salvando: boolean;
-  /** Quantas fotos estão sendo enviadas agora. */
   enviandoFotos: number;
   erros: Erros;
-  /** Erro que não é de um campo (conexão, conflito). */
   erroGeral: string | null;
 };
 
@@ -47,7 +42,6 @@ function limitarEtapa(etapa: number) {
   return Math.min(Math.max(etapa, 1), TOTAL_ETAPAS);
 }
 
-/** Tira os erros dos campos que a pessoa acabou de mexer. */
 function semErrosDe(erros: Erros, campos: CampoFormulario[]): Erros {
   const restantes = { ...erros };
   for (const campo of campos) delete restantes[campo];
@@ -80,7 +74,6 @@ export function cadastroReducer(estado: EstadoCadastro, acao: AcaoCadastro): Est
     case 'salvando':
       return { ...estado, salvando: true, erroGeral: null };
     case 'salvo':
-      // O servidor devolve as fotos na ordem enviada; os demais campos já estão no formulário.
       return {
         ...estado,
         id: acao.doacao.id,

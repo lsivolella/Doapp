@@ -4,11 +4,12 @@ import { Outlet } from 'react-router';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import NavegacaoInferior from '@/components/AppHeader/NavegacaoInferior';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import NaoLidasProvider from '@/features/bate-papo/NaoLidasProvider';
 
 function MainLayout() {
     const logado = useAutenticacao().situacao === 'logado';
 
-    return (
+    const pagina = (
         <>
             <a
                 href='#conteudo'
@@ -23,6 +24,8 @@ function MainLayout() {
             {logado && <NavegacaoInferior />}
         </>
     );
+
+    return logado ? <NaoLidasProvider>{pagina}</NaoLidasProvider> : pagina;
 }
 
 export default MainLayout;

@@ -21,10 +21,6 @@ import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Foto;
 
-/**
- * Grava as fotos no disco, em {@code doapp.doacoes.fotos.diretorio}/{id da doação}/{id da foto}.{extensão}.
- * Os nomes de pasta e arquivo só aceitam letras, números e hífen, para que nenhum caminho saia do diretório.
- */
 @Service
 public class ArmazenamentoLocal implements ArmazenamentoFotos {
 
@@ -120,7 +116,6 @@ public class ArmazenamentoLocal implements ArmazenamentoFotos {
         return dentroDaRaiz(pasta(doacaoId).resolve(arquivo));
     }
 
-    /** Segunda barreira contra caminhos fora do diretório, além dos padrões de nome. */
     private Path dentroDaRaiz(Path caminho) {
         Path normalizado = caminho.normalize();
         if (!normalizado.startsWith(raiz)) {

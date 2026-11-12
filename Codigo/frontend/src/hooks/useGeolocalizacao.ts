@@ -17,7 +17,6 @@ function posicaoAtual() {
   });
 }
 
-/** "Usar minha localização atual": pede a posição ao navegador e a converte em bairro e cidade. */
 export function useGeolocalizacao() {
   const [situacao, setSituacao] = useState<Situacao>('ocioso');
   const [mensagem, setMensagem] = useState<string | null>(null);

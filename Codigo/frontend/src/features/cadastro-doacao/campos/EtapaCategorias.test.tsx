@@ -18,7 +18,6 @@ function Avancar() {
     return <button type='button' onClick={() => void continuar()}>Continuar</button>;
 }
 
-/** Rascunho com a etapa 1 preenchida: o assistente abre na etapa 2. */
 function montar() {
     render(
         <CadastroDoacaoProvider rascunho={doacao({ titulo: 'Cesta básica', descricao: 'Arroz e feijão', fotos: [foto('f1')] })}>

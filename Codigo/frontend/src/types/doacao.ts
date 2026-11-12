@@ -12,7 +12,6 @@ export type Localizacao = { bairro: string | null; cidade: string | null };
 
 export type Foto = { id: string; url: string; tipo: string; tamanho: number };
 
-/** Doação como a API devolve (DoacaoResposta). */
 export type Doacao = {
   id: string;
   titulo: string | null;
@@ -32,15 +31,11 @@ export type Doacao = {
   expiraEm: string | null;
   reservadaEm: string | null;
   entregueEm: string | null;
-  /** Os três campos abaixo dependem de quem olha: só vêm preenchidos ao abrir a doação. */
   souDoador: boolean;
-  /** O pedido do usuário logado para esta doação, se ele tiver feito algum. */
   minhaReserva: ReservaResumo | null;
-  /** Pedidos pendentes para o doador analisar; nulo para os demais. */
   totalPedidos: number | null;
 };
 
-/** Estado do rascunho enviado à API (DoacaoRascunhoRequisicao). */
 export type RascunhoDoacao = {
   titulo: string | null;
   descricao: string | null;
@@ -56,7 +51,6 @@ export type RascunhoDoacao = {
 
 type Opcao<T> = { valor: T; rotulo: string; descricao: string };
 
-/** Opções de condição, com os textos do wireframe. */
 export const CONDICOES: Opcao<Condicao>[] = [
   { valor: 'NOVO', rotulo: 'Novo', descricao: 'Nunca foi usado' },
   { valor: 'USADO_EXCELENTE', rotulo: 'Usado - Excelente', descricao: 'Sem sinais de uso' },
@@ -65,7 +59,6 @@ export const CONDICOES: Opcao<Condicao>[] = [
   { valor: 'COM_DEFEITO', rotulo: 'Com defeito ou avarias', descricao: 'Tem defeitos ou partes danificadas' },
 ];
 
-/** Formas de entrega, com os textos do wireframe. */
 export const FORMAS_ENTREGA: Opcao<FormaEntrega>[] = [
   { valor: 'A_COMBINAR', rotulo: 'A combinar', descricao: 'Vocês decidem pelo bate-papo' },
   { valor: 'RETIRADA_NO_LOCAL', rotulo: 'Retirada no local', descricao: 'A pessoa busca no seu bairro' },

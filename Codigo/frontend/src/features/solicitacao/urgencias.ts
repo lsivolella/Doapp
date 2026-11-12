@@ -6,7 +6,6 @@ const ICONES: Record<Urgencia, LucideIcon> = { BAIXA: CalendarDays, MEDIA: Clock
 
 type TextosUrgencia = (typeof OPCOES)[number] & { icone: LucideIcon };
 
-/** Opções de urgência com o ícone de cada uma. */
 export const URGENCIAS: TextosUrgencia[] = OPCOES.map((opcao) => ({ ...opcao, icone: ICONES[opcao.valor] }));
 
 export function textosDaUrgencia(valor: Urgencia): TextosUrgencia {

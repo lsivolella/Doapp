@@ -3,7 +3,6 @@ import type { Urgencia } from './solicitacao';
 
 export type SituacaoCombinacao = 'SUGERIDA' | 'ACEITA' | 'RECUSADA';
 
-/** Sugestão como a API devolve (CombinacaoResposta): a doação compatível e o pedido que ela atende. */
 export type Combinacao = {
   id: string;
   situacao: SituacaoCombinacao;

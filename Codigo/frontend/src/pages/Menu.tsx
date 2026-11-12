@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, Sparkles } from 'lucide-react';
+import { ChevronRight, LogOut, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -42,6 +42,17 @@ function Menu() {
                     <span className='flex-1'>{saindo ? 'Saindo…' : 'Sair'}</span>
                     <ChevronRight size={20} aria-hidden />
                 </button>
+            </section>
+            <section aria-labelledby='titulo-ajuda' className='flex flex-col gap-3'>
+                <h2 id='titulo-ajuda' className='text-subtitle'>Ajuda</h2>
+                <Link
+                    to='/dicas-de-seguranca'
+                    className='flex items-center gap-3 rounded-xl border border-border/15 bg-surface px-4 py-4 text-subtitle-s hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                >
+                    <ShieldCheck size={20} aria-hidden />
+                    <span className='flex-1'>Dicas de segurança</span>
+                    <ChevronRight size={20} aria-hidden />
+                </Link>
             </section>
         </div>
     );

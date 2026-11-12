@@ -7,7 +7,6 @@ import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
 
-/** Confirmação depois de publicar (`/adicionar/pedido/:id/publicado`), no mesmo formato do ItemPublicado. */
 function PedidoPublicado() {
     const { id } = useParams();
     const { state } = useLocation();

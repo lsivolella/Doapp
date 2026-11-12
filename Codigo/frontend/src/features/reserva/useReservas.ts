@@ -11,7 +11,6 @@ function mensagemDeErro(e: unknown, padrao: string) {
 
 type Resultado<T> = { chave: string; dados: T | null; erro: string | null };
 
-/** Pedido de reserva (GET /api/reservas/{id}); `atualizar` troca pelo que a API devolveu depois de uma ação. */
 export function useReserva(id: string | undefined) {
   const [resultado, setResultado] = useState<Resultado<Reserva> | null>(null);
 
@@ -36,7 +35,6 @@ export function useReserva(id: string | undefined) {
   };
 }
 
-/** Pedidos de uma doação, para o doador (GET /api/doacoes/{id}/reservas). */
 export function usePedidosDaDoacao(doacaoId: string, ativo: boolean) {
   const [resultado, setResultado] = useState<Resultado<Reserva[]> | null>(null);
 

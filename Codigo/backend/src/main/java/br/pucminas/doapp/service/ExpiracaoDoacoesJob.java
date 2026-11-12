@@ -17,11 +17,6 @@ import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 
-/**
- * Desativa as doações disponíveis cujo prazo terminou, no horário de {@code doapp.doacoes.expiracao-cron},
- * e encerra os pedidos de reserva que ainda esperavam resposta. Doações reservadas não expiram.
- * O aviso antes do prazo depende das notificações e fica para essa task.
- */
 @Component
 public class ExpiracaoDoacoesJob {
 
@@ -37,7 +32,6 @@ public class ExpiracaoDoacoesJob {
         this.relogio = relogio;
     }
 
-    /** Devolve quantas doações expiraram. */
     @Scheduled(cron = "${doapp.doacoes.expiracao-cron}", zone = "${doapp.fuso-horario}")
     public int expirarVencidas() {
         Instant agora = Instant.now(relogio);

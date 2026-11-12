@@ -12,11 +12,9 @@ import type { Combinacao } from '@/types/combinacao';
 
 interface SugestaoCardProps {
     sugestao: Combinacao;
-    /** Chamado depois de recusar, para a lista tirar a sugestão. */
     aoRecusar: (id: string) => void;
 }
 
-/** Doação sugerida para um pedido, com as ações de aceitar (vira um pedido do item) e recusar. */
 function SugestaoCard({ sugestao, aoRecusar }: SugestaoCardProps) {
     const navigate = useNavigate();
     const [enviando, setEnviando] = useState<'aceitar' | 'recusar' | null>(null);

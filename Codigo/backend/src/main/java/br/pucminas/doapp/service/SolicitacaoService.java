@@ -25,10 +25,6 @@ import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
-/**
- * Cadastro de solicitações (pedidos): cadastrar, ver, editar, cancelar e a foto de referência opcional.
- * Qualquer pessoa vê um pedido; só quem o criou pode editá-lo ou cancelá-lo, e só enquanto estiver aberto.
- */
 @Service
 public class SolicitacaoService {
 
@@ -60,10 +56,6 @@ public class SolicitacaoService {
         return salvarEGerarCombinacoes(solicitacao);
     }
 
-    /**
-     * Pedidos abertos, urgentes primeiro e, em cada urgência, os mais recentes; máximo de {@code limite} itens.
-     * Uma consulta por urgência porque o Mongo grava o enum como texto e ordenaria em ordem alfabética.
-     */
     public List<SolicitacaoResposta> listar(int limite) {
         List<SolicitacaoResposta> pedidos = new ArrayList<>();
         for (Urgencia urgencia : List.of(Urgencia.ALTA, Urgencia.MEDIA, Urgencia.BAIXA)) {
@@ -78,7 +70,6 @@ public class SolicitacaoService {
         return pedidos;
     }
 
-    /** Pedido de qualquer pessoa, sem login. */
     public SolicitacaoResposta buscar(String id) {
         return resposta(encontrar(id));
     }
@@ -96,7 +87,6 @@ public class SolicitacaoService {
         return resposta(repository.save(solicitacao));
     }
 
-    /** Grava a foto de referência na pasta do pedido, no mesmo armazenamento das fotos de doação. */
     public FotoResposta adicionarFoto(String id, MultipartFile arquivo) {
         Solicitacao solicitacao = abertaDoUsuario(id);
         int maximo = solicitacoes.fotosMaximo();
@@ -129,7 +119,6 @@ public class SolicitacaoService {
         armazenamento.remover(solicitacao.getId(), foto.arquivo());
     }
 
-    /** Mudar categoria ou cidade pode trazer doações novas, por isso a edição também gera combinações. */
     private SolicitacaoResposta salvarEGerarCombinacoes(Solicitacao solicitacao) {
         Solicitacao salva = repository.save(solicitacao);
         combinacoes.paraSolicitacao(salva);
@@ -157,7 +146,6 @@ public class SolicitacaoService {
         return SolicitacaoResposta.de(solicitacao, categoria, ehDono(solicitacao));
     }
 
-    /** Quem não está logado só vê o pedido; para essa pessoa, {@code souDono} é sempre falso. */
     private boolean ehDono(Solicitacao solicitacao) {
         try {
             return acesso.ehDono(solicitacao.getReceptorId());

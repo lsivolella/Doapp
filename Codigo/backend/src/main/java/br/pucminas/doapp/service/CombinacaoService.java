@@ -25,11 +25,9 @@ import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 
-/** Sugestões de doações para o receptor logado, que só ele vê. */
 @Service
 public class CombinacaoService {
 
-    /** Urgentes primeiro (o enum vai de BAIXA a ALTA) e, em cada urgência, as sugestões mais recentes. */
     private static final Comparator<CombinacaoResposta> PRIORIDADE = Comparator
             .comparing((CombinacaoResposta sugestao) -> sugestao.pedido().urgencia(), Comparator.reverseOrder())
             .thenComparing(CombinacaoResposta::dataGeracao, Comparator.reverseOrder());
@@ -56,10 +54,6 @@ public class CombinacaoService {
         this.reservaService = reservaService;
     }
 
-    /**
-     * Sugestões ainda sem resposta dos pedidos abertos do usuário; {@code solicitacaoId} restringe a um deles.
-     * A compatibilidade é conferida de novo porque a doação pode ter sido reservada e o pedido, editado.
-     */
     public List<CombinacaoResposta> listar(String solicitacaoId) {
         Map<String, Solicitacao> pedidos = solicitacoes
                 .findByReceptorIdAndSituacao(acesso.idUsuarioAtual(), SituacaoSolicitacao.ABERTA).stream()
@@ -85,7 +79,6 @@ public class CombinacaoService {
                 .toList();
     }
 
-    /** Aceitar é pedir o item: quem decide continua sendo o doador, no fluxo normal de reserva. */
     public ReservaResposta aceitar(String id) {
         Combinacao combinacao = semRespostaDoUsuario(id);
         ReservaResposta reserva = pedirSeAindaNaoPediu(combinacao.getDoacaoId());
@@ -94,14 +87,12 @@ public class CombinacaoService {
         return reserva;
     }
 
-    /** O par recusado continua gravado, e é isso que impede a mesma sugestão de voltar. */
     public void recusar(String id) {
         Combinacao combinacao = semRespostaDoUsuario(id);
         combinacao.recusar();
         combinacoes.save(combinacao);
     }
 
-    /** Quem já pediu o item pela página da doação fica com o pedido que tem. */
     private ReservaResposta pedirSeAindaNaoPediu(String doacaoId) {
         return reservas.findByDoacaoIdAndReceptorId(doacaoId, acesso.idUsuarioAtual())
                 .filter(Reserva::estaAtiva)

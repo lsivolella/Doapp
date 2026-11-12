@@ -33,7 +33,6 @@ public class DoacaoController {
         this.service = service;
     }
 
-    /** Rascunho do usuário logado, ou 204 se ele não tiver nenhum. */
     @GetMapping("/rascunho")
     public ResponseEntity<DoacaoResposta> buscarRascunho() {
         return service.buscarRascunho()
@@ -41,7 +40,6 @@ public class DoacaoController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
-    /** Doações disponíveis recentes; {@code limite} padrão 20, entre 1 e 100. */
     @GetMapping
     public List<DoacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
         return service.listar(Math.clamp(limite, 1, 100));

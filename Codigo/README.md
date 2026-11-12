@@ -193,6 +193,13 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/reservas/{id}/revogar` | doador | Desfaz a confirmação; a doação volta a `DISPONIVEL` |
 | POST | `/api/reservas/{id}/cancelar` | receptor | Desiste do pedido, pendente ou já confirmado (se confirmado, a doação volta a `DISPONIVEL`) |
 | POST | `/api/reservas/{id}/receber` | receptor | Confirma o recebimento; pedido e doação passam a `ENTREGUE` |
+| POST | `/api/conversas` | logado | Começa a conversa sobre `doacaoId`, `solicitacaoId` ou `reservaId` (informe só um): 201 se for nova, 200 com a que já existia |
+| GET | `/api/conversas` | logado | Conversas com mensagens, das mais recentes para as mais antigas, com a última mensagem e as não lidas |
+| GET | `/api/conversas/nao-lidas` | logado | Total de mensagens não lidas, para o aviso na navegação |
+| GET | `/api/conversas/{id}` | participante | Uma conversa; para quem não participa, 404 |
+| GET | `/api/conversas/{id}/mensagens` | participante | As 100 mensagens mais recentes; com `?desde=<ISO-8601>`, só as enviadas a partir desse instante |
+| POST | `/api/conversas/{id}/mensagens` | participante | Envia uma mensagem de texto (`conteudo`, até 1000 caracteres) |
+| POST | `/api/conversas/{id}/leitura` | participante | Marca como lidas as mensagens que a outra pessoa enviou |
 | GET | `/api/fotos/{doacaoId}/{arquivo}` | público | Arquivo da foto |
 | POST | `/api/solicitacoes` | logado | Cadastra um pedido (obrigatórios: `titulo`, `categoriaId`, `urgencia`) |
 | GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
@@ -205,7 +212,7 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/combinacoes/{id}/recusar` | receptor | Recusa a sugestão; ela não volta a aparecer |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
-A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho` e `/api/combinacoes`, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
+A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho`, as reservas, as combinações e as conversas, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
 
@@ -224,6 +231,16 @@ Cada pedido é um documento da coleção `reservas`, com a situação própria: 
 - A confirmação usa uma atualização condicional no banco ("só se a doação estiver `DISPONIVEL`"), então dois cliques ou dois dispositivos nunca reservam a mesma doação duas vezes.
 - A resposta nunca traz o `receptorId`. O doador vê só o primeiro nome do receptor (ou o nome da instituição); contato só será liberado no chat, com aprovação das duas partes.
 - `GET /api/doacoes/{id}` acrescenta o que depende de quem olha: `souDoador`, `minhaReserva` (o pedido do usuário logado) e `totalPedidos` (pedidos pendentes, só para o doador).
+
+### Bate-papo
+
+Doador e receptor combinam a entrega pelo bate-papo, sem trocar contatos. Cada conversa é sobre um item (uma doação ou um pedido) e tem duas pessoas: o **autor**, dono do item, e o **interessado**. Há uma conversa por item e interessado (índice único), então tocar em "conversar" de novo abre a mesma.
+
+- Quem começa: o interessado, pela doação (se ela estiver disponível ou reservada para ele) ou pelo pedido aberto; e doador ou receptor, pelo pedido de reserva (`reservaId`), que passa a guardar o `conversaId`. Pedido de reserva encerrado só reabre a conversa que já existia.
+- Só os dois participantes enxergam a conversa; para os demais, ela não existe (404). Da outra pessoa vai só o nome público (primeiro nome ou nome da instituição), nunca o id nem os contatos (RNF03).
+- A primeira versão não usa conexão em tempo real: o front-end consulta as mensagens novas a cada 4 s com a conversa aberta, a lista a cada 10 s e o total de não lidas a cada 20 s, só com a aba visível.
+- As mensagens ficam na coleção `mensagens`; a conversa guarda uma cópia da última (`ultimaMensagem`) para a lista não precisar ler todas. Uma mensagem fica `lida` quando o destinatário abre a conversa.
+- Toda conversa começa com um aviso de segurança, e as dicas completas ficam em `/dicas-de-seguranca` (link no menu).
 
 ### Formato dos erros
 

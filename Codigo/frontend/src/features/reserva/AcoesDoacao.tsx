@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
+import IniciarConversa from '@/features/bate-papo/IniciarConversa';
 import type { Doacao } from '@/types/doacao';
 import { pedidoAtivo } from '@/types/reserva';
 
@@ -11,7 +12,6 @@ interface AcoesDoacaoProps {
     aoPedir: () => void;
 }
 
-/** Conteúdo do painel de ações da doação: muda conforme o status e conforme quem está olhando. */
 function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
     if (doacao.souDoador) {
         const pendentes = doacao.totalPedidos ?? 0;
@@ -34,6 +34,7 @@ function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
                         : 'Pedido enviado. Agora é só aguardar a resposta do doador.'}
                 </p>
                 <Link to={`/reservas/${meuPedido.id}`} className={buttonClasses('outline', 'w-full')}>Ver meu pedido</Link>
+                <IniciarConversa inicio={{ reservaId: meuPedido.id }} rotulo='Conversar com o doador' />
             </>
         );
     }
@@ -42,7 +43,12 @@ function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
     }
 
     if (doacao.situacao === 'DISPONIVEL') {
-        return <PedirItem doacaoId={doacao.id} aoPedir={aoPedir} />;
+        return (
+            <>
+                <PedirItem doacaoId={doacao.id} aoPedir={aoPedir} />
+                <IniciarConversa inicio={{ doacaoId: doacao.id }} rotulo='Tirar dúvidas com o doador' />
+            </>
+        );
     }
 
     return <p className='text-body-l leading-snug'>{textoIndisponivel(doacao.situacao)}</p>;

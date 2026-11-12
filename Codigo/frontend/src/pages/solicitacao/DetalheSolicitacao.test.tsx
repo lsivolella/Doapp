@@ -8,12 +8,15 @@ import { sugestao } from '@/features/combinacao/testes/dados';
 import { solicitacao } from '@/features/solicitacao/testes/dados';
 import { ApiError } from '@/services/api';
 import * as combinacoes from '@/services/combinacoes';
+import * as conversas from '@/services/conversas';
 import * as solicitacoes from '@/services/solicitacoes';
+import type { Conversa } from '@/types/conversa';
 
 import DetalheSolicitacao from './DetalheSolicitacao';
 
 vi.mock('@/services/solicitacoes');
 vi.mock('@/services/combinacoes');
+vi.mock('@/services/conversas');
 vi.mock('@/features/autenticacao/useAutenticacao');
 
 const servico = vi.mocked(solicitacoes);
@@ -24,7 +27,10 @@ function entrarComo(situacao: 'logado' | 'visitante') {
 }
 
 function abrir() {
-    const router = createMemoryRouter([{ path: '/pedidos/:id', element: <DetalheSolicitacao /> }], {
+    const router = createMemoryRouter([
+        { path: '/pedidos/:id', element: <DetalheSolicitacao /> },
+        { path: '/bate-papo/:id', element: <p>Tela da conversa</p> },
+    ], {
         initialEntries: ['/pedidos/s1'],
     });
     render(<RouterProvider router={router} />);
@@ -106,9 +112,20 @@ describe('DetalheSolicitacao', () => {
         abrir();
 
         const acoes = await screen.findByRole('region', { name: 'Ações do pedido' });
-        expect(within(acoes).getByRole('button', { name: 'Oferecer ajuda' })).toBeDisabled();
+        expect(within(acoes).getByRole('button', { name: 'Oferecer ajuda' })).toBeEnabled();
         expect(screen.queryByRole('link', { name: 'Editar pedido' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Cancelar pedido' })).not.toBeInTheDocument();
+    });
+
+    it('"Oferecer ajuda" abre a conversa com quem fez o pedido', async () => {
+        servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: false }));
+        vi.mocked(conversas).iniciarConversa.mockResolvedValue({ id: 'c1' } as Conversa);
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Oferecer ajuda' }));
+
+        expect(vi.mocked(conversas).iniciarConversa).toHaveBeenCalledWith({ solicitacaoId: 's1' });
+        expect(await screen.findByText('Tela da conversa')).toBeInTheDocument();
     });
 
     it('o dono edita e cancela, com confirmação antes', async () => {

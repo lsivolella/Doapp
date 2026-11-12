@@ -9,19 +9,12 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Pedido de um receptor: o que ele precisa e para quando (coleção {@code solicitacoes}).
- *
- * <p>Nasce {@link SituacaoSolicitacao#ABERTA} e só pode ser alterada enquanto estiver aberta.
- * A validação e a normalização dos campos ficam no serviço.
- */
 @Document("solicitacoes")
 public class Solicitacao {
 
     @Id
     private String id;
 
-    /** Quem fez o pedido. Nunca sai na resposta da API, para não expor o receptor. */
     @Indexed
     private String receptorId;
 
@@ -31,7 +24,6 @@ public class Solicitacao {
     private Urgencia urgencia;
     private Localizacao localizacao;
 
-    /** Foto opcional que mostra o tipo de item procurado. Usa o mesmo armazenamento das fotos de doação. */
     private List<Foto> fotosReferencia = new ArrayList<>();
 
     @Indexed
@@ -43,7 +35,6 @@ public class Solicitacao {
     protected Solicitacao() {
     }
 
-    /** Cria um pedido aberto do usuário informado. */
     public Solicitacao(String receptorId, Instant agora) {
         this.receptorId = receptorId;
         this.situacao = SituacaoSolicitacao.ABERTA;
@@ -55,7 +46,6 @@ public class Solicitacao {
         return situacao == SituacaoSolicitacao.ABERTA;
     }
 
-    /** Encerra o pedido a pedido do receptor; ele deixa de aparecer para os doadores. */
     public void cancelar(Instant agora) {
         if (!ehAberta()) {
             throw new IllegalStateException("Só um pedido aberto pode ser cancelado.");
@@ -72,7 +62,6 @@ public class Solicitacao {
         fotosReferencia.add(foto);
     }
 
-    /** Remove a foto e a devolve, para que o arquivo também seja apagado; {@code null} se ela não existir. */
     public Foto removerFoto(String fotoId) {
         Foto foto = fotosReferencia.stream()
                 .filter(atual -> atual.id().equals(fotoId))

@@ -6,7 +6,6 @@ export const ETAPAS = ['Nome e fotos', 'Categorias', 'Localização', 'Revisar e
 
 export const TOTAL_ETAPAS = ETAPAS.length;
 
-/** Em que etapa cada campo é preenchido; usado para levar a pessoa ao erro. */
 const ETAPA_DO_CAMPO: Record<CampoFormulario, number> = {
   titulo: 1,
   descricao: 1,
@@ -25,7 +24,6 @@ export function etapaDoCampo(campo: CampoFormulario) {
   return ETAPA_DO_CAMPO[campo];
 }
 
-/** Nome de cada campo como aparece na lista de pendências perto do botão de envio, na ordem da tela. */
 const ROTULOS: Record<CampoFormulario, string> = {
   titulo: 'Nome do item',
   descricao: 'Descrição',
@@ -40,7 +38,6 @@ const ROTULOS: Record<CampoFormulario, string> = {
   formasEntrega: 'Tipo de entrega',
 };
 
-/** Nomes dos campos da etapa que têm erro, na ordem em que aparecem na tela. */
 export function camposPendentes(erros: Erros, etapa: number): string[] {
   return (Object.keys(ROTULOS) as CampoFormulario[])
     .filter((campo) => erros[campo] && ETAPA_DO_CAMPO[campo] === etapa)
@@ -48,13 +45,10 @@ export function camposPendentes(erros: Erros, etapa: number): string[] {
 }
 
 type Contexto = {
-  /** A categoria escolhida é Alimentos. */
   ehAlimento: boolean;
-  /** Data de hoje no formato `aaaa-mm-dd`. */
   hoje: string;
 };
 
-/** Mesmas regras da API (RegrasDoacao.validarPublicacao), separadas por etapa. */
 export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, hoje }: Contexto): Erros {
   const erros: Erros = {};
   const tamanho = (valor: string) => valor.trim().length;
@@ -111,7 +105,6 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
   return erros;
 }
 
-/** Primeira etapa (1 a 3) com erro, ou `null` se tudo estiver certo para publicar. */
 export function primeiraEtapaComErro(f: FormularioDoacao, contexto: Contexto) {
   for (let etapa = 1; etapa < TOTAL_ETAPAS; etapa++) {
     const erros = validarEtapa(etapa, f, contexto);
@@ -120,7 +113,6 @@ export function primeiraEtapaComErro(f: FormularioDoacao, contexto: Contexto) {
   return null;
 }
 
-/** Data de hoje no fuso do navegador, no formato `aaaa-mm-dd`. */
 export function hojeLocal(agora = new Date()) {
   const doisDigitos = (n: number) => String(n).padStart(2, '0');
   return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;

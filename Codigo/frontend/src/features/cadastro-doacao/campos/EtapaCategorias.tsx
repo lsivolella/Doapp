@@ -13,7 +13,6 @@ import { sugestoesDeTags } from '../sugestoesTags';
 import { useCadastroDoacao } from '../useCadastroDoacao';
 import { hojeLocal } from '../validacao';
 
-/** Etapa 2: categoria, tags, condição do item e, para alimentos, a validade. */
 function EtapaCategorias() {
     const { estado, alterar, categorias, carregandoCategorias, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
     const { formulario, erros } = estado;

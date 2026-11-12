@@ -39,7 +39,6 @@ public class SolicitacaoController {
         return ResponseEntity.created(URI.create("/api/solicitacoes/" + criada.id())).body(criada);
     }
 
-    /** Pedidos abertos recentes, urgentes primeiro; {@code limite} padrão 20, entre 1 e 100. */
     @GetMapping
     public List<SolicitacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
         return service.listar(Math.clamp(limite, 1, 100));
@@ -55,7 +54,6 @@ public class SolicitacaoController {
         return service.editar(id, dados);
     }
 
-    /** Cancelar é uma ação, não uma exclusão: o pedido continua existindo, só que encerrado. */
     @PostMapping("/{id}/cancelar")
     public SolicitacaoResposta cancelar(@PathVariable String id) {
         return service.cancelar(id);

@@ -9,7 +9,6 @@ import { useSolicitacao } from '@/hooks/useSolicitacao';
 import { ApiError } from '@/services/api';
 import { editarSolicitacao } from '@/services/solicitacoes';
 
-/** Edição de um pedido aberto (`/pedidos/:id/editar`). */
 function EditarSolicitacao() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -25,7 +24,6 @@ function EditarSolicitacao() {
     }
     if (erro || !solicitacao) return <AvisoPagina titulo='Algo deu errado' mensagem={erro ?? undefined} />;
 
-    // A API também confere (403/409); aqui é só para não mostrar um formulário que não vai funcionar.
     if (!solicitacao.souDono || solicitacao.situacao !== 'ABERTA') {
         return (
             <AvisoPagina
@@ -47,7 +45,6 @@ function EditarSolicitacao() {
             saidaPara={`/pedidos/${solicitacao.id}`}
             aoEnviar={async (dados, foto) => {
                 await editarSolicitacao(solicitacao.id, dados);
-                // Os textos já foram salvos; se só a foto falhar, a pessoa é avisada no detalhe.
                 let aviso = 'Pronto! Seu pedido foi atualizado.';
                 try {
                     await sincronizarFoto(solicitacao.id, inicial.foto, foto);

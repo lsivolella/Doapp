@@ -4,9 +4,7 @@ import { Fragment } from 'react';
 
 interface ProgressStepperProps {
     steps: string[];
-    /** Etapa atual, começando em 1. */
     currentStep: number;
-    /** Maior etapa já visitada; até ela as etapas podem ser clicadas. */
     maxStep?: number;
     onStepClick?: (step: number) => void;
 }

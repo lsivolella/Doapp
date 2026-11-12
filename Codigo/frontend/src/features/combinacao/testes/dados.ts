@@ -1,7 +1,6 @@
 import { doacao, ROUPAS } from '@/features/cadastro-doacao/testes/dados';
 import type { Combinacao } from '@/types/combinacao';
 
-/** Sugestão como a API devolve; `campos` sobrescreve o que for preciso. */
 export function sugestao(campos: Partial<Combinacao> = {}): Combinacao {
   return {
     id: 'c1',

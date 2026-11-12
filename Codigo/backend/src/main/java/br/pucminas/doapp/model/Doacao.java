@@ -14,12 +14,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Item que um doador disponibiliza (coleção {@code doacoes}).
- *
- * <p>Nasce como {@link SituacaoDoacao#RASCUNHO}, com os campos ainda incompletos, e só é validada por inteiro
- * ao ser publicada. A validação e a normalização dos campos ficam no serviço.
- */
 @Document("doacoes")
 public class Doacao {
 
@@ -37,7 +31,6 @@ public class Doacao {
     private Condicao condicao;
     private Set<FormaEntrega> formasEntrega = new HashSet<>();
 
-    /** Só para alimentos: data de validade, obrigatória quando o item não é marcado como não perecível. */
     private LocalDate validade;
     private Boolean naoPerecivel;
 
@@ -51,7 +44,6 @@ public class Doacao {
     private Instant publicadaEm;
     private Instant expiraEm;
 
-    /** Preenchidos enquanto a doação está reservada ou depois de entregue: quem vai receber e por qual reserva. */
     private String receptorId;
     private String reservaId;
     private Instant reservadaEm;
@@ -60,7 +52,6 @@ public class Doacao {
     protected Doacao() {
     }
 
-    /** Cria o rascunho de uma doação do usuário informado. */
     public Doacao(String doadorId, Instant agora) {
         this.doadorId = doadorId;
         this.situacao = SituacaoDoacao.RASCUNHO;
@@ -72,7 +63,6 @@ public class Doacao {
         return situacao == SituacaoDoacao.RASCUNHO;
     }
 
-    /** Torna o rascunho disponível pelo prazo informado. */
     public void publicar(Instant agora, Duration prazo) {
         if (!ehRascunho()) {
             throw new IllegalStateException("Só um rascunho pode ser publicado.");
@@ -83,7 +73,6 @@ public class Doacao {
         this.atualizadaEm = agora;
     }
 
-    /** Desativa uma doação disponível cujo prazo terminou. */
     public void expirar(Instant agora) {
         if (situacao != SituacaoDoacao.DISPONIVEL) {
             throw new IllegalStateException("Só uma doação disponível pode expirar.");
@@ -96,10 +85,6 @@ public class Doacao {
         return situacao == SituacaoDoacao.DISPONIVEL;
     }
 
-    /**
-     * Reserva a doação para o receptor da reserva confirmada. Na aplicação, a disputa entre dois pedidos é decidida
-     * no banco ({@code DoacaoReservaOperacoes}); este método vale para o objeto em memória.
-     */
     public void reservar(String reservaId, String receptorId, Instant agora) {
         if (!ehDisponivel()) {
             throw new IllegalStateException("Só uma doação disponível pode ser reservada.");
@@ -111,7 +96,6 @@ public class Doacao {
         this.atualizadaEm = agora;
     }
 
-    /** Desfaz a reserva (cancelada pelo receptor ou revogada pelo doador): a doação volta a ficar disponível. */
     public void liberarReserva(Instant agora) {
         if (situacao != SituacaoDoacao.RESERVADA) {
             throw new IllegalStateException("Só uma doação reservada pode voltar a ficar disponível.");
@@ -123,7 +107,6 @@ public class Doacao {
         this.atualizadaEm = agora;
     }
 
-    /** Registra que o receptor recebeu o item e encerra o ciclo da doação. */
     public void entregar(Instant agora) {
         if (situacao != SituacaoDoacao.RESERVADA) {
             throw new IllegalStateException("Só uma doação reservada pode ser entregue.");
@@ -141,7 +124,6 @@ public class Doacao {
         fotos.add(foto);
     }
 
-    /** Remove a foto e a devolve, para que o arquivo também seja apagado. */
     public Foto removerFoto(String fotoId) {
         Foto foto = buscarFoto(fotoId);
         fotos.remove(foto);
@@ -155,10 +137,6 @@ public class Doacao {
                 .orElse(null);
     }
 
-    /**
-     * Reordena as fotos pela lista de ids; a primeira vira a capa.
-     * Ids desconhecidos são ignorados e as fotos que não aparecem na lista vão para o fim, na ordem atual.
-     */
     public void reordenarFotos(List<String> ordem) {
         fotos.sort(Comparator.comparingInt(foto -> {
             int posicao = ordem.indexOf(foto.id());
