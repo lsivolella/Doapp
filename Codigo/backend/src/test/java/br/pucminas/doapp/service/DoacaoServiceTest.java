@@ -12,6 +12,7 @@ import static br.pucminas.doapp.service.DoacaoFixtures.vazia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -19,6 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Duration;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -31,11 +33,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.mock.web.MockMultipartFile;
 
+import br.pucminas.doapp.dto.DoacaoRascunhoRequisicao;
+import br.pucminas.doapp.dto.DoacaoResposta;
 import br.pucminas.doapp.exception.AcessoNegadoException;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
+import br.pucminas.doapp.model.Condicao;
 import br.pucminas.doapp.model.Doacao;
+import br.pucminas.doapp.model.FormaEntrega;
+import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
 import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoReserva;
@@ -73,12 +80,15 @@ class DoacaoServiceTest {
     @Mock
     private UsuarioRepository usuarios;
 
+    @Mock
+    private NotificacaoService notificacoes;
+
     private DoacaoService service;
 
     @BeforeEach
     void criarServico() {
         var regras = new RegrasDoacao(PROPRIEDADES, categorias, RELOGIO);
-        service = new DoacaoService(repository, reservas, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO, usuarios);
+        service = new DoacaoService(repository, reservas, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO, usuarios, notificacoes);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
         lenient().when(categorias.procurar(ROUPAS.getId())).thenReturn(Optional.of(ROUPAS));
@@ -119,7 +129,7 @@ class DoacaoServiceTest {
     void atualizaRascunho() {
         when(repository.findById("d1")).thenReturn(Optional.of(rascunho("d1", DONO)));
 
-        var atualizada = service.atualizarRascunho("d1", requisicao("Casaco", null, null));
+        var atualizada = service.atualizar("d1", requisicao("Casaco", null, null));
 
         assertThat(atualizada.titulo()).isEqualTo("Casaco");
     }
@@ -130,25 +140,110 @@ class DoacaoServiceTest {
         doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))
                 .when(acesso).garantirDono("outra-pessoa");
 
-        assertThatThrownBy(() -> service.atualizarRascunho("d1", vazia())).isInstanceOf(AcessoNegadoException.class);
+        assertThatThrownBy(() -> service.atualizar("d1", vazia())).isInstanceOf(AcessoNegadoException.class);
         verify(repository, never()).save(any());
     }
 
     @Test
-    void doacaoPublicadaNaoEhMaisAlteradaComoRascunho() {
-        Doacao publicada = rascunhoCompleto("d1", DONO);
-        publicada.publicar(AGORA, Duration.ofDays(30));
-        when(repository.findById("d1")).thenReturn(Optional.of(publicada));
+    void doacaoPublicadaNaoEhPublicadaDeNovo() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
 
-        assertThatThrownBy(() -> service.atualizarRascunho("d1", vazia())).isInstanceOf(ConflitoException.class);
         assertThatThrownBy(() -> service.publicar("d1")).isInstanceOf(ConflitoException.class);
+    }
+
+    @Test
+    void editaDoacaoDisponivelComAsRegrasDaPublicacao() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        when(reservas.countByDoacaoIdAndSituacao("d1", SituacaoReserva.PENDENTE)).thenReturn(2L);
+        var dados = new DoacaoRascunhoRequisicao("Cachecol azul", "De lã", List.of("f1"), ROUPAS.getId(), List.of(),
+                Condicao.NOVO, Set.of(FormaEntrega.POSSO_ENTREGAR), null, null, new Localizacao("Savassi", "Belo Horizonte"));
+
+        var editada = service.atualizar("d1", dados);
+
+        assertThat(editada.titulo()).isEqualTo("Cachecol azul");
+        assertThat(editada.situacao()).isEqualTo(SituacaoDoacao.DISPONIVEL);
+        assertThat(editada.totalPedidos()).isEqualTo(2);
+    }
+
+    @Test
+    void naoSalvaEdicaoQueDeixaADoacaoIncompleta() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+
+        assertThatThrownBy(() -> service.atualizar("d1", vazia())).isInstanceOf(DadosInvalidosException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void naoEditaDoacaoReservadaOuEncerrada() {
+        Doacao reservada = publicada("d1");
+        reservada.reservar("r1", "outra-pessoa", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(reservada));
+
+        assertThatThrownBy(() -> service.atualizar("d1", vazia())).isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> service.removerFoto("d1", "f1")).isInstanceOf(ConflitoException.class);
+    }
+
+    @Test
+    void doacaoDisponivelNaoFicaSemFoto() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+
+        assertThatThrownBy(() -> service.removerFoto("d1", "f1")).isInstanceOf(DadosInvalidosException.class);
+        verify(armazenamento, never()).remover(any(), any());
+    }
+
+    @Test
+    void cancelaDoacaoDisponivelEEncerraOsPedidosPendentes() {
+        Doacao doacao = publicada("d1");
+        var pendente = new Reserva("d1", "receptor-1", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(doacao));
+        when(reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc("d1", EnumSet.of(SituacaoReserva.PENDENTE)))
+                .thenReturn(List.of(pendente));
+
+        var cancelada = service.cancelar("d1");
+
+        assertThat(cancelada.situacao()).isEqualTo(SituacaoDoacao.CANCELADA);
+        assertThat(pendente.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
+        verify(reservas).saveAll(List.of(pendente));
+        verify(notificacoes).avisarSobreDoacao(eq("receptor-1"), eq(doacao), any(), any(), any());
+    }
+
+    @Test
+    void naoCancelaDoacaoReservada() {
+        Doacao reservada = publicada("d1");
+        reservada.reservar("r1", "outra-pessoa", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(reservada));
+
+        assertThatThrownBy(() -> service.cancelar("d1")).isInstanceOf(ConflitoException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void soODonoCancela() {
+        when(repository.findById("d1")).thenReturn(Optional.of(rascunhoCompleto("d1", "outra-pessoa")));
+        doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))
+                .when(acesso).garantirDono("outra-pessoa");
+
+        assertThatThrownBy(() -> service.cancelar("d1")).isInstanceOf(AcessoNegadoException.class);
+    }
+
+    @Test
+    void listaTodasAsDoacoesDoUsuarioComOsPedidosDasDisponiveis() {
+        when(repository.findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(DONO, EnumSet.allOf(SituacaoDoacao.class)))
+                .thenReturn(List.of(publicada("d1"), rascunho("d2", DONO)));
+        when(reservas.countByDoacaoIdAndSituacao("d1", SituacaoReserva.PENDENTE)).thenReturn(3L);
+
+        var minhas = service.listarMinhas();
+
+        assertThat(minhas).extracting("id").containsExactly("d1", "d2");
+        assertThat(minhas).extracting("totalPedidos").containsExactly(3, null);
+        assertThat(minhas).allMatch(DoacaoResposta::souDoador);
     }
 
     @Test
     void doacaoInexistenteDa404() {
         when(repository.findById("x")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.atualizarRascunho("x", vazia())).isInstanceOf(RecursoNaoEncontradoException.class);
+        assertThatThrownBy(() -> service.atualizar("x", vazia())).isInstanceOf(RecursoNaoEncontradoException.class);
     }
 
     @Test
