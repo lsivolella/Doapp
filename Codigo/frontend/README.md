@@ -56,6 +56,8 @@ src/
 | `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
 | `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar, com as ações fixas no rodapé no celular |
 | `/pedidos/:id/editar` | Edição de um pedido aberto, só para o dono |
+| `/minhas-doacoes` | Doações de quem está logado nas abas No ar, Em andamento, Concluídas e Rascunhos (a aba fica em `?aba=`), com editar, cancelar e descartar no menu de cada uma |
+| `/doacoes/:id/editar` | Edição de uma doação disponível, só para o dono: usa o mesmo assistente, abre na revisão e só salva em "Salvar alterações" |
 | `/buscar?q=` | Resultado da busca do cabeçalho (provisório, até a busca na API existir) |
 | `/menu` | Menu da conta, com "Sair" |
 | `/voce` | Perfil com contadores e as abas Doando, Doados, Pedindo e Recebidos (a aba fica em `?aba=`) |
