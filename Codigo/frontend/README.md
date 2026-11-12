@@ -59,7 +59,7 @@ src/
 | `/buscar?q=` | Resultado da busca do cabeçalho (provisório, até a busca na API existir) |
 | `/menu` | Menu da conta, com "Sair" |
 | `/voce` | Perfil com contadores e as abas Doando, Doados, Pedindo e Recebidos (a aba fica em `?aba=`) |
-| `/notificacoes` | Central de notificações; as não lidas aparecem destacadas e abrir uma leva ao item |
+| `/notificacoes` | Central de notificações, agrupada em Hoje, Esta semana e Anteriores; as não lidas aparecem em branco e o botão de cada uma leva ao item |
 | `/bate-papo`, `/localizacao` | Provisórias, já ligadas à navegação do cabeçalho |
 
 ### Cabeçalho e navegação

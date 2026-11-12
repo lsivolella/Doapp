@@ -241,7 +241,7 @@ Cada pedido é um documento da coleção `reservas`, com a situação própria: 
 
 O perfil (`GET /api/perfil`) separa o que é do usuário em quatro abas: **Doando** (doações `DISPONIVEL` e `RESERVADA`), **Doados** (`ENTREGUE`), **Pedindo** (pedidos `ABERTA` e reservas `PENDENTE` ou `CONFIRMADA`) e **Recebidos** (pedidos `ATENDIDA` e reservas `ENTREGUE`). Os contadores são calculados a partir dessas mesmas listas, então sempre batem.
 
-Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STATUS`, `COMBINACAO` ou `MENSAGEM`), `mensagem`, `link` para o item no app, `fotoUrl` (a primeira foto da doação, mostrada como miniatura) e `lida`. Hoje são geradas as de match (`COMBINACAO`) e as de mudança de status (`STATUS`):
+Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STATUS`, `COMBINACAO` ou `MENSAGEM`), `titulo`, `mensagem` (o texto de apoio), `link` para o item no app, `fotoUrl` (a primeira foto da doação, mostrada como miniatura) e `lida`. Hoje são geradas as de match (`COMBINACAO`) e as de mudança de status (`STATUS`):
 
 | Quando | Quem recebe | Link |
 |---|---|---|
