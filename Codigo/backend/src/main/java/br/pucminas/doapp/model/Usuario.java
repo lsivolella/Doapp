@@ -23,6 +23,8 @@ public class Usuario {
 
     private LocalizacaoConta localizacao;
 
+    private InstituicaoDados instituicao;
+
     private String senhaHash;
 
     private Instant criadoEm;
@@ -31,18 +33,26 @@ public class Usuario {
 
     private Instant senhaAlteradaEm;
 
+    private Instant deletadoEm;
+
     protected Usuario() {
     }
 
     public Usuario(TipoConta tipo, String nome, String email, String telefone, LocalizacaoConta localizacao,
-            String senhaHash, Instant criadoEm) {
+            InstituicaoDados instituicao, String senhaHash, Instant criadoEm) {
         this.tipo = tipo;
         this.nome = nome;
         this.email = email;
         this.telefone = telefone;
         this.localizacao = localizacao;
+        this.instituicao = instituicao;
         this.senhaHash = senhaHash;
         this.criadoEm = criadoEm;
+    }
+
+    public Usuario(TipoConta tipo, String nome, String email, String telefone, LocalizacaoConta localizacao,
+            String senhaHash, Instant criadoEm) {
+        this(tipo, nome, email, telefone, localizacao, null, senhaHash, criadoEm);
     }
 
     public String getId() {
@@ -69,6 +79,10 @@ public class Usuario {
         return localizacao;
     }
 
+    public InstituicaoDados getInstituicao() {
+        return instituicao;
+    }
+
     public String getSenhaHash() {
         return senhaHash;
     }
@@ -89,9 +103,25 @@ public class Usuario {
         return tipo == TipoConta.INSTITUICAO ? nome : nome.strip().split("\\s+")[0];
     }
 
+    public Instant getDeletadoEm() {
+        return deletadoEm;
+    }
+
+    public void atualizar(String nome, String telefone, LocalizacaoConta localizacao, InstituicaoDados instituicao) {
+        this.nome = nome;
+        this.telefone = telefone;
+        this.localizacao = localizacao;
+        this.instituicao = instituicao;
+    }
+
     public void redefinirSenha(String novoHash, Instant agora) {
         this.senhaHash = novoHash;
         this.senhaAlteradaEm = agora;
+        this.versaoSessao++;
+    }
+
+    public void excluir(Instant agora) {
+        this.deletadoEm = agora;
         this.versaoSessao++;
     }
 }

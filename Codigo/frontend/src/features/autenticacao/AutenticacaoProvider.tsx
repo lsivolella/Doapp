@@ -64,9 +64,13 @@ function AutenticacaoProvider({ children }: { children: ReactNode }) {
         encerrarLocal(true);
     }, [encerrarLocal]);
 
+    const atualizarUsuario = useCallback((usuario: Usuario) => {
+        setEstado((atual) => (atual.situacao === 'logado' ? { ...atual, usuario } : atual));
+    }, []);
+
     const valor = useMemo<Autenticacao>(
-        () => ({ ...estado, entrar, cadastrar, sair }),
-        [estado, entrar, cadastrar, sair],
+        () => ({ ...estado, entrar, cadastrar, sair, atualizarUsuario }),
+        [estado, entrar, cadastrar, sair, atualizarUsuario],
     );
 
     return <AutenticacaoContext value={valor}>{children}</AutenticacaoContext>;

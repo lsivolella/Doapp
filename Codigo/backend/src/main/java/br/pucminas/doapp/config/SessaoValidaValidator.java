@@ -31,6 +31,9 @@ public class SessaoValidaValidator implements OAuth2TokenValidator<Jwt> {
         if (usuario.isEmpty()) {
             return recusar("A conta do token não existe mais.");
         }
+        if (usuario.get().getDeletadoEm() != null) {
+            return recusar("A conta foi excluída.");
+        }
         if (versao(token) != usuario.get().getVersaoSessao()) {
             return recusar("Sessão encerrada pela troca de senha.");
         }

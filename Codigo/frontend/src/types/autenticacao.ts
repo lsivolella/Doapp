@@ -7,6 +7,14 @@ export const TIPOS_CONTA: { value: TipoConta; label: string }[] = [
   { value: 'INSTITUICAO', label: 'Instituição' },
 ];
 
+export type TipoInstituicao = 'DOADORA' | 'RECEPTORA' | 'AMBAS';
+
+export const TIPOS_INSTITUICAO: { value: TipoInstituicao; label: string }[] = [
+  { value: 'RECEPTORA', label: 'Recebe doações' },
+  { value: 'DOADORA', label: 'Faz doações' },
+  { value: 'AMBAS', label: 'Recebe e faz doações' },
+];
+
 export type Usuario = {
   id: string;
   tipo: TipoConta;
@@ -14,6 +22,11 @@ export type Usuario = {
   email: string;
   telefone: string;
   localizacao: LocalizacaoConta;
+  instituicao?: {
+    tipoInstituicao: TipoInstituicao;
+    responsavel: string;
+    cnpj: string | null;
+  } | null;
 };
 
 export type Sessao = {
@@ -31,6 +44,9 @@ export type DadosCadastro = {
   cidade: string;
   uf: string;
   senha: string;
+  tipoInstituicao?: TipoInstituicao;
+  responsavel?: string;
+  cnpj?: string;
 };
 
 export type DadosLogin = {

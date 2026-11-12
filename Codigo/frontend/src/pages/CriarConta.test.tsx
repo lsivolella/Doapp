@@ -90,6 +90,8 @@ describe('CriarConta', () => {
         expect(screen.queryByLabelText('Nome completo')).not.toBeInTheDocument();
 
         await userEvent.type(screen.getByLabelText('Nome da instituição'), 'Bazar da Paróquia');
+        await userEvent.type(screen.getByLabelText('Responsável'), 'Aparecida');
+        await userEvent.click(screen.getByRole('radio', { name: 'Recebe doações' }));
         await userEvent.type(screen.getByLabelText('E-mail'), 'bazar@email.com');
         await userEvent.type(screen.getByLabelText('Telefone'), '3133334444');
         await userEvent.type(screen.getByLabelText('Senha'), 'segredo123');
@@ -98,7 +100,19 @@ describe('CriarConta', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
 
         await screen.findByText('Home');
-        expect(servico.cadastrar).toHaveBeenCalledWith(expect.objectContaining({ tipo: 'INSTITUICAO', nome: 'Bazar da Paróquia' }));
+        expect(servico.cadastrar).toHaveBeenCalledWith(expect.objectContaining({
+            tipo: 'INSTITUICAO', nome: 'Bazar da Paróquia', responsavel: 'Aparecida', tipoInstituicao: 'RECEPTORA',
+        }));
+    });
+
+    it('instituição sem responsável não é enviada', async () => {
+        abrirApp('/criar-conta');
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Instituição' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+        expect(await screen.findByText('Informe o responsável.')).toBeInTheDocument();
+        expect(servico.cadastrar).not.toHaveBeenCalled();
     });
 
     it('mostra os erros de cada campo e foca o primeiro, sem chamar a API', async () => {

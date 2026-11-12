@@ -16,7 +16,9 @@ import br.pucminas.doapp.dto.UsuarioResposta;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.NaoAutenticadoException;
+import br.pucminas.doapp.model.InstituicaoDados;
 import br.pucminas.doapp.model.LocalizacaoConta;
+import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.TokenService.TokenEmitido;
@@ -53,8 +55,12 @@ public class AutenticacaoService {
         if (usuarios.existsByEmail(dados.email())) {
             throw new ConflitoException(EMAIL_EM_USO);
         }
+        var instituicao = dados.tipo() == TipoConta.INSTITUICAO
+                ? new InstituicaoDados(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj())
+                : null;
         var usuario = new Usuario(dados.tipo(), dados.nome(), dados.email(), dados.telefone(),
-                new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf()), senhas.encode(dados.senha()), relogio.instant());
+                new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf()), instituicao,
+                senhas.encode(dados.senha()), relogio.instant());
         try {
             usuario = usuarios.save(usuario);
         } catch (DuplicateKeyException ex) {
@@ -69,7 +75,7 @@ public class AutenticacaoService {
         }
         Optional<Usuario> usuario = usuarios.findByEmail(dados.email());
         boolean senhaConfere = senhas.matches(dados.senha(), usuario.map(Usuario::getSenhaHash).orElse(hashFalso));
-        if (usuario.isEmpty() || !senhaConfere) {
+        if (usuario.isEmpty() || !senhaConfere || usuario.get().getDeletadoEm() != null) {
             throw new NaoAutenticadoException(CREDENCIAIS_INVALIDAS);
         }
         return sessao(usuario.get(), dados.manterConectado());

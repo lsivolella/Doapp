@@ -13,8 +13,8 @@ const PESSOAS = {
     gabriela: { tipo: 'PESSOA_FISICA', nome: 'Gabriela Tido Silva', email: 'gabriela@doapp.dev', telefone: '31966665555', bairro: 'Lourdes' },
     pedro: { tipo: 'PESSOA_FISICA', nome: 'Pedro Felipe Vieira', email: 'pedro@doapp.dev', telefone: '31955554444', bairro: 'Funcionários' },
     sophia: { tipo: 'PESSOA_FISICA', nome: 'Sophia Duarte Alves', email: 'sophia@doapp.dev', telefone: '31944443333', bairro: 'Barreiro' },
-    bazar: { tipo: 'INSTITUICAO', nome: 'Bazar da Paróquia São José', email: 'bazar@doapp.dev', telefone: '3133332222', bairro: 'Serra' },
-    lar: { tipo: 'INSTITUICAO', nome: 'Lar Esperança', email: 'lar@doapp.dev', telefone: '3133221100', bairro: 'Serra' },
+    bazar: { tipo: 'INSTITUICAO', nome: 'Bazar da Paróquia São José', email: 'bazar@doapp.dev', telefone: '3133332222', bairro: 'Serra', tipoInstituicao: 'AMBAS', responsavel: 'Aparecida Moreira' },
+    lar: { tipo: 'INSTITUICAO', nome: 'Lar Esperança', email: 'lar@doapp.dev', telefone: '3133221100', bairro: 'Serra', tipoInstituicao: 'RECEPTORA', responsavel: 'Irmã Teresa' },
 };
 
 const DOACOES = [

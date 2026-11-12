@@ -1,6 +1,6 @@
 import type { ApiError } from '@/services/api';
 import type { LocalSugerido } from '@/services/localizacao';
-import type { TipoConta } from '@/types/autenticacao';
+import type { TipoConta, TipoInstituicao } from '@/types/autenticacao';
 
 export const LIMITES = {
   nome: { minimo: 2, maximo: 100 },
@@ -15,6 +15,9 @@ export type FormularioCadastro = {
   telefone: string;
   local: LocalSugerido | null;
   senha: string;
+  tipoInstituicao?: TipoInstituicao;
+  responsavel?: string;
+  cnpj?: string;
 };
 
 export const ESCOLHA_O_BAIRRO = 'Digite seu bairro e escolha uma opção da lista.';
@@ -61,6 +64,7 @@ export function validarCadastro(formulario: FormularioCadastro): Erros<Formulari
   if (!local || !entre(local.bairro, LIMITES.local) || !entre(local.cidade, LIMITES.local)) erros.local = ESCOLHA_O_BAIRRO;
   const senha = erroDaSenha(formulario.senha);
   if (senha) erros.senha = senha;
+  if (formulario.tipo === 'INSTITUICAO' && !formulario.responsavel?.trim()) erros.responsavel = 'Informe o responsável.';
   return erros;
 }
 

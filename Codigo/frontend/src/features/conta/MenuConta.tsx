@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Bell, Gift, HandHelping, LogOut, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
+import { Bell, Gift, HandHelping, LogOut, Settings, ShieldCheck, UserRound, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
@@ -13,6 +13,7 @@ const ITENS: Item[] = [
     { rotulo: 'Minhas doações', para: '/minhas-doacoes', icone: Gift, ativo: (c) => c === '/minhas-doacoes' },
     { rotulo: 'Meus pedidos', para: '/voce?aba=pedindo', icone: HandHelping, ativo: (c, aba) => c === '/voce' && aba === 'pedindo' },
     { rotulo: 'Notificações', para: '/notificacoes', icone: Bell, ativo: (c) => c === '/notificacoes' },
+    { rotulo: 'Dados da conta', para: '/conta', icone: Settings, ativo: (c) => c === '/conta' },
     { rotulo: 'Dicas de segurança', para: '/dicas-de-seguranca', icone: ShieldCheck, ativo: (c) => c === '/dicas-de-seguranca' },
 ];
 

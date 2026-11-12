@@ -3,6 +3,8 @@ package br.pucminas.doapp.dto;
 import java.util.Locale;
 
 import br.pucminas.doapp.model.TipoConta;
+import br.pucminas.doapp.model.TipoInstituicao;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -41,7 +43,11 @@ public record CadastroRequisicao(
         @NotNull(message = SENHA_CURTA)
         @Size(min = 8, message = SENHA_CURTA)
         @Size(max = 72, message = "Use no máximo 72 caracteres.")
-        String senha) {
+        String senha,
+
+        TipoInstituicao tipoInstituicao,
+        String responsavel,
+        String cnpj) {
 
     static final String EMAIL_INVALIDO = "Informe um e-mail válido, como nome@email.com.";
     static final String TELEFONE_INVALIDO = "Informe o telefone com DDD.";
@@ -56,6 +62,19 @@ public record CadastroRequisicao(
         bairro = aparar(bairro);
         cidade = aparar(cidade);
         uf = uf == null ? null : uf.strip().toUpperCase(Locale.ROOT);
+        responsavel = aparar(responsavel);
+        cnpj = aparar(cnpj);
+    }
+
+    public CadastroRequisicao(TipoConta tipo, String nome, String email, String telefone, String bairro,
+            String cidade, String uf, String senha) {
+        this(tipo, nome, email, telefone, bairro, cidade, uf, senha, null, null, null);
+    }
+
+    @AssertTrue(message = "Informe o tipo de instituição e o responsável.")
+    public boolean dadosDaInstituicaoValidos() {
+        return tipo != TipoConta.INSTITUICAO
+                || (tipoInstituicao != null && responsavel != null && !responsavel.isBlank());
     }
 
     @Override

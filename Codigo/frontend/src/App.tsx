@@ -10,6 +10,7 @@ import Conversa from './pages/bate-papo/Conversa';
 import Conversas from './pages/bate-papo/Conversas';
 import Busca from './pages/Busca';
 import CadastrarItem from './pages/CadastrarItem';
+import Conta from './pages/Conta';
 import CriarConta from './pages/CriarConta';
 import DicasSeguranca from './pages/DicasSeguranca';
 import EmConstrucao from './pages/EmConstrucao';
@@ -49,6 +50,7 @@ function App() {
           <Route path='/minhas-doacoes' element={<MinhasDoacoes />} />
           <Route path='/doacoes/:id/editar' element={<EditarDoacao />} />
           <Route path='/menu' element={<Menu />} />
+          <Route path='/conta' element={<Conta />} />
           <Route path='/bate-papo' element={<Conversas />} />
           <Route path='/bate-papo/:id' element={<Conversa />} />
           <Route path='/voce' element={<Perfil />} />

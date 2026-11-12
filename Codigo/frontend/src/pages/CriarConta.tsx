@@ -25,10 +25,11 @@ import {
 import { useFocoNoErro } from '@/hooks/useFocoNoErro';
 import { useLocalizacaoAtual } from '@/hooks/useLocalizacaoAtual';
 import { ApiError } from '@/services/api';
-import { TIPOS_CONTA, type TipoConta } from '@/types/autenticacao';
+import { TIPOS_CONTA, TIPOS_INSTITUICAO, type TipoConta, type TipoInstituicao } from '@/types/autenticacao';
 
 const VAZIO: FormularioCadastro = {
     tipo: 'PESSOA_FISICA', nome: '', email: '', telefone: '', local: null, senha: '',
+    tipoInstituicao: 'AMBAS', responsavel: '', cnpj: '',
 };
 
 function CriarConta() {
@@ -75,6 +76,11 @@ function CriarConta() {
                 cidade: formulario.local!.cidade,
                 uf: formulario.local!.uf,
                 senha: formulario.senha,
+                ...(ehInstituicao && {
+                    tipoInstituicao: formulario.tipoInstituicao ?? 'AMBAS',
+                    responsavel: formulario.responsavel?.trim() ?? '',
+                    cnpj: formulario.cnpj?.trim() || undefined,
+                }),
             });
         } catch (erro) {
             if (erro instanceof ApiError && erro.status === 409) {
@@ -112,6 +118,32 @@ function CriarConta() {
                     error={erros.nome}
                     required
                 />
+                {ehInstituicao && (
+                    <>
+                        <TextField
+                            label='Responsável'
+                            name='responsavel'
+                            value={formulario.responsavel}
+                            onChange={(evento) => alterar('responsavel', evento.target.value)}
+                            error={erros.responsavel}
+                            required
+                        />
+                        <ChipGroup
+                            legend='A instituição'
+                            name='tipoInstituicao'
+                            options={TIPOS_INSTITUICAO}
+                            value={formulario.tipoInstituicao}
+                            onChange={(valor) => alterar('tipoInstituicao', valor as TipoInstituicao)}
+                        />
+                        <TextField
+                            label='CNPJ'
+                            optional
+                            name='cnpj'
+                            value={formulario.cnpj}
+                            onChange={(evento) => alterar('cnpj', evento.target.value)}
+                        />
+                    </>
+                )}
                 <TextField
                     label='E-mail'
                     type='email'
