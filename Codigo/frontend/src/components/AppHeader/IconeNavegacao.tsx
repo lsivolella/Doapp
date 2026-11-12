@@ -13,7 +13,7 @@ function IconeNavegacao({ para, rotulo, icone: Icone }: { para: string; rotulo: 
                 {aviso > 0 && (
                     <span
                         aria-hidden
-                        className='absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 text-[11px] leading-none font-bold text-accent-foreground ring-2 ring-surface'
+                        className='absolute -top-1.5 -right-2.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-accent px-1 font-mono text-[10px] leading-none font-medium text-accent-foreground ring-2 ring-surface'
                     >
                         {aviso > 9 ? '9+' : aviso}
                     </span>
