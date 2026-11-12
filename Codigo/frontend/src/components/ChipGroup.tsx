@@ -32,9 +32,9 @@ function ChipGroup({ legend, hint, error, name, options, value, onChange }: Chip
                     />
                     <span
                         className={
-                            'inline-flex rounded-full border border-border/40 bg-surface px-4 py-2 text-label transition ' +
-                            'hover:border-border peer-checked:border-accent peer-checked:bg-accent ' +
-                            'peer-checked:text-accent-foreground peer-focus-visible:outline-2 ' +
+                            'inline-flex min-h-10 items-center rounded-full border border-line bg-surface px-4 text-label transition ' +
+                            'hover:border-faint peer-checked:border-foreground peer-checked:bg-foreground ' +
+                            'peer-checked:text-background peer-focus-visible:outline-2 ' +
                             'peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent'
                         }
                     >
