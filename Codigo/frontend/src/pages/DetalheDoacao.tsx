@@ -6,6 +6,9 @@ import { useEffect, useState } from 'react';
 import InfoBanner from '@/components/InfoBanner';
 import RotuloNumerado from '@/components/RotuloNumerado';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import BotaoCompartilhar from '@/features/doacao/BotaoCompartilhar';
+import CardDoador from '@/features/doacao/CardDoador';
+import MaisPerto from '@/features/doacao/MaisPerto';
 import AcoesDoacao from '@/features/reserva/AcoesDoacao';
 import PedidosRecebidos from '@/features/reserva/PedidosRecebidos';
 import StatusDoacao from '@/features/reserva/StatusDoacao';
@@ -66,11 +69,14 @@ function DetalheDoacao() {
 
     return (
         <div className='mx-auto max-w-6xl pt-4 pb-44 lg:pt-8 lg:pb-16'>
-            <nav aria-label='Você está em' className='mb-6 flex flex-wrap items-center gap-2 text-label text-muted'>
-                <Link to='/' className='underline-offset-4 hover:text-foreground hover:underline'>Início</Link>
-                <span aria-hidden>›</span>
-                <span aria-current='page' className='min-w-0 truncate text-foreground'>{doacao.titulo}</span>
-            </nav>
+            <div className='mb-6 flex items-center justify-between gap-4'>
+                <nav aria-label='Você está em' className='flex min-w-0 flex-wrap items-center gap-2 text-label text-muted'>
+                    <Link to='/' className='underline-offset-4 hover:text-foreground hover:underline'>Início</Link>
+                    <span aria-hidden>›</span>
+                    <span aria-current='page' className='min-w-0 truncate text-foreground'>{doacao.titulo}</span>
+                </nav>
+                <BotaoCompartilhar titulo={doacao.titulo ?? 'Doação'} />
+            </div>
 
             <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12'>
                 <div className='flex flex-col gap-3 lg:col-start-1 lg:row-start-1'>
@@ -135,6 +141,8 @@ function DetalheDoacao() {
                             </ul>
                         )}
                     </header>
+
+                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} />}
 
                     {(doacao.condicao || doacao.formasEntrega.length > 0 || doacao.expiraEm) && (
                         <section aria-labelledby='titulo-condicao' className='flex flex-col gap-3'>
@@ -206,6 +214,8 @@ function DetalheDoacao() {
                     )}
                 </article>
             </div>
+
+            <MaisPerto atualId={doacao.id} />
         </div>
     );
 }
