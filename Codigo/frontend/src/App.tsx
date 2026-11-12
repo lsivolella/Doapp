@@ -19,6 +19,8 @@ import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import NaoEncontrada from './pages/NaoEncontrada';
+import Notificacoes from './pages/Notificacoes';
+import Perfil from './pages/Perfil';
 import RedefinirSenha from './pages/RedefinirSenha';
 import Sugestoes from './pages/Sugestoes';
 import DetalheDoacao from './pages/DetalheDoacao';
@@ -45,9 +47,9 @@ function App() {
           <Route path='/menu' element={<Menu />} />
           <Route path='/bate-papo' element={<Conversas />} />
           <Route path='/bate-papo/:id' element={<Conversa />} />
-          <Route path='/voce' element={<EmConstrucao />} />
+          <Route path='/voce' element={<Perfil />} />
           <Route path='/localizacao' element={<EmConstrucao />} />
-          <Route path='/notificacoes' element={<EmConstrucao />} />
+          <Route path='/notificacoes' element={<Notificacoes />} />
         </Route>
         <Route path='/buscar' element={<Busca />} />
         <Route path='/dicas-de-seguranca' element={<DicasSeguranca />} />

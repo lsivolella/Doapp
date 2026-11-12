@@ -6,12 +6,13 @@ import NavegacaoInferior from '@/components/AppHeader/NavegacaoInferior';
 import Rodape from '@/components/Rodape';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import NaoLidasProvider from '@/features/bate-papo/NaoLidasProvider';
+import NotificacoesProvider from '@/features/notificacoes/NotificacoesProvider';
 
 function MainLayout() {
     const logado = useAutenticacao().situacao === 'logado';
 
     const pagina = (
-        <>
+        <NotificacoesProvider>
             <a
                 href='#conteudo'
                 className='sr-only z-50 rounded-md bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2'
@@ -24,7 +25,7 @@ function MainLayout() {
             </main>
             <Rodape className={clsx(logado && 'max-lg:hidden')} />
             {logado && <NavegacaoInferior />}
-        </>
+        </NotificacoesProvider>
     );
 
     return logado ? <NaoLidasProvider>{pagina}</NaoLidasProvider> : pagina;

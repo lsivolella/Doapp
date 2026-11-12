@@ -47,13 +47,17 @@ class GeradorCombinacoesTest {
     @Mock
     private SolicitacaoRepository solicitacoes;
 
+    @Mock
+    private NotificacaoService notificacoes;
+
     private GeradorCombinacoes gerador;
     private Doacao doacao;
     private Solicitacao pedido;
 
     @BeforeEach
     void criar() {
-        gerador = new GeradorCombinacoes(combinacoes, doacoes, solicitacoes, new RegrasCombinacao(), RELOGIO);
+        gerador = new GeradorCombinacoes(combinacoes, doacoes, solicitacoes, new RegrasCombinacao(), notificacoes,
+                RELOGIO);
         doacao = rascunhoCompleto("d1", "doador-1");
         doacao.publicar(AGORA, Duration.ofDays(30));
         pedido = pedidoEm("s1", "Belo Horizonte");
@@ -77,6 +81,7 @@ class GeradorCombinacoesTest {
         assertThat(salva.getValue().getDoacaoId()).isEqualTo("d1");
         assertThat(salva.getValue().getSolicitacaoId()).isEqualTo("s1");
         assertThat(salva.getValue().getDataGeracao()).isEqualTo(AGORA);
+        verify(notificacoes).avisarCombinacoes(pedido, List.of(doacao));
     }
 
     @Test
@@ -86,6 +91,7 @@ class GeradorCombinacoesTest {
         gerador.paraSolicitacao(pedido);
 
         verify(combinacoes).save(any(Combinacao.class));
+        verify(notificacoes).avisarCombinacoes(pedido, List.of(doacao));
     }
 
     @Test
@@ -96,14 +102,26 @@ class GeradorCombinacoesTest {
         gerador.paraSolicitacao(pedido);
 
         verify(combinacoes, never()).save(any());
+        verify(notificacoes).avisarCombinacoes(pedido, List.of());
     }
 
     @Test
-    void duasGeracoesSimultaneasNaoDaoErro() {
+    void parJaSugeridoNaoAvisaDeNovoAoPublicar() {
+        when(solicitacoes.findBySituacaoAndCategoriaId(SituacaoSolicitacao.ABERTA, CATEGORIA)).thenReturn(List.of(pedido));
+        when(combinacoes.existsByDoacaoIdAndSolicitacaoId("d1", "s1")).thenReturn(true);
+
+        gerador.paraDoacao(doacao);
+
+        verify(notificacoes, never()).avisarCombinacoes(any(), any());
+    }
+
+    @Test
+    void duasGeracoesSimultaneasNaoDaoErroNemAvisoRepetido() {
         when(doacoes.findBySituacaoAndCategoriaId(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
         when(combinacoes.save(any())).thenThrow(new DuplicateKeyException("par repetido"));
 
         assertThatCode(() -> gerador.paraSolicitacao(pedido)).doesNotThrowAnyException();
+        verify(notificacoes).avisarCombinacoes(pedido, List.of());
     }
 
     @Test

@@ -92,7 +92,7 @@ class PersistenciaMongoTest {
     @BeforeEach
     void limpar() {
         for (String colecao : List.of("usuarios", "tokens_revogados", "redefinicoes_senha", "doacoes", "solicitacoes", "reservas",
-                "combinacoes", "conversas", "mensagens")) {
+                "combinacoes", "conversas", "mensagens", "notificacoes")) {
             banco.getCollection(colecao).deleteMany(new Document());
         }
     }

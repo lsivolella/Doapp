@@ -24,11 +24,14 @@ public class ExpiracaoDoacoesJob {
 
     private final DoacaoRepository repository;
     private final ReservaRepository reservas;
+    private final NotificacaoService notificacoes;
     private final Clock relogio;
 
-    public ExpiracaoDoacoesJob(DoacaoRepository repository, ReservaRepository reservas, Clock relogio) {
+    public ExpiracaoDoacoesJob(DoacaoRepository repository, ReservaRepository reservas, NotificacaoService notificacoes,
+            Clock relogio) {
         this.repository = repository;
         this.reservas = reservas;
+        this.notificacoes = notificacoes;
         this.relogio = relogio;
     }
 
@@ -51,5 +54,10 @@ public class ExpiracaoDoacoesJob {
                 doacao.getId(), EnumSet.of(SituacaoReserva.PENDENTE));
         pendentes.forEach(pendente -> pendente.encerrar(agora));
         reservas.saveAll(pendentes);
+        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao,
+                "O prazo de “%s” terminou", "A doação saiu da vitrine.", "/doacoes/" + doacao.getId());
+        pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), doacao,
+                "“%s” não está mais disponível", "O prazo da doação terminou.",
+                "/reservas/" + pendente.getId()));
     }
 }

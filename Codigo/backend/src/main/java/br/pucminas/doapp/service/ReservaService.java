@@ -2,6 +2,7 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -33,14 +34,16 @@ public class ReservaService {
     private final DoacaoRepository doacoes;
     private final UsuarioRepository usuarios;
     private final ControleAcessoService acesso;
+    private final NotificacaoService notificacoes;
     private final Clock relogio;
 
     public ReservaService(ReservaRepository reservas, DoacaoRepository doacoes, UsuarioRepository usuarios,
-            ControleAcessoService acesso, Clock relogio) {
+            ControleAcessoService acesso, NotificacaoService notificacoes, Clock relogio) {
         this.reservas = reservas;
         this.doacoes = doacoes;
         this.usuarios = usuarios;
         this.acesso = acesso;
+        this.notificacoes = notificacoes;
         this.relogio = relogio;
     }
 
@@ -69,6 +72,7 @@ public class ReservaService {
         } catch (DuplicateKeyException e) {
             throw new ConflitoException("Você já pediu este item.");
         }
+        avisarDoador(doacao, "Alguém pediu “%s”", "Veja o pedido e responda quando puder.");
         return resposta(reserva, doacao, receptorId);
     }
 
@@ -83,7 +87,16 @@ public class ReservaService {
 
     public List<ReservaResposta> listarMinhas() {
         String usuarioId = acesso.idUsuarioAtual();
-        return reservas.findByReceptorIdOrderByAtualizadaEmDesc(usuarioId).stream()
+        return comDoacao(reservas.findByReceptorIdOrderByAtualizadaEmDesc(usuarioId), usuarioId);
+    }
+
+    public List<ReservaResposta> listarMinhas(Collection<SituacaoReserva> situacoes) {
+        String usuarioId = acesso.idUsuarioAtual();
+        return comDoacao(reservas.findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(usuarioId, situacoes), usuarioId);
+    }
+
+    private List<ReservaResposta> comDoacao(List<Reserva> lista, String usuarioId) {
+        return lista.stream()
                 .map(reserva -> doacoes.findById(reserva.getDoacaoId())
                         .map(doacao -> resposta(reserva, doacao, usuarioId))
                         .orElse(null))
@@ -113,14 +126,18 @@ public class ReservaService {
         if (!doacoes.reservarSeDisponivel(doacao.getId(), reserva.getId(), reserva.getReceptorId(), agora)) {
             throw new ConflitoException("Esta doação já está reservada ou não está mais disponível.");
         }
+        List<Reserva> encerradas;
         try {
             reserva.confirmar(agora);
             reservas.save(reserva);
-            encerrarPendentes(doacao.getId(), agora);
+            encerradas = encerrarPendentes(doacao.getId(), agora);
         } catch (RuntimeException e) {
             desfazerReserva(doacao.getId(), agora);
             throw e;
         }
+        avisarReceptor(reserva, doacao, "Seu pedido de “%s” foi confirmado", "Agora é só combinar a entrega.");
+        encerradas.forEach(encerrada -> avisarReceptor(encerrada, doacao,
+                "“%s” foi reservado para outra pessoa", "Que tal ver outras doações?"));
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -138,6 +155,7 @@ public class ReservaService {
         reserva.revogar(agora);
         reservas.save(reserva);
         liberarDoacao(doacao, agora);
+        avisarReceptor(reserva, doacao, "A reserva de “%s” foi desfeita", "Quem doou desfez a confirmação.");
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -157,6 +175,9 @@ public class ReservaService {
         reservas.save(reserva);
         if (estavaConfirmada) {
             liberarDoacao(doacao, agora);
+            avisarDoador(doacao, "Quem ia receber “%s” desistiu", "O item voltou a ficar disponível.");
+        } else {
+            avisarDoador(doacao, "Um pedido de “%s” foi cancelado", "Quem pediu desistiu do item.");
         }
         return resposta(reserva, doacao, usuarioId);
     }
@@ -176,14 +197,25 @@ public class ReservaService {
         reservas.save(reserva);
         doacao.entregar(agora);
         doacoes.save(doacao);
+        avisarDoador(doacao, "“%s” foi entregue", "Obrigado por doar!");
         return resposta(reserva, doacao, usuarioId);
     }
 
-    private void encerrarPendentes(String doacaoId, Instant agora) {
+    private List<Reserva> encerrarPendentes(String doacaoId, Instant agora) {
         List<Reserva> pendentes = reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc(
                 doacaoId, EnumSet.of(SituacaoReserva.PENDENTE));
         pendentes.forEach(pendente -> pendente.encerrar(agora));
         reservas.saveAll(pendentes);
+        return pendentes;
+    }
+
+    private void avisarDoador(Doacao doacao, String titulo, String mensagem) {
+        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao, titulo, mensagem, "/doacoes/" + doacao.getId());
+    }
+
+    private void avisarReceptor(Reserva reserva, Doacao doacao, String titulo, String mensagem) {
+        notificacoes.avisarSobreDoacao(reserva.getReceptorId(), doacao, titulo, mensagem,
+                "/reservas/" + reserva.getId());
     }
 
     private void liberarDoacao(Doacao doacao, Instant agora) {

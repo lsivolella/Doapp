@@ -3,6 +3,7 @@ package br.pucminas.doapp.service;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
@@ -72,6 +73,13 @@ public class SolicitacaoService {
 
     public SolicitacaoResposta buscar(String id) {
         return resposta(encontrar(id));
+    }
+
+    public List<SolicitacaoResposta> listarMinhas(Collection<SituacaoSolicitacao> situacoes) {
+        return repository.findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
+                .stream()
+                .map(this::resposta)
+                .toList();
     }
 
     public SolicitacaoResposta editar(String id, SolicitacaoRequisicao dados) {

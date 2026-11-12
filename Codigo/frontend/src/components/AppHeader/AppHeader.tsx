@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import { useNaoLidas } from '@/features/notificacoes/useNaoLidas';
 
 import IconeNavegacao from './IconeNavegacao';
 import Logo from './Logo';
@@ -12,16 +13,19 @@ import SearchBar from './SearchBar';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
-function Atalho({ para, rotulo, children }: { para: string; rotulo: string; children: React.ReactNode }) {
+type AtalhoProps = { para: string; rotulo: string; className?: string; children: React.ReactNode };
+
+function Atalho({ para, rotulo, className, children }: AtalhoProps) {
     return (
         <NavLink
             to={para}
             aria-label={rotulo}
             title={rotulo}
             className={({ isActive }) => clsx(
-                'grid size-11 place-items-center rounded-full bg-background transition-colors hover:bg-surface-soft',
+                'relative grid size-11 place-items-center rounded-full bg-background transition-colors hover:bg-surface-soft',
                 foco,
                 isActive && 'text-accent',
+                className,
             )}
         >
             {children}
@@ -58,7 +62,9 @@ function BarraSuperior() {
 
 function AppHeader() {
     const { situacao } = useAutenticacao();
+    const { naoLidas } = useNaoLidas();
     const logado = situacao === 'logado';
+    const rotuloNotificacoes = naoLidas > 0 ? `Notificações, ${naoLidas} não lidas` : 'Notificações';
 
     return (
         <header className='relative z-30'>
@@ -90,9 +96,16 @@ function AppHeader() {
                                     ))}
                                 </ul>
                             </nav>
-                            <div className='flex items-center gap-2 max-lg:hidden'>
-                                <Atalho para='/localizacao' rotulo='Sua localização'><MapPin size={20} aria-hidden /></Atalho>
-                                <Atalho para='/notificacoes' rotulo='Notificações'><Bell size={20} aria-hidden /></Atalho>
+                            <div className='flex items-center gap-2'>
+                                <Atalho para='/localizacao' rotulo='Sua localização' className='max-lg:hidden'><MapPin size={20} aria-hidden /></Atalho>
+                                <Atalho para='/notificacoes' rotulo={rotuloNotificacoes}>
+                                    <Bell size={20} aria-hidden />
+                                    {naoLidas > 0 && (
+                                        <span aria-hidden className='absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-caption-bold text-accent-foreground'>
+                                            {naoLidas > 9 ? '9+' : naoLidas}
+                                        </span>
+                                    )}
+                                </Atalho>
                             </div>
                         </>
                     ) : (

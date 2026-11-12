@@ -5,6 +5,9 @@ import static br.pucminas.doapp.service.DoacaoFixtures.RELOGIO;
 import static br.pucminas.doapp.service.DoacaoFixtures.rascunhoCompleto;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -34,12 +37,15 @@ class ExpiracaoDoacoesJobTest {
     @Mock
     private ReservaRepository reservas;
 
+    @Mock
+    private NotificacaoService notificacoes;
+
     @Test
     void expiraAsDoacoesDisponiveisVencidas() {
         Doacao vencida = publicadaHa(31);
         when(repository.findBySituacaoAndExpiraEmBefore(SituacaoDoacao.DISPONIVEL, AGORA)).thenReturn(List.of(vencida));
 
-        int expiradas = new ExpiracaoDoacoesJob(repository, reservas, RELOGIO).expirarVencidas();
+        int expiradas = new ExpiracaoDoacoesJob(repository, reservas, notificacoes, RELOGIO).expirarVencidas();
 
         assertThat(expiradas).isEqualTo(1);
         assertThat(vencida.getSituacao()).isEqualTo(SituacaoDoacao.EXPIRADA);
@@ -55,17 +61,20 @@ class ExpiracaoDoacoesJobTest {
         when(reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc("d1", EnumSet.of(SituacaoReserva.PENDENTE)))
                 .thenReturn(List.of(pedido));
 
-        new ExpiracaoDoacoesJob(repository, reservas, RELOGIO).expirarVencidas();
+        new ExpiracaoDoacoesJob(repository, reservas, notificacoes, RELOGIO).expirarVencidas();
 
         assertThat(pedido.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
         verify(reservas).saveAll(List.of(pedido));
+        verify(notificacoes).avisarSobreDoacao(eq("u1"), any(), contains("prazo"), any(), eq("/doacoes/d1"));
+        verify(notificacoes).avisarSobreDoacao(eq("receptor-1"), any(), contains("não está mais disponível"),
+                anyString(), anyString());
     }
 
     @Test
     void semDoacoesVencidasNaoGravaNada() {
         when(repository.findBySituacaoAndExpiraEmBefore(SituacaoDoacao.DISPONIVEL, AGORA)).thenReturn(List.of());
 
-        assertThat(new ExpiracaoDoacoesJob(repository, reservas, RELOGIO).expirarVencidas()).isZero();
+        assertThat(new ExpiracaoDoacoesJob(repository, reservas, notificacoes, RELOGIO).expirarVencidas()).isZero();
         verify(repository, never()).saveAll(any());
     }
 

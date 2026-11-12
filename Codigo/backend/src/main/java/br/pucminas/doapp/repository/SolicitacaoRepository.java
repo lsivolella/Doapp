@@ -1,5 +1,6 @@
 package br.pucminas.doapp.repository;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -17,4 +18,7 @@ public interface SolicitacaoRepository extends MongoRepository<Solicitacao, Stri
     List<Solicitacao> findByReceptorIdAndSituacao(String receptorId, SituacaoSolicitacao situacao);
 
     List<Solicitacao> findBySituacaoAndCategoriaId(SituacaoSolicitacao situacao, String categoriaId);
+
+    List<Solicitacao> findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(String receptorId,
+            Collection<SituacaoSolicitacao> situacoes);
 }
