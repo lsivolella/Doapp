@@ -23,7 +23,7 @@ type BuscaMapa = { chave: string; centro: Coordenadas | null; falhou: boolean };
 
 function Aviso({ carregando, children }: { carregando?: boolean; children: string }) {
     return (
-        <div className='flex h-56 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/25 bg-background p-4 text-center text-body text-muted'>
+        <div className='flex h-56 flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-background p-4 text-center text-body text-muted'>
             {carregando ? <LoaderCircle size={24} className='animate-spin' aria-hidden /> : <MapPinned size={24} aria-hidden />}
             <p role='status' className='leading-snug'>{children}</p>
         </div>
