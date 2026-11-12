@@ -15,7 +15,6 @@ import { camposPendentes, TOTAL_ETAPAS } from './validacao';
 
 const TEMPO_CONFIRMACAO_MS = 4000;
 
-/** O assistente de cadastro: etapa atual, prévia, URL e o aviso ao sair. */
 function AssistenteCadastro() {
     const cadastro = useCadastroDoacao();
     const { estado } = cadastro;
@@ -27,7 +26,6 @@ function AssistenteCadastro() {
 
     const blocker = useConfirmarSaida({ haRascunho: estado.id !== null || estado.sujo, naoSalvo: estado.sujo });
 
-    // A URL acompanha o rascunho e a etapa, para recarregar a página ou voltar depois no mesmo ponto.
     useEffect(() => {
         if (!estado.id) return;
         const destino = `/adicionar/item/${estado.id}?etapa=${estado.etapa}`;

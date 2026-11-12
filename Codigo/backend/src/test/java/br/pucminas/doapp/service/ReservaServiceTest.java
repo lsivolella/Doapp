@@ -113,8 +113,6 @@ class ReservaServiceTest {
         return reserva;
     }
 
-    // --- pedir ---
-
     @Test
     void receptorPedeADoacaoDisponivel() {
         when(reservas.findByDoacaoIdAndReceptorId("d1", RECEPTOR)).thenReturn(Optional.empty());
@@ -179,8 +177,6 @@ class ReservaServiceTest {
         assertThatThrownBy(() -> service.pedir("d2")).isInstanceOf(RecursoNaoEncontradoException.class);
     }
 
-    // --- listar e buscar ---
-
     @Test
     void doadorListaOsPedidosComOPrimeiroNomeDoReceptor() {
         entrarComo(DOADOR);
@@ -234,8 +230,6 @@ class ReservaServiceTest {
 
         assertThat(service.listarMinhas()).extracting("doacaoTitulo").containsExactly("Cachecol vermelho");
     }
-
-    // --- confirmar ---
 
     @Test
     void doadorConfirmaUmPedidoEOsOutrosSaoEncerrados() {
@@ -314,8 +308,6 @@ class ReservaServiceTest {
         assertThatThrownBy(() -> service.confirmar("r1")).isInstanceOf(ConflitoException.class);
     }
 
-    // --- revogar ---
-
     @Test
     void doadorRevogaAConfirmacaoEADoacaoVoltaAFicarDisponivel() {
         entrarComo(DOADOR);
@@ -344,8 +336,6 @@ class ReservaServiceTest {
 
         assertThatThrownBy(() -> service.revogar("r1")).isInstanceOf(AcessoNegadoException.class);
     }
-
-    // --- cancelar ---
 
     @Test
     void receptorCancelaPedidoPendenteSemMexerNaDoacao() {
@@ -383,8 +373,6 @@ class ReservaServiceTest {
 
         assertThatThrownBy(() -> service.cancelar("r1")).isInstanceOf(ConflitoException.class);
     }
-
-    // --- receber ---
 
     @Test
     void receptorConfirmaORecebimentoEACicloTermina() {

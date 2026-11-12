@@ -20,7 +20,6 @@ import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.Localizacao;
 
-/** Dados prontos para os testes de doação. */
 final class DoacaoFixtures {
 
     static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
@@ -50,7 +49,6 @@ final class DoacaoFixtures {
         return doacao;
     }
 
-    /** Rascunho com tudo o que a publicação exige. */
     static Doacao rascunhoCompleto(String id, String doadorId) {
         Doacao doacao = rascunho(id, doadorId);
         doacao.setTitulo("Cachecol vermelho");

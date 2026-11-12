@@ -12,7 +12,6 @@ function mensagemDeErro(e: unknown) {
   return 'Não foi possível carregar o pedido.';
 }
 
-/** Pedido vindo da API (GET /api/solicitacoes/{id}); `atualizar` troca pelo que a API devolveu depois de uma ação. */
 export function useSolicitacao(id: string | undefined) {
   const [resultado, setResultado] = useState<Resultado | null>(null);
 
@@ -27,7 +26,6 @@ export function useSolicitacao(id: string | undefined) {
     };
   }, [id]);
 
-  // Enquanto o pedido do id atual não chega, o resultado de um id anterior é ignorado.
   const atual = resultado?.id === id ? resultado : null;
 
   return {

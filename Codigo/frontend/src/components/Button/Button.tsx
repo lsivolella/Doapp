@@ -6,7 +6,6 @@ import { buttonClasses, type ButtonVariant } from './buttonStyles';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant;
     icon?: ReactNode;
-    /** Mostra um indicador de carregamento e desativa o botão. */
     loading?: boolean;
 }
 

@@ -19,12 +19,6 @@ import br.pucminas.doapp.repository.CombinacaoRepository;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 
-/**
- * Gera as combinações quando uma doação é publicada ou um pedido é criado ou editado (RF04), e avisa quem fez o
- * pedido sobre as sugestões novas (RF05).
- *
- * <p>A sugestão é um extra: se o banco falhar aqui, o erro fica no log e a publicação segue normalmente.
- */
 @Service
 public class GeradorCombinacoes {
 
@@ -48,7 +42,6 @@ public class GeradorCombinacoes {
         this.relogio = relogio;
     }
 
-    /** Sugere a doação recém-publicada aos pedidos abertos compatíveis e avisa quem fez cada um. */
     public void paraDoacao(Doacao doacao) {
         try {
             List<Solicitacao> candidatos = solicitacoes.findBySituacaoAndCategoriaId(
@@ -63,7 +56,6 @@ public class GeradorCombinacoes {
         }
     }
 
-    /** Sugere ao pedido as doações disponíveis compatíveis, com um aviso só para todas as novas. */
     public void paraSolicitacao(Solicitacao solicitacao) {
         try {
             List<Doacao> candidatas = doacoes.findBySituacaoAndCategoriaId(
@@ -79,7 +71,6 @@ public class GeradorCombinacoes {
         }
     }
 
-    /** Só a combinação criada agora gera aviso. */
     private boolean criarSeNova(Doacao doacao, Solicitacao solicitacao, Instant agora) {
         if (combinacoes.existsByDoacaoIdAndSolicitacaoId(doacao.getId(), solicitacao.getId())) {
             return false;

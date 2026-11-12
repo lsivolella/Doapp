@@ -11,7 +11,6 @@ interface OptionCardProps {
     onChange: (checked: boolean) => void;
 }
 
-/** Opção em forma de cartão, com título e descrição (condição do item, formas de entrega). */
 function OptionCard({ type, name, value, title, description, checked, onChange }: OptionCardProps) {
     return (
         <label

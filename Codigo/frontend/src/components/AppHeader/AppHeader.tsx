@@ -6,6 +6,7 @@ import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import { useNaoLidas } from '@/features/notificacoes/useNaoLidas';
 
 import Logo from './Logo';
+import IconeNavegacao from './IconeNavegacao';
 import { NAVEGACAO } from './navegacao';
 import SearchBar from './SearchBar';
 
@@ -52,8 +53,7 @@ function AppHeader() {
                                                 isActive ? 'border-b-accent' : 'border-b-transparent text-foreground/80 hover:text-foreground',
                                             )}
                                         >
-                                            <Icone size={24} aria-hidden />
-                                            {rotulo}
+                                            <IconeNavegacao para={para} rotulo={rotulo} icone={Icone} />
                                         </NavLink>
                                     </li>
                                 ))}

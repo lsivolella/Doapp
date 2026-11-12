@@ -10,28 +10,22 @@ interface StepCardProps {
     titulo: string;
     descricao: string;
     children?: ReactNode;
-    /** Botão principal ("Continuar" ou "Publicar"); também roda ao apertar Enter num campo. */
     rotuloAvancar: string;
     onAvancar: () => void;
-    /** Sem `onVoltar`, o botão Voltar não aparece (primeira etapa). */
     onVoltar?: () => void;
     onSalvarRascunho: () => void;
     ocupado: boolean;
-    /** Confirmação curta, como "Rascunho salvo." */
     status?: string | null;
     erroGeral?: string | null;
-    /** Campos da etapa que faltam preencher ou corrigir, listados perto do botão de envio. */
     pendentes?: string[];
 }
 
-/** Cartão de uma etapa do assistente: cabeçalho, campos e rodapé com as ações. */
 function StepCard({
     etapa, total, titulo, descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral, pendentes = [],
 }: StepCardProps) {
     const tituloRef = useRef<HTMLHeadingElement>(null);
     const primeiraEtapaExibida = useRef(etapa);
 
-    // Ao trocar de etapa, o foco vai para o título, para quem usa teclado ou leitor de tela saber onde está.
     useEffect(() => {
         if (etapa !== primeiraEtapaExibida.current) {
             tituloRef.current?.focus();

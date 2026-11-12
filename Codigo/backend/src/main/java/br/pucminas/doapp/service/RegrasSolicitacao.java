@@ -13,12 +13,6 @@ import br.pucminas.doapp.model.Categoria;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.Solicitacao;
 
-/**
- * Regras de preenchimento de uma solicitação.
- *
- * <p>Sem burocracia: só título, categoria e urgência são obrigatórios. Descrição e localização são opcionais,
- * mas têm limite de tamanho. Os nomes de campo dos erros são os mesmos usados pelo front-end.
- */
 @Component
 public class RegrasSolicitacao {
 
@@ -33,7 +27,6 @@ public class RegrasSolicitacao {
         this.categorias = categorias;
     }
 
-    /** Confere e normaliza os dados e os grava na solicitação; lança um único erro com todos os campos inválidos. */
     public void aplicar(Solicitacao solicitacao, SolicitacaoRequisicao dados) {
         var erros = new ArrayList<CampoInvalido>();
 
@@ -82,7 +75,6 @@ public class RegrasSolicitacao {
         solicitacao.setLocalizacao(localizacao);
     }
 
-    /** Tira espaços das pontas; texto vazio vira {@code null}. */
     private static String texto(String valor) {
         if (valor == null) {
             return null;

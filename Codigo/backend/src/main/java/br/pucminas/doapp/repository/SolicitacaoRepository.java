@@ -12,13 +12,11 @@ import br.pucminas.doapp.model.Urgencia;
 
 public interface SolicitacaoRepository extends MongoRepository<Solicitacao, String> {
 
-    /** Pedidos numa situação e urgência, do mais recente para o mais antigo. */
     List<Solicitacao> findBySituacaoAndUrgenciaOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
             Pageable pageable);
 
     List<Solicitacao> findByReceptorIdAndSituacao(String receptorId, SituacaoSolicitacao situacao);
 
-    /** Candidatos a combinar com uma doação da mesma categoria. */
     List<Solicitacao> findBySituacaoAndCategoriaId(SituacaoSolicitacao situacao, String categoriaId);
 
     List<Solicitacao> findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(String receptorId,

@@ -14,7 +14,6 @@ interface StatusDoacaoProps {
     situacao: SituacaoDoacao;
 }
 
-/** Selo com ícone e texto para o status da doação (RF11), sem depender só da cor. Reservada usa o destaque do tema. */
 function StatusDoacao({ situacao }: StatusDoacaoProps) {
     const status = STATUS[situacao];
     if (!status) return null;

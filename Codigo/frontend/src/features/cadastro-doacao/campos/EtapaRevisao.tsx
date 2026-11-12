@@ -30,7 +30,6 @@ function Linha({ campo, valor, etapa, onEditar }: LinhaProps) {
     );
 }
 
-/** Etapa 5: prévia final e resumo de tudo, com atalho para editar cada parte. */
 function EtapaRevisao() {
     const { estado, irParaEtapa, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
     const f = estado.formulario;

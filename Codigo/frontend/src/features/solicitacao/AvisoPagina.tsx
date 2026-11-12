@@ -9,7 +9,6 @@ interface AvisoPaginaProps {
     textoVoltar?: string;
 }
 
-/** Página no lugar do conteúdo quando o pedido não carrega ou não pode ser aberto (mesmo estilo do ItemPublicado). */
 function AvisoPagina({ titulo, mensagem, voltarPara = '/', textoVoltar = 'Voltar para o início' }: AvisoPaginaProps) {
     return (
         <section role='alert' className='mx-auto flex max-w-xl flex-col items-center gap-4 py-16 text-center'>

@@ -3,17 +3,12 @@ package br.pucminas.doapp.service.fotos;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * Formatos de foto reconhecidos. O formato é descoberto pelos primeiros bytes do arquivo, e não pelo nome
- * ou pelo tipo declarado no envio, que podem ser trocados.
- */
 public enum FormatoImagem {
 
     JPEG("image/jpeg", "jpg"),
     PNG("image/png", "png"),
     WEBP("image/webp", "webp");
 
-    /** Quantos bytes do início do arquivo bastam para reconhecer qualquer formato. */
     public static final int BYTES_ASSINATURA = 12;
 
     private final String tipo;
@@ -32,7 +27,6 @@ public enum FormatoImagem {
         return extensao;
     }
 
-    /** Reconhece o formato pelos bytes iniciais: JPEG {@code FF D8 FF}, PNG {@code 89 50 4E 47}, WEBP {@code RIFF....WEBP}. */
     public static Optional<FormatoImagem> detectar(byte[] inicio) {
         if (comeca(inicio, 0, 0xFF, 0xD8, 0xFF)) {
             return Optional.of(JPEG);

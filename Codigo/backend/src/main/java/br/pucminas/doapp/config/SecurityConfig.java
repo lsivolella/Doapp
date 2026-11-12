@@ -27,13 +27,6 @@ import br.pucminas.doapp.exception.ErroResposta;
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Segurança da API: sem sessão no servidor, login por token JWT ({@code Authorization: Bearer}),
- * leitura pública e escrita só para usuários autenticados.
- *
- * <p>O token é conferido pelo {@code JwtDecoder} do {@link JwtConfig}; o id do usuário ({@code sub}) vira o nome
- * da {@code Authentication}, que é o que o {@code ControleAcessoService} usa.
- */
 @Configuration
 @Import(JwtConfig.class)
 public class SecurityConfig {
@@ -68,8 +61,8 @@ public class SecurityConfig {
                                 "/api/auth/esqueci-senha", "/api/auth/redefinir-senha").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/doacoes/rascunho", "/api/doacoes/*/reservas",
-                                "/api/reservas/**", "/api/combinacoes/**", "/api/notificacoes/**", "/api/perfil")
-                        .authenticated()
+                                "/api/reservas/**", "/api/combinacoes/**", "/api/conversas/**", "/api/notificacoes/**",
+                                "/api/perfil").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(erros -> erros
@@ -90,7 +83,6 @@ public class SecurityConfig {
         return fonte;
     }
 
-    /** Usado para gravar e conferir senhas; a senha nunca é salva em texto. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

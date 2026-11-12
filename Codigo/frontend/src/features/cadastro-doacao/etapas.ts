@@ -8,13 +8,10 @@ import EtapaRevisao from './campos/EtapaRevisao';
 type Etapa = {
   titulo: string;
   descricao: string;
-  /** Dicas da coluna lateral; a revisão não tem lateral. */
   dicas?: string[];
-  /** Campos da etapa. */
   Conteudo?: ComponentType;
 };
 
-/** Textos de cada etapa do assistente, na ordem de ETAPAS. */
 export const CONTEUDO_ETAPAS: Etapa[] = [
   {
     titulo: 'Como se chama o seu item?',

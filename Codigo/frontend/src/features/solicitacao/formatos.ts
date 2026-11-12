@@ -1,6 +1,5 @@
 import type { Localizacao } from '@/types/doacao';
 
-/** "Ipiranga, Belo Horizonte", ou só a parte preenchida; vazio quando não há localização. */
 export function textoLocalizacao(localizacao: Localizacao | null) {
   if (!localizacao) return '';
   return [localizacao.bairro, localizacao.cidade]
@@ -19,7 +18,6 @@ const UNIDADES: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-/** Tempo desde a data, em português: "há 2 dias", "ontem", "agora mesmo". */
 export function tempoDesde(dataIso: string, agora = Date.now()) {
   const segundos = (new Date(dataIso).getTime() - agora) / 1000;
   for (const [unidade, tamanho] of UNIDADES) {

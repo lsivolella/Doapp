@@ -5,7 +5,6 @@ import { listarCategorias, type Categoria } from '@/services/categorias';
 
 type Estado = { categorias: Categoria[]; carregando: boolean; erro: string | null };
 
-/** Categorias vindas da API (GET /api/categorias). */
 export function useCategorias(): Estado {
   const [estado, setEstado] = useState<Estado>({ categorias: [], carregando: true, erro: null });
 

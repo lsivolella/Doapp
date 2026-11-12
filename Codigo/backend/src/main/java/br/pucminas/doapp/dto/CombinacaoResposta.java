@@ -7,7 +7,6 @@ import br.pucminas.doapp.model.SituacaoCombinacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
 
-/** Sugestão mostrada ao receptor: a doação compatível e o pedido dele que ela atende. */
 public record CombinacaoResposta(
         String id,
         SituacaoCombinacao situacao,

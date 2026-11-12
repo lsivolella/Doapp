@@ -1,7 +1,6 @@
 import PageHeader from '@/components/PageHeader';
 import ListaSugestoes from '@/features/combinacao/ListaSugestoes';
 
-/** Doações compatíveis com os pedidos abertos do usuário (`/sugestoes`). */
 function Sugestoes() {
     return (
         <div className='flex flex-col gap-8 pb-16'>

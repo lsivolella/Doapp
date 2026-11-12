@@ -41,12 +41,10 @@ function useDoacao(id: string | undefined) {
         doacao: atual?.doacao ?? null,
         carregando: !!id && !atual,
         erro: id ? (atual?.erro ?? null) : 'Não encontramos esta doação.',
-        /** Busca a doação de novo, depois de uma ação como "Pedir item". */
         recarregar: () => setVersao((v) => v + 1),
     };
 }
 
-/** Detalhe da doação (`/doacoes/:id`). O botão de ação principal fica fixo no rodapé no celular. */
 function DetalheDoacao() {
     const { id } = useParams();
     const { doacao, carregando, erro, recarregar } = useDoacao(id);
@@ -181,12 +179,10 @@ function DetalheDoacao() {
                 </article>
 
                 <aside className='flex flex-col gap-4 lg:sticky lg:top-6'>
-                    {/* No celular, as ações ficam fixas no rodapé da tela (F12). */}
                     <section
                         aria-label='Ações da doação'
                         className={clsx(
                             'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6',
-                            // Quem está logado vê a navegação inferior (61 px); a barra de ações fica acima dela.
                             logado
                                 ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
                                 : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',

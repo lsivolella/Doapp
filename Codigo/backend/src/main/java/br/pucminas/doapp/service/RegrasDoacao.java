@@ -19,12 +19,6 @@ import br.pucminas.doapp.model.Categoria;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Localizacao;
 
-/**
- * Regras de preenchimento de uma doação.
- *
- * <p>O rascunho aceita campos vazios e só recusa o que nunca seria válido (textos longos demais, categoria
- * inexistente). A publicação exige tudo. Os nomes de campo dos erros são os mesmos usados pelo front-end.
- */
 @Component
 public class RegrasDoacao {
 
@@ -44,7 +38,6 @@ public class RegrasDoacao {
         this.relogio = relogio;
     }
 
-    /** Normaliza os dados enviados e os grava no rascunho, substituindo os anteriores. */
     public void aplicarRascunho(Doacao doacao, DoacaoRascunhoRequisicao dados) {
         var erros = new ArrayList<CampoInvalido>();
 
@@ -94,14 +87,12 @@ public class RegrasDoacao {
             doacao.reordenarFotos(dados.ordemFotos());
         }
 
-        // Validade só existe para alimentos; marcar "não perecível" dispensa a data.
         boolean alimento = categoria.map(RegrasDoacao::ehAlimento).orElse(false);
         boolean naoPerecivel = Boolean.TRUE.equals(dados.naoPerecivel());
         doacao.setNaoPerecivel(alimento ? naoPerecivel : null);
         doacao.setValidade(alimento && !naoPerecivel ? dados.validade() : null);
     }
 
-    /** Confere tudo o que a publicação exige e lança um único erro com todos os campos que faltam. */
     public void validarPublicacao(Doacao doacao) {
         var erros = new ArrayList<CampoInvalido>();
 
@@ -158,7 +149,6 @@ public class RegrasDoacao {
         return CategoriaService.ALIMENTOS.equals(categoria.getNome());
     }
 
-    /** Tira espaços das pontas; texto vazio vira {@code null}. */
     private static String texto(String valor) {
         if (valor == null) {
             return null;
@@ -167,7 +157,6 @@ public class RegrasDoacao {
         return limpo.isEmpty() ? null : limpo;
     }
 
-    /** Tags em minúsculas, sem espaços nas pontas, sem vazias e sem repetidas (mantendo a ordem). */
     private static List<String> tags(List<String> tags) {
         if (tags == null) {
             return List.of();

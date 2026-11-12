@@ -6,7 +6,6 @@ import { sincronizarFoto } from '@/features/solicitacao/fotos';
 import { ApiError } from '@/services/api';
 import { cadastrarSolicitacao } from '@/services/solicitacoes';
 
-/** Cadastro de pedido (`/adicionar/pedido`). */
 function NovaSolicitacao() {
     const navigate = useNavigate();
 
@@ -17,7 +16,6 @@ function NovaSolicitacao() {
             saidaPara='/adicionar'
             aoEnviar={async (dados, foto) => {
                 const criada = await cadastrarSolicitacao(dados);
-                // O pedido já está publicado; se só a foto falhar, a pessoa é avisada e pode tentar de novo editando.
                 let aviso: string | undefined;
                 try {
                     await sincronizarFoto(criada.id, null, foto);

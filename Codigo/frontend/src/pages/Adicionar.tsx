@@ -35,7 +35,6 @@ const PASSOS = [
     { titulo: 'Combine a entrega', texto: 'Prefira um local público e seguro para a troca.' },
 ];
 
-/** Escolha entre cadastrar um item para doar ou um pedido de doação. */
 function Adicionar() {
     return (
         <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>

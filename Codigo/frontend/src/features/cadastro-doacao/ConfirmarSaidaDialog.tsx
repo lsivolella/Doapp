@@ -3,7 +3,6 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface ConfirmarSaidaDialogProps {
     open: boolean;
-    /** Ação em andamento, para mostrar o carregamento no botão certo. */
     ocupado: 'descartar' | 'manter' | null;
     erro?: string | null;
     onCancelar: () => void;
@@ -11,7 +10,6 @@ interface ConfirmarSaidaDialogProps {
     onManter: () => void;
 }
 
-/** Pergunta, ao sair do cadastro, se o rascunho deve ser descartado. */
 function ConfirmarSaidaDialog({ open, ocupado, erro, onCancelar, onDescartar, onManter }: ConfirmarSaidaDialogProps) {
     return (
         <ConfirmDialog

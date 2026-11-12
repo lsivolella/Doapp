@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
+import IniciarConversa from '@/features/bate-papo/IniciarConversa';
 import AcaoComConfirmacao from '@/features/reserva/AcaoComConfirmacao';
 import { useReserva } from '@/features/reserva/useReservas';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
@@ -10,7 +11,6 @@ import { tempoDesde } from '@/features/solicitacao/formatos';
 import { cancelarReserva, confirmarReserva, receberReserva, revogarReserva } from '@/services/reservas';
 import { rotuloSituacaoReserva, type Reserva } from '@/types/reserva';
 
-/** O que a pessoa lê sobre o pedido, conforme o papel dela e a situação. */
 function textoDoPedido(reserva: Reserva) {
     const nome = reserva.receptorNome ?? 'A pessoa';
     if (reserva.souDoador) {
@@ -33,7 +33,6 @@ function textoDoPedido(reserva: Reserva) {
     }
 }
 
-/** Página de um pedido de reserva (`/reservas/:id`), onde doador e receptor acompanham e decidem. */
 function DetalheReserva() {
     const { id } = useParams();
     const { reserva, carregando, erro, atualizar } = useReserva(id);
@@ -49,6 +48,7 @@ function DetalheReserva() {
     if (erro || !reserva) return <AvisoPagina titulo='Algo deu errado' mensagem={erro ?? undefined} />;
 
     const { souDoador, souReceptor, situacao } = reserva;
+    const podeConversar = situacao === 'PENDENTE' || situacao === 'CONFIRMADA' || situacao === 'ENTREGUE' || !!reserva.conversaId;
 
     return (
         <div className='mx-auto flex max-w-xl flex-col gap-6 pt-6 pb-16'>
@@ -121,9 +121,18 @@ function DetalheReserva() {
                 <Link to={`/doacoes/${reserva.doacaoId}`} className={buttonClasses('secondary', 'w-full')}>Ver a doação</Link>
             </section>
 
-            <InfoBanner title='Combinando a entrega' icon={<MessageCircle size={18} />}>
-                O bate-papo entre doador e receptor chega em breve. Seus contatos só serão liberados se as duas partes aceitarem.
-            </InfoBanner>
+            {podeConversar && (
+                <section aria-label='Combinar a entrega' className='flex flex-col gap-3'>
+                    <IniciarConversa
+                        inicio={{ reservaId: reserva.id }}
+                        rotulo={souDoador ? `Conversar com ${reserva.receptorNome ?? 'quem pediu'}` : 'Conversar com o doador'}
+                        variant={situacao === 'CONFIRMADA' ? 'primary' : 'secondary'}
+                    />
+                    <InfoBanner title='Combinando a entrega' icon={<MessageCircle size={18} />}>
+                        Combinem dia, hora e local pelo bate-papo. Seus contatos não aparecem para a outra pessoa.
+                    </InfoBanner>
+                </section>
+            )}
         </div>
     );
 }

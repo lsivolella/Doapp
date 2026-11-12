@@ -15,10 +15,8 @@ import { formatarData, somarDias } from '@/utils/datas';
 
 import { useCadastroDoacao } from '../useCadastroDoacao';
 
-// O Leaflet é pesado; só é baixado quando o mapa aparece.
 const MapaAproximado = lazy(() => import('../MapaAproximado'));
 
-/** Espera entre a digitação e a busca no mapa (o Nominatim aceita no máximo 1 requisição por segundo). */
 const ESPERA_BUSCA_MS = 800;
 
 type BuscaMapa = { chave: string; centro: Coordenadas | null; falhou: boolean };
@@ -32,7 +30,6 @@ function Aviso({ carregando, children }: { carregando?: boolean; children: strin
     );
 }
 
-/** Etapa 3: bairro e cidade (com a localização atual e um mapa aproximado), formas de entrega e o prazo de disponibilidade. */
 function EtapaLocalizacao() {
     const { estado, alterar } = useCadastroDoacao();
     const { formulario, erros } = estado;
@@ -74,7 +71,6 @@ function EtapaLocalizacao() {
         if (local) alterar({ bairro: local.bairro, cidade: local.cidade });
     }
 
-    // Só vale o resultado da busca feita para o bairro e a cidade que estão nos campos agora.
     const resultado = busca?.chave === chave ? busca : null;
     let mapa;
     if (!completo) {

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 
 import br.pucminas.doapp.service.CategoriaService;
 
-/** Popula o banco com os dados fixos que a aplicação precisa para funcionar. */
 @Component
 @Profile("!test")
 public class CargaInicial implements CommandLineRunner {

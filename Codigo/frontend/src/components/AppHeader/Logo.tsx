@@ -3,7 +3,13 @@ import { Link } from 'react-router';
 
 import logo from '@/assets/images/Doapp logo.svg';
 
-function Logo({ className }: { className?: string }) {
+interface LogoProps {
+    className?: string;
+    tom?: 'escuro' | 'claro';
+    altura?: string;
+}
+
+function Logo({ className, tom = 'escuro', altura = 'h-10' }: LogoProps) {
     return (
         <Link
             to='/'
@@ -15,7 +21,7 @@ function Logo({ className }: { className?: string }) {
         >
             <span
                 aria-hidden
-                className='block aspect-[1259/445] h-10 bg-foreground'
+                className={clsx('block aspect-[1259/445]', altura, tom === 'claro' ? 'bg-background' : 'bg-foreground')}
                 style={{ maskImage: `url("${logo}")`, maskSize: 'contain', maskRepeat: 'no-repeat' }}
             />
         </Link>

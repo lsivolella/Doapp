@@ -45,7 +45,6 @@ describe('validar', () => {
     expect(validar(formularioCompleto({ foto: { arquivo: pdf, url: 'blob:1' } })).foto).toMatch(/JPG, PNG ou WEBP/);
     expect(validar(formularioCompleto({ foto: { arquivo: grande, url: 'blob:2' } })).foto).toMatch(/passa de 5 MB/);
     expect(validar(formularioCompleto({ foto: { arquivo: boa, url: 'blob:3' } })).foto).toBeUndefined();
-    // Uma foto já salva no pedido não é conferida de novo.
     expect(validar(formularioCompleto({ foto: { id: 'f1', url: '/api/fotos/s1/f1.jpg' } })).foto).toBeUndefined();
   });
 });

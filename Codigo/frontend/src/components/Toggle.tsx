@@ -8,7 +8,6 @@ interface ToggleProps {
     onChange: (checked: boolean) => void;
 }
 
-/** Interruptor liga/desliga (`role="switch"`). */
 function Toggle({ label, description, checked, onChange }: ToggleProps) {
     const id = useId();
 

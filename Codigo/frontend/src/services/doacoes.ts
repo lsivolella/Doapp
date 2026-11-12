@@ -2,12 +2,10 @@ import type { Doacao, Foto, RascunhoDoacao } from '@/types/doacao';
 
 import { api } from './api';
 
-/** Lista doações disponíveis, da mais recente para a mais antiga. */
 export function listarDoacoes(limite = 20) {
   return api<Doacao[]>(`/doacoes?limite=${limite}`);
 }
 
-/** Rascunho do usuário logado, ou `undefined` se ele não tiver nenhum (204). */
 export function buscarRascunho() {
   return api<Doacao | undefined>('/doacoes/rascunho');
 }
@@ -20,7 +18,6 @@ export function atualizarRascunho(id: string, dados: RascunhoDoacao) {
   return api<Doacao>(`/doacoes/${id}`, { method: 'PUT', body: dados });
 }
 
-/** Apaga o rascunho e as fotos dele. */
 export function descartarRascunho(id: string) {
   return api<void>(`/doacoes/${id}`, { method: 'DELETE' });
 }

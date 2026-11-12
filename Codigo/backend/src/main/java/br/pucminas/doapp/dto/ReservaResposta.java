@@ -5,12 +5,6 @@ import java.time.Instant;
 import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoReserva;
 
-/**
- * Pedido de reserva devolvido pela API. Não traz o id do receptor nem contatos dele (RNF03).
- *
- * <p>{@code receptorNome} só vai para o doador, e é o primeiro nome (ou o nome da instituição); o resto fica
- * para a conversa. {@code souDoador} e {@code souReceptor} dizem ao front-end quais ações mostrar.
- */
 public record ReservaResposta(
         String id,
         String doacaoId,
