@@ -2,14 +2,14 @@ import type { LucideIcon } from 'lucide-react';
 
 import { useNaoLidas } from '@/features/bate-papo/contextoNaoLidas';
 
-function IconeNavegacao({ para, rotulo, icone: Icone }: { para: string; rotulo: string; icone: LucideIcon }) {
+function IconeNavegacao({ para, rotulo, icone: Icone, tamanho = 24 }: { para: string; rotulo: string; icone: LucideIcon; tamanho?: number }) {
     const { total } = useNaoLidas();
     const aviso = para === '/bate-papo' ? total : 0;
 
     return (
         <>
             <span className='relative'>
-                <Icone size={24} aria-hidden />
+                <Icone size={tamanho} aria-hidden />
                 {aviso > 0 && (
                     <span
                         aria-hidden
