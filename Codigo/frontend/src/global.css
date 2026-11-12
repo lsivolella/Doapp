@@ -110,6 +110,8 @@
 @layer base {
     html {
         scrollbar-gutter: stable;
+        /* O body usa container-type, que impede o fundo de se espalhar pela tela; por isso o html também pinta. */
+        background-color: var(--color-background);
     }
 
     body {
@@ -117,6 +119,7 @@
         color: var(--color-foreground);
         font-family: var(--font-label);
         container-type: inline-size;
+        min-height: 100dvh;
     }
 
     /* Títulos em Plus Jakarta Sans: peso leve com a palavra-chave em <strong> bem forte. */
