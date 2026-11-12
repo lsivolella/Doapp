@@ -7,10 +7,10 @@ function AvisoSeguranca() {
     return (
         <aside
             aria-label='Dicas de segurança'
-            className='mx-auto flex w-full max-w-md flex-col gap-2 rounded-2xl bg-highlight/20 p-4 text-body leading-snug'
+            className='mx-auto flex w-full max-w-md flex-col gap-2 rounded-card bg-sage-soft p-4 text-body'
         >
             <p className='flex items-center gap-2 text-subtitle-s'>
-                <ShieldCheck size={18} aria-hidden />
+                <ShieldCheck size={18} className='text-sage' aria-hidden />
                 Antes de combinar
             </p>
             <ul className='flex list-disc flex-col gap-1 pl-5'>
