@@ -134,6 +134,17 @@ class AutenticacaoServiceTest {
     }
 
     @Test
+    void contaExcluidaNaoEntraMesmoComASenhaCerta() {
+        Usuario conta = contaExistente("segredo123");
+        conta.excluir(AGORA);
+        when(usuarios.findByEmail("maria@email.com")).thenReturn(Optional.of(conta));
+
+        assertThatThrownBy(() -> servico.entrar(new LoginRequisicao("maria@email.com", "segredo123", false)))
+                .isInstanceOf(NaoAutenticadoException.class);
+        verify(tokens, never()).emitir(anyString(), anyInt(), anyBoolean());
+    }
+
+    @Test
     void manterConectadoPedeSessaoEstendida() {
         when(usuarios.findByEmail("maria@email.com")).thenReturn(Optional.of(contaExistente("segredo123")));
 
