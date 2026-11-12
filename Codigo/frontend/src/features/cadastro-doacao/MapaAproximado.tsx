@@ -11,11 +11,9 @@ interface MapaAproximadoProps {
     bairro: string;
 }
 
-/** Raio do círculo: grande o bastante para nunca apontar uma casa. */
 const RAIO_METROS = 900;
 const ZOOM = 14;
 
-/** O MapContainer só usa o centro inicial; este filho acompanha as mudanças. */
 function Centralizar({ centro }: { centro: Coordenadas }) {
     const mapa = useMap();
     useEffect(() => {
@@ -24,12 +22,11 @@ function Centralizar({ centro }: { centro: Coordenadas }) {
     return null;
 }
 
-/** Mapa do OpenStreetMap com uma área aproximada em volta do bairro, sem marcador exato. */
 function MapaAproximado({ centro, bairro }: MapaAproximadoProps) {
     const { tokens } = useTheme();
 
     return (
-        <div className='overflow-hidden rounded-xl border border-border/15' role='img' aria-label={`Mapa com a área aproximada do bairro ${bairro}`}>
+        <div className='overflow-hidden rounded-card border border-line' role='img' aria-label={`Mapa com a área aproximada do bairro ${bairro}`}>
             <MapContainer
                 center={[centro.lat, centro.lon]}
                 zoom={ZOOM}

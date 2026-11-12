@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CadastroDoacaoProvider from '../CadastroDoacaoProvider';
 import PreviaAnuncio from '../PreviaAnuncio';
@@ -18,10 +18,9 @@ function Avancar() {
     return <button type='button' onClick={() => void continuar()}>Continuar</button>;
 }
 
-/** Rascunho com as etapas 1 e 2 preenchidas: o assistente abre na etapa 3. */
-function montar() {
+function montar(rascunho = doacao({ titulo: 'Cesta básica', descricao: 'Arroz e feijão', fotos: [foto('f1')] })) {
     render(
-        <CadastroDoacaoProvider rascunho={doacao({ titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS })}>
+        <CadastroDoacaoProvider rascunho={rascunho}>
             <EtapaDetalhes />
             <PreviaAnuncio />
             <Avancar />
@@ -31,42 +30,109 @@ function montar() {
 
 describe('EtapaDetalhes', () => {
     beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] });
-        vi.setSystemTime(new Date(2026, 9, 27, 10));
+        vi.resetAllMocks();
     });
 
-    afterEach(() => {
-        vi.useRealTimers();
-    });
+    it('nome e descrição aparecem na prévia, com contador', async () => {
+        montar(doacao({ fotos: [foto('f1')] }));
 
-    it('escolhe uma condição e várias formas de entrega', async () => {
-        montar();
+        await userEvent.type(screen.getByLabelText('Nome do item'), 'Cachecol vermelho');
+        await userEvent.type(screen.getByLabelText('Descrição'), 'De lã');
 
-        await userEvent.click(screen.getByRole('radio', { name: /Excelente/ }));
-        await userEvent.click(screen.getByRole('checkbox', { name: /A combinar/ }));
-        await userEvent.click(screen.getByRole('checkbox', { name: /Ponto de encontro/ }));
-        await userEvent.click(screen.getByRole('checkbox', { name: /A combinar/ }));
-
-        expect(screen.getByRole('radio', { name: /Excelente/ })).toBeChecked();
-        expect(screen.getByRole('checkbox', { name: /Ponto de encontro/ })).toBeChecked();
-        expect(screen.getByRole('checkbox', { name: /A combinar/ })).not.toBeChecked();
         const previa = screen.getByRole('region', { name: 'Pré-visualização do anúncio' });
-        expect(within(previa).getByText('Excelente')).toBeInTheDocument();
-        expect(within(previa).getByText('Ponto de encontro')).toBeInTheDocument();
+        expect(within(previa).getByRole('heading', { name: 'Cachecol vermelho' })).toBeInTheDocument();
+        expect(within(previa).getByText('De lã')).toBeInTheDocument();
+        expect(screen.getByText('17/90')).toBeInTheDocument();
     });
 
-    it('mostra o prazo de 30 dias a partir de hoje', () => {
+    it('exige nome e descrição ao avançar', async () => {
+        montar(doacao({ fotos: [foto('f1')] }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByLabelText('Nome do item')).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByLabelText('Nome do item')).toHaveAccessibleDescription('Dê um nome ao item com pelo menos 3 letras.');
+        expect(screen.getByLabelText('Descrição')).toHaveAccessibleDescription('Conte um pouco sobre o item.');
+    });
+
+    it('mostra a validade só para alimentos', async () => {
         montar();
 
-        expect(screen.getByText('Disponível por 30 dias — até 26/11/2026')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Roupas'));
+        expect(screen.queryByLabelText('Data de validade')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByText('Alimentos'));
+        expect(screen.getByLabelText('Data de validade')).toBeEnabled();
     });
 
-    it('exige condição e forma de entrega ao avançar', async () => {
+    it('"Não perecível" desativa e limpa a data de validade', async () => {
+        montar();
+        await userEvent.click(screen.getByText('Alimentos'));
+        await userEvent.type(screen.getByLabelText('Data de validade'), '2099-12-31');
+
+        await userEvent.click(screen.getByRole('switch', { name: 'Não perecível' }));
+
+        expect(screen.getByLabelText('Data de validade')).toBeDisabled();
+        expect(screen.getByLabelText('Data de validade')).toHaveValue('');
+    });
+
+    it('exige a validade de alimento perecível ao avançar', async () => {
+        montar();
+        await userEvent.click(screen.getByText('Alimentos'));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByLabelText('Data de validade'))
+            .toHaveAccessibleDescription(expect.stringContaining('Informe a validade ou marque como não perecível.'));
+    });
+
+    it('exige a categoria ao avançar', async () => {
+        montar();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByText('Escolha uma categoria.')).toBeInTheDocument();
+    });
+
+    it('escolhe uma condição, que aparece na prévia', async () => {
+        montar();
+
+        await userEvent.click(screen.getByRole('radio', { name: /Usado - Excelente/ }));
+        await userEvent.click(screen.getByRole('radio', { name: /Recondicionado/ }));
+
+        expect(screen.getByRole('radio', { name: /Recondicionado/ })).toBeChecked();
+        expect(screen.getByRole('radio', { name: /Usado - Excelente/ })).not.toBeChecked();
+        const previa = screen.getByRole('region', { name: 'Pré-visualização do anúncio' });
+        expect(within(previa).getByText('Recondicionado')).toBeInTheDocument();
+    });
+
+    it('oferece as cinco condições', () => {
+        montar();
+
+        const nomes = screen.getAllByRole('radio').filter((radio) => radio.getAttribute('name') === 'condicao').map((radio) => radio.closest('label')?.textContent ?? '');
+        expect(nomes).toEqual([
+            expect.stringContaining('Novo'),
+            expect.stringContaining('Usado - Excelente'),
+            expect.stringContaining('Usado - Bom'),
+            expect.stringContaining('Recondicionado'),
+            expect.stringContaining('Com defeito ou avarias'),
+        ]);
+    });
+
+    it('exige a condição ao avançar', async () => {
         montar();
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
         expect(screen.getByText('Conte em que estado o item está.')).toBeInTheDocument();
-        expect(screen.getByText('Escolha pelo menos uma forma de entrega.')).toBeInTheDocument();
+    });
+
+    it('sugere tags da categoria escolhida', async () => {
+        montar();
+        await userEvent.click(screen.getByText('Roupas'));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Adicionar a tag inverno' }));
+
+        expect(within(screen.getByRole('list', { name: 'Tags adicionadas' })).getByText('inverno')).toBeInTheDocument();
     });
 });

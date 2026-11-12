@@ -1,8 +1,12 @@
+import { House } from 'lucide-react';
+
+import Button from '@/components/Button/Button';
 import ChipGroup from '@/components/ChipGroup';
 import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import OptionCard from '@/components/OptionCard';
 import { SOLICITACAO } from '@/config/solicitacao';
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import type { Categoria } from '@/services/categorias';
 import { URGENCIAS } from '@/types/solicitacao';
 
@@ -25,6 +29,14 @@ function EtapaCategoriaUrgencia({
     carregandoCategorias,
     erroCategorias,
 }: EtapaCategoriaUrgenciaProps) {
+    const localDaConta = useAutenticacao().usuario?.localizacao;
+
+    function usarLocalizacaoDaConta() {
+        if (!localDaConta) return;
+        alterar('bairro', localDaConta.bairro);
+        alterar('cidade', localDaConta.cidade);
+    }
+
     return (
         <>
             {carregandoCategorias ? (
@@ -62,10 +74,17 @@ function EtapaCategoriaUrgencia({
             </FieldGroup>
 
             <FieldGroup
-                legend='Onde você está (opcional)'
+                legend='Onde você está'
                 hint='Ajuda a encontrar doadores perto de você. Só o bairro e a cidade aparecem, nunca o seu endereço.'
                 className='grid gap-4 sm:grid-cols-2'
             >
+                {localDaConta && (
+                    <div className='sm:col-span-2'>
+                        <Button variant='outline' icon={<House size={18} aria-hidden />} onClick={usarLocalizacaoDaConta}>
+                            Usar localização da conta
+                        </Button>
+                    </div>
+                )}
                 <TextField
                     label='Bairro'
                     value={formulario.bairro}

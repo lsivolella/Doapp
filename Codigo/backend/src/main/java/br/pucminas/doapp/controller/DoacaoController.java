@@ -1,6 +1,7 @@
 package br.pucminas.doapp.controller;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -32,12 +33,21 @@ public class DoacaoController {
         this.service = service;
     }
 
-    /** Rascunho do usuário logado, ou 204 se ele não tiver nenhum. */
     @GetMapping("/rascunho")
     public ResponseEntity<DoacaoResposta> buscarRascunho() {
         return service.buscarRascunho()
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    @GetMapping
+    public List<DoacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
+        return service.listar(Math.clamp(limite, 1, 100));
+    }
+
+    @GetMapping("/minhas")
+    public List<DoacaoResposta> listarMinhas() {
+        return service.listarMinhas();
     }
 
     @PostMapping
@@ -52,8 +62,8 @@ public class DoacaoController {
     }
 
     @PutMapping("/{id}")
-    public DoacaoResposta atualizarRascunho(@PathVariable String id, @RequestBody DoacaoRascunhoRequisicao dados) {
-        return service.atualizarRascunho(id, dados);
+    public DoacaoResposta atualizar(@PathVariable String id, @RequestBody DoacaoRascunhoRequisicao dados) {
+        return service.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
@@ -72,6 +82,11 @@ public class DoacaoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removerFoto(@PathVariable String id, @PathVariable String fotoId) {
         service.removerFoto(id, fotoId);
+    }
+
+    @PostMapping("/{id}/cancelar")
+    public DoacaoResposta cancelar(@PathVariable String id) {
+        return service.cancelar(id);
     }
 
     @PostMapping("/{id}/publicar")

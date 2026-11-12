@@ -1,5 +1,3 @@
-// Sugestões de tags por categoria (nome da categoria da API). O TagInput mostra as primeiras que ainda não foram usadas.
-
 const SUGESTOES: Record<string, string[]> = {
   'Roupas': ['inverno', 'verão', 'infantil', 'adulto', 'unissex', 'feminino', 'masculino'],
   'Calçados': ['tênis', 'sandália', 'infantil', 'adulto', 'esporte'],

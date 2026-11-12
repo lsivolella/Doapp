@@ -11,7 +11,6 @@ export function foto(id: string) {
   return { id, url: `/api/fotos/d1/${id}.jpg`, tipo: 'image/jpeg', tamanho: 100 };
 }
 
-/** Formulário com tudo o que a publicação exige. */
 export function formularioCompleto(campos: Partial<FormularioDoacao> = {}): FormularioDoacao {
   return {
     ...formularioVazio,
@@ -20,7 +19,7 @@ export function formularioCompleto(campos: Partial<FormularioDoacao> = {}): Form
     fotos: [foto('f1')],
     categoriaId: ROUPAS.id,
     tags: ['inverno'],
-    condicao: 'EXCELENTE',
+    condicao: 'USADO_EXCELENTE',
     formasEntrega: ['A_COMBINAR'],
     bairro: 'Ipiranga',
     cidade: 'Belo Horizonte',
@@ -46,6 +45,11 @@ export function doacao(campos: Partial<Doacao> = {}): Doacao {
     atualizadaEm: '2026-10-27T15:00:00Z',
     publicadaEm: null,
     expiraEm: null,
+    reservadaEm: null,
+    entregueEm: null,
+    souDoador: false,
+    minhaReserva: null,
+    totalPedidos: null,
     ...campos,
   };
 }

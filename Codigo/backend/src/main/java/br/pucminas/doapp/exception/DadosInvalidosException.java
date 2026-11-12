@@ -4,7 +4,6 @@ import java.util.List;
 
 import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
 
-/** Dados recusados por uma regra do serviço (HTTP 400), com a mensagem de cada campo inválido. */
 public class DadosInvalidosException extends RuntimeException {
 
     private final List<CampoInvalido> campos;

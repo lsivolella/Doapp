@@ -1,29 +1,53 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 
-import { buttonClasses } from '@/components/Button/buttonStyles';
 import PageHeader from '@/components/PageHeader';
 import ProgressStepper from '@/components/ProgressStepper/ProgressStepper';
+import { useAgora } from '@/hooks/useAgora';
+import { tempoDesde } from '@/utils/datas';
 
 import { useCadastroDoacao } from './useCadastroDoacao';
 import { ETAPAS } from './validacao';
 
 interface CadastroLayoutProps {
+    titulo: string;
+    destaque: string;
     children: ReactNode;
-    /** Coluna lateral (prévia e dicas); sem ela, o conteúdo ocupa a largura toda. */
     lateral?: ReactNode;
 }
 
-/** Moldura do assistente: cabeçalho com "Cancelar", indicador de etapas e as colunas. */
-function CadastroLayout({ children, lateral }: CadastroLayoutProps) {
-    const { estado, irParaEtapa } = useCadastroDoacao();
+function statusDoRascunho(salvoEm: string | null, agora: Date) {
+    return salvoEm ? `Rascunho salvo ${tempoDesde(salvoEm, agora)}` : 'Rascunho ainda não salvo';
+}
+
+function statusDaEdicao(sujo: boolean) {
+    return sujo ? 'Alterações ainda não salvas' : 'Sem alterações';
+}
+
+function CadastroLayout({ titulo, destaque, children, lateral }: CadastroLayoutProps) {
+    const { estado, irParaEtapa, edicao } = useCadastroDoacao();
+    const agora = useAgora();
+    const tituloRef = useRef<HTMLHeadingElement>(null);
+    const primeiraEtapaExibida = useRef(estado.etapa);
+
+    useEffect(() => {
+        if (estado.etapa !== primeiraEtapaExibida.current) {
+            tituloRef.current?.focus();
+            primeiraEtapaExibida.current = -1;
+        }
+    }, [estado.etapa]);
 
     return (
         <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>
             <PageHeader
-                title='Cadastrar item para doação'
-                backTo='/adicionar'
-                actions={<Link to='/adicionar' className={buttonClasses('link')}>Cancelar</Link>}
+                eyebrow={edicao ? 'Editar doação' : 'Doar um item'}
+                title={<>{titulo} <strong>{destaque}</strong></>}
+                titleRef={tituloRef}
+                backTo={edicao ? `/doacoes/${estado.id}` : '/adicionar'}
+                actions={
+                    <p className='text-caption text-muted'>
+                        {edicao ? statusDaEdicao(estado.sujo) : statusDoRascunho(estado.salvoEm, agora)}
+                    </p>
+                }
             />
             <ProgressStepper
                 steps={[...ETAPAS]}

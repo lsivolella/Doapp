@@ -22,7 +22,7 @@ function EtapaAtual() {
 function completo(campos: Partial<Doacao> = {}) {
     return doacao({
         titulo: 'Cachecol vermelho', descricao: 'De lã', fotos: [foto('a'), foto('b')], categoria: ROUPAS,
-        tags: ['inverno', 'lã'], condicao: 'EXCELENTE', formasEntrega: ['A_COMBINAR', 'PONTO_DE_ENCONTRO'],
+        tags: ['inverno', 'lã'], condicao: 'USADO_EXCELENTE', formasEntrega: ['A_COMBINAR', 'PONTO_DE_ENCONTRO'],
         localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte' }, ...campos,
     });
 }
@@ -49,26 +49,25 @@ describe('EtapaRevisao', () => {
     it('resume tudo o que foi preenchido', () => {
         montar(completo());
 
-        expect(screen.getByText('Cachecol vermelho · 2 fotos')).toBeInTheDocument();
-        expect(screen.getByText('Roupas · Tags: inverno, lã')).toBeInTheDocument();
-        expect(screen.getByText('Excelente · A combinar, Ponto de encontro')).toBeInTheDocument();
+        expect(screen.getByText('2 fotos')).toBeInTheDocument();
+        expect(screen.getByText('Cachecol vermelho · Roupas · Usado - Excelente · Tags: inverno, lã')).toBeInTheDocument();
         expect(screen.getByText('30 dias a partir da publicação (até 26/11/2026)')).toBeInTheDocument();
-        expect(screen.getByText('Savassi · Belo Horizonte')).toBeInTheDocument();
+        expect(screen.getByText('Savassi · Belo Horizonte · A combinar, Ponto de encontro')).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Como seu anúncio vai aparecer' })).toBeInTheDocument();
     });
 
     it('mostra a validade de alimentos', () => {
         montar(completo({ categoria: ALIMENTOS, tags: [], validade: '2026-11-10', naoPerecivel: false }));
 
-        expect(screen.getByText('Alimentos · Validade: 10/11/2026')).toBeInTheDocument();
+        expect(screen.getByText('Cachecol vermelho · Alimentos · Usado - Excelente · Validade: 10/11/2026')).toBeInTheDocument();
     });
 
     it('"Editar" leva à etapa daquela parte', async () => {
         montar(completo());
-        expect(screen.getByText('Etapa atual: 5')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByRole('button', { name: 'Editar localização' }));
-
         expect(screen.getByText('Etapa atual: 4')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Editar localização e entrega' }));
+
+        expect(screen.getByText('Etapa atual: 3')).toBeInTheDocument();
     });
 });

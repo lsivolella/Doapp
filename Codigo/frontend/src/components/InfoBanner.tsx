@@ -2,31 +2,44 @@ import clsx from 'clsx';
 import { Bell } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+type Tone = 'neutral' | 'highlight' | 'danger' | 'safe';
+
+const TONES: Record<Tone, string> = {
+    highlight: 'bg-highlight-soft',
+    neutral: 'bg-surface-soft',
+    danger: 'bg-danger-soft text-danger',
+    safe: 'bg-sage-soft',
+};
+
 interface InfoBannerProps {
     title?: string;
-    /** Ícone à esquerda; o padrão é o sino. */
     icon?: ReactNode;
-    tone?: 'neutral' | 'highlight';
+    tone?: Tone;
+    role?: 'alert' | 'status';
     className?: string;
-    children: ReactNode;
+    items?: ReactNode[];
+    bullets?: boolean;
+    children?: ReactNode;
 }
 
-/** Aviso curto com ícone: disponibilidade, privacidade, revisão, dicas de segurança. */
-function InfoBanner({ title, icon, tone = 'highlight', className, children }: InfoBannerProps) {
+function InfoBanner({ title, icon, tone = 'highlight', role, className, items, bullets = false, children }: InfoBannerProps) {
     return (
-        <div
-            className={clsx(
-                'flex items-start gap-3 rounded-xl p-4',
-                tone === 'highlight' ? 'bg-highlight/20' : 'bg-border/5',
-                className,
-            )}
-        >
-            <span className='mt-0.5 shrink-0 text-foreground' aria-hidden>
+        <div role={role} className={clsx('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-card p-4', TONES[tone], className)}>
+            <span className='mt-0.5 shrink-0' aria-hidden>
                 {icon ?? <Bell size={18} />}
             </span>
-            <div className='flex flex-col gap-1 text-body leading-snug'>
+            <div className='flex flex-col gap-1.5 text-body leading-snug'>
                 {title && <p className='text-subtitle-s'>{title}</p>}
-                <div>{children}</div>
+                {items && items.length > 0 && (
+                    <ul className='flex flex-col gap-1'>
+                        {items.map((item, indice) => (
+                            <li key={indice} className={bullets ? "relative pl-4 before:absolute before:left-0 before:content-['•']" : undefined}>
+                                {item}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {children && <div>{children}</div>}
             </div>
         </div>
     );

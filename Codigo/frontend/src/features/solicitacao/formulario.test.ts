@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  camposPendentes,
   errosDaApi,
   errosDaEtapa,
   etapaDoPrimeiroErro,
@@ -17,10 +18,16 @@ describe('validar', () => {
     expect(temErros(validar(formularioCompleto()))).toBe(false);
   });
 
-  it('exige título, categoria e urgência, e nada mais', () => {
+  it('exige título, categoria, urgência, bairro e cidade, e nada mais', () => {
     const erros = validar(FORMULARIO_VAZIO);
 
-    expect(Object.keys(erros).sort()).toEqual(['categoriaId', 'titulo', 'urgencia']);
+    expect(Object.keys(erros).sort()).toEqual(['bairro', 'categoriaId', 'cidade', 'titulo', 'urgencia']);
+  });
+
+  it('descrição e foto continuam opcionais', () => {
+    const erros = validar(formularioCompleto({ descricao: '', foto: null }));
+
+    expect(temErros(erros)).toBe(false);
   });
 
   it('recusa título curto demais e textos longos demais', () => {
@@ -38,7 +45,6 @@ describe('validar', () => {
     expect(validar(formularioCompleto({ foto: { arquivo: pdf, url: 'blob:1' } })).foto).toMatch(/JPG, PNG ou WEBP/);
     expect(validar(formularioCompleto({ foto: { arquivo: grande, url: 'blob:2' } })).foto).toMatch(/passa de 5 MB/);
     expect(validar(formularioCompleto({ foto: { arquivo: boa, url: 'blob:3' } })).foto).toBeUndefined();
-    // Uma foto já salva no pedido não é conferida de novo.
     expect(validar(formularioCompleto({ foto: { id: 'f1', url: '/api/fotos/s1/f1.jpg' } })).foto).toBeUndefined();
   });
 });
@@ -48,8 +54,16 @@ describe('etapas', () => {
     const erros = validar(FORMULARIO_VAZIO);
 
     expect(Object.keys(errosDaEtapa(erros, 0))).toEqual(['titulo']);
-    expect(Object.keys(errosDaEtapa(erros, 1))).toEqual(['categoriaId', 'urgencia']);
+    expect(Object.keys(errosDaEtapa(erros, 1))).toEqual(['categoriaId', 'urgencia', 'bairro', 'cidade']);
     expect(errosDaEtapa(erros, 2)).toEqual({});
+  });
+
+  it('lista os nomes dos campos pendentes da etapa', () => {
+    const erros = validar(FORMULARIO_VAZIO);
+
+    expect(camposPendentes(erros, 0)).toEqual(['Título']);
+    expect(camposPendentes(erros, 1)).toEqual(['Categoria', 'Para quando você precisa', 'Bairro', 'Cidade']);
+    expect(camposPendentes({}, 1)).toEqual([]);
   });
 
   it('leva à primeira etapa com erro', () => {
@@ -63,11 +77,18 @@ describe('paraRequisicao', () => {
   it('limpa espaços e manda vazio como null', () => {
     const dados = paraRequisicao(formularioCompleto({ titulo: '  Casaco  ', descricao: '   ' }));
 
-    expect(dados).toEqual({ titulo: 'Casaco', descricao: null, categoriaId: ROUPAS.id, urgencia: 'ALTA', localizacao: null });
+    expect(dados).toEqual({
+      titulo: 'Casaco',
+      descricao: null,
+      categoriaId: ROUPAS.id,
+      urgencia: 'ALTA',
+      localizacao: { bairro: 'Ipiranga', cidade: 'Belo Horizonte' },
+    });
   });
 
-  it('manda a localização só quando há bairro ou cidade', () => {
-    expect(paraRequisicao(formularioCompleto({ bairro: ' Ipiranga ' })).localizacao).toEqual({ bairro: 'Ipiranga', cidade: '' });
+  it('limpa os espaços do bairro e da cidade', () => {
+    expect(paraRequisicao(formularioCompleto({ bairro: ' Ipiranga ', cidade: ' BH ' })).localizacao)
+      .toEqual({ bairro: 'Ipiranga', cidade: 'BH' });
   });
 });
 

@@ -1,20 +1,20 @@
+import { Lightbulb } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 
-import TipsCard from '@/components/TipsCard';
+import InfoBanner from '@/components/InfoBanner';
 
 import CadastroLayout from './CadastroLayout';
 import ConfirmarSaidaDialog from './ConfirmarSaidaDialog';
-import { CONTEUDO_ETAPAS } from './etapas';
+import { CONTEUDO_ETAPAS, destaqueDaEtapa, textosDaEtapa } from './etapas';
 import PreviaAnuncio from './PreviaAnuncio';
 import StepCard from './StepCard';
 import { useCadastroDoacao } from './useCadastroDoacao';
 import { useConfirmarSaida } from './useConfirmarSaida';
-import { TOTAL_ETAPAS } from './validacao';
+import { camposPendentes, TOTAL_ETAPAS } from './validacao';
 
 const TEMPO_CONFIRMACAO_MS = 4000;
 
-/** O assistente de cadastro: etapa atual, prévia, URL e o aviso ao sair. */
 function AssistenteCadastro() {
     const cadastro = useCadastroDoacao();
     const { estado } = cadastro;
@@ -24,14 +24,17 @@ function AssistenteCadastro() {
     const [saindo, setSaindo] = useState<'descartar' | 'manter' | null>(null);
     const [erroSaida, setErroSaida] = useState<string | null>(null);
 
-    const blocker = useConfirmarSaida({ haRascunho: estado.id !== null || estado.sujo, naoSalvo: estado.sujo });
+    const { edicao } = cadastro;
+    const base = edicao ? `/doacoes/${estado.id}/editar` : `/adicionar/item/${estado.id}`;
+    const { blocker, liberar } = useConfirmarSaida(edicao
+        ? { haRascunho: estado.sujo, naoSalvo: estado.sujo, dentro: base }
+        : { haRascunho: estado.id !== null || estado.sujo, naoSalvo: estado.sujo });
 
-    // A URL acompanha o rascunho e a etapa, para recarregar a página ou voltar depois no mesmo ponto.
     useEffect(() => {
         if (!estado.id) return;
-        const destino = `/adicionar/item/${estado.id}?etapa=${estado.etapa}`;
+        const destino = `${base}?etapa=${estado.etapa}`;
         if (`${location.pathname}${location.search}` !== destino) navigate(destino, { replace: true });
-    }, [estado.id, estado.etapa, location.pathname, location.search, navigate]);
+    }, [base, estado.id, estado.etapa, location.pathname, location.search, navigate]);
 
     useEffect(() => {
         if (!confirmacao) return;
@@ -40,6 +43,7 @@ function AssistenteCadastro() {
     }, [confirmacao]);
 
     const etapa = CONTEUDO_ETAPAS[estado.etapa - 1];
+    const textos = textosDaEtapa(etapa, edicao);
     const ultima = estado.etapa === TOTAL_ETAPAS;
     const ocupado = estado.salvando || estado.enviandoFotos > 0;
 
@@ -49,7 +53,9 @@ function AssistenteCadastro() {
             return;
         }
         const publicada = await cadastro.publicar();
-        if (publicada) navigate(`/adicionar/item/${publicada.id}/publicado`, { replace: true });
+        if (!publicada) return;
+        liberar();
+        navigate(edicao ? `/doacoes/${publicada.id}` : `/adicionar/item/${publicada.id}/publicado`, { replace: true });
     }
 
     async function salvarRascunho() {
@@ -79,25 +85,23 @@ function AssistenteCadastro() {
     const lateral = etapa.dicas && (
         <>
             <PreviaAnuncio />
-            <TipsCard tips={etapa.dicas} />
+            <InfoBanner title='Dicas' icon={<Lightbulb size={18} />} items={etapa.dicas} bullets />
         </>
     );
 
     return (
         <>
-            <CadastroLayout lateral={lateral}>
+            <CadastroLayout titulo={textos.titulo} destaque={destaqueDaEtapa(etapa, estado.formulario.titulo)} lateral={lateral}>
                 <StepCard
-                    etapa={estado.etapa}
-                    total={TOTAL_ETAPAS}
-                    titulo={etapa.titulo}
-                    descricao={etapa.descricao}
-                    rotuloAvancar={ultima ? 'Publicar' : 'Continuar'}
+                    descricao={textos.descricao}
+                    rotuloAvancar={ultima ? (edicao ? 'Salvar alterações' : 'Publicar') : 'Continuar'}
                     onAvancar={avancar}
                     onVoltar={estado.etapa > 1 ? cadastro.voltar : undefined}
-                    onSalvarRascunho={salvarRascunho}
+                    onSalvarRascunho={edicao ? undefined : salvarRascunho}
                     ocupado={ocupado}
                     status={confirmacao}
                     erroGeral={estado.erroGeral}
+                    pendentes={camposPendentes(estado.erros, estado.etapa)}
                 >
                     {Conteudo && <Conteudo />}
                 </StepCard>
@@ -105,6 +109,7 @@ function AssistenteCadastro() {
 
             <ConfirmarSaidaDialog
                 open={blocker.state === 'blocked'}
+                edicao={edicao}
                 ocupado={saindo}
                 erro={erroSaida}
                 onCancelar={continuarNoCadastro}

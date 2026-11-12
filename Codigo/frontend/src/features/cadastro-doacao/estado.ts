@@ -4,19 +4,15 @@ import { formularioDaDoacao, formularioVazio, type CampoFormulario, type Erros, 
 import { TOTAL_ETAPAS } from './validacao';
 
 export type EstadoCadastro = {
-  /** Id do rascunho na API; `null` até o primeiro salvamento. */
   id: string | null;
   formulario: FormularioDoacao;
   etapa: number;
-  /** Maior etapa já alcançada; até ela o stepper deixa voltar e avançar. */
   etapaMaxima: number;
-  /** Há alterações ainda não salvas no rascunho. */
   sujo: boolean;
+  salvoEm: string | null;
   salvando: boolean;
-  /** Quantas fotos estão sendo enviadas agora. */
   enviandoFotos: number;
   erros: Erros;
-  /** Erro que não é de um campo (conexão, conflito). */
   erroGeral: string | null;
 };
 
@@ -37,6 +33,7 @@ export const estadoInicial: EstadoCadastro = {
   etapa: 1,
   etapaMaxima: 1,
   sujo: false,
+  salvoEm: null,
   salvando: false,
   enviandoFotos: 0,
   erros: {},
@@ -47,7 +44,6 @@ function limitarEtapa(etapa: number) {
   return Math.min(Math.max(etapa, 1), TOTAL_ETAPAS);
 }
 
-/** Tira os erros dos campos que a pessoa acabou de mexer. */
 function semErrosDe(erros: Erros, campos: CampoFormulario[]): Erros {
   const restantes = { ...erros };
   for (const campo of campos) delete restantes[campo];
@@ -62,6 +58,7 @@ export function cadastroReducer(estado: EstadoCadastro, acao: AcaoCadastro): Est
         ...estadoInicial,
         id: acao.doacao.id,
         formulario: formularioDaDoacao(acao.doacao),
+        salvoEm: acao.doacao.atualizadaEm,
         etapa,
         etapaMaxima: etapa,
       };
@@ -80,13 +77,13 @@ export function cadastroReducer(estado: EstadoCadastro, acao: AcaoCadastro): Est
     case 'salvando':
       return { ...estado, salvando: true, erroGeral: null };
     case 'salvo':
-      // O servidor devolve as fotos na ordem enviada; os demais campos já estão no formulário.
       return {
         ...estado,
         id: acao.doacao.id,
         formulario: { ...estado.formulario, fotos: acao.doacao.fotos },
         salvando: false,
         sujo: false,
+        salvoEm: acao.doacao.atualizadaEm,
       };
     case 'falhou':
       return { ...estado, salvando: false, erros: acao.erros ?? estado.erros, erroGeral: acao.erroGeral ?? null };

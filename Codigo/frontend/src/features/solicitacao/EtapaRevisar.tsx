@@ -49,7 +49,7 @@ function EtapaRevisar({ formulario, nomeCategoria, irPara }: EtapaRevisarProps) 
                     {linhas.map(({ rotulo, valor, etapa }) => (
                         <div
                             key={rotulo}
-                            className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-border/10 py-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto]'
+                            className='grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 border-b border-line py-3 sm:grid-cols-[11rem_minmax(0,1fr)_auto]'
                         >
                             <dt className='col-start-1 row-start-1 text-subtitle-s'>{rotulo}</dt>
                             <dd className='col-start-1 row-start-2 text-body leading-snug break-words sm:col-start-2 sm:row-start-1'>

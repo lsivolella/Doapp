@@ -5,13 +5,17 @@ export type CampoInvalido = { campo: string; mensagem: string };
 export class ApiError extends Error {
   readonly status: number;
   readonly campos: CampoInvalido[];
+
   constructor(status: number, mensagem: string, campos: CampoInvalido[] = []) {
     super(mensagem);
     this.name = 'ApiError';
     this.status = status;
     this.campos = campos;
   }
-  erroDoCampo(campo: string) { return this.campos.find((c) => c.campo === campo)?.mensagem; }
+
+  erroDoCampo(campo: string) {
+    return this.campos.find((c) => c.campo === campo)?.mensagem;
+  }
 }
 
 let token: string | null = null;
@@ -19,8 +23,6 @@ let sessaoExpirada: (() => void) | null = null;
 
 export function definirToken(novoToken: string | null) {
   token = novoToken;
-  if (novoToken) localStorage.setItem('doapp-token', novoToken);
-  else localStorage.removeItem('doapp-token');
 }
 
 export function aoExpirarSessao(callback: () => void) {
@@ -48,7 +50,9 @@ export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opco
   } catch {
     throw new ApiError(0, 'Não foi possível conectar. Confira sua internet e tente de novo.');
   }
+
   if (resposta.status === 204) return undefined as T;
+
   const dados = await resposta.json().catch(() => null);
   if (resposta.status === 401 && token) sessaoExpirada?.();
   if (!resposta.ok) {

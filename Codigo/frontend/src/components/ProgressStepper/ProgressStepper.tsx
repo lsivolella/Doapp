@@ -4,9 +4,7 @@ import { Fragment } from 'react';
 
 interface ProgressStepperProps {
     steps: string[];
-    /** Etapa atual, começando em 1. */
     currentStep: number;
-    /** Maior etapa já visitada; até ela as etapas podem ser clicadas. */
     maxStep?: number;
     onStepClick?: (step: number) => void;
 }
@@ -25,10 +23,10 @@ function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClic
                             <span
                                 aria-hidden
                                 className={clsx(
-                                    'flex size-8 shrink-0 items-center justify-center rounded-full border text-label',
-                                    concluida || atual
-                                        ? 'border-foreground bg-foreground text-surface'
-                                        : 'border-border/40 bg-surface text-muted',
+                                    'flex size-8 shrink-0 items-center justify-center rounded-full text-label',
+                                    concluida && 'bg-sage text-background',
+                                    atual && 'bg-accent text-accent-foreground',
+                                    !concluida && !atual && 'bg-surface-soft text-muted',
                                 )}
                             >
                                 {concluida ? <Check size={16} strokeWidth={3} /> : step}
@@ -45,7 +43,7 @@ function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClic
                     return (
                         <Fragment key={label}>
                             {indice > 0 && (
-                                <li aria-hidden className={clsx('h-px min-w-3 flex-1', step <= currentStep ? 'bg-foreground' : 'bg-border/25')} />
+                                <li aria-hidden className={clsx('h-0.5 min-w-3 flex-1 rounded-full', step <= currentStep ? 'bg-sage' : 'bg-line')} />
                             )}
                             <li aria-current={atual ? 'step' : undefined} className='flex items-center'>
                                 {clicavel ? (
@@ -64,7 +62,7 @@ function ProgressStepper({ steps, currentStep, maxStep = currentStep, onStepClic
                     );
                 })}
             </ol>
-            <p className='text-label text-muted lg:hidden' aria-hidden>
+            <p className='text-eyebrow text-muted lg:hidden' aria-hidden>
                 Etapa {currentStep} de {steps.length}: <span className='text-foreground'>{steps[currentStep - 1]}</span>
             </p>
         </nav>

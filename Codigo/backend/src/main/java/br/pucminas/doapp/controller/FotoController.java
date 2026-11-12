@@ -15,12 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 import br.pucminas.doapp.service.fotos.FormatoImagem;
 
-/** Serve os arquivos das fotos das doações. A leitura é pública, como o resto do {@code GET /api/**}. */
 @RestController
 @RequestMapping("/api/fotos")
 public class FotoController {
 
-    /** O nome de cada foto é único e nunca é reaproveitado, então o navegador pode guardá-la por muito tempo. */
     private static final CacheControl CACHE = CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable();
 
     private final ArmazenamentoFotos armazenamento;

@@ -96,7 +96,7 @@ function CriarConta() {
     }
 
     return (
-        <CartaoAutenticacao titulo='Criar conta'>
+        <CartaoAutenticacao titulo='Criar conta' rotulo='É grátis e leva 1 minuto'>
             <form ref={formularioRef} noValidate onSubmit={enviar} className='flex flex-col gap-5'>
                 {erroGeral && <ErroGeral mensagem={erroGeral} />}
 

@@ -13,7 +13,6 @@ import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
 
-/** Dados prontos para os testes de solicitação. */
 final class SolicitacaoFixtures {
 
     static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
@@ -36,9 +35,9 @@ final class SolicitacaoFixtures {
         return solicitacao;
     }
 
-    /** Requisição válida, só com os campos obrigatórios. */
     static SolicitacaoRequisicao requisicao() {
-        return new SolicitacaoRequisicao("Roupas de frio para crianças", null, ROUPAS.getId(), Urgencia.ALTA, null);
+        return new SolicitacaoRequisicao("Roupas de frio para crianças", null, ROUPAS.getId(), Urgencia.ALTA,
+                new Localizacao("Ipiranga", "Belo Horizonte"));
     }
 
     static SolicitacaoRequisicao requisicao(String titulo, String descricao, Localizacao localizacao) {

@@ -8,10 +8,6 @@ import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.Urgencia;
 
-/**
- * Solicitação devolvida pela API. Não traz o id nem os contatos de quem pediu (RNF03);
- * {@code souDono} só diz se o usuário logado é o autor, para o front-end mostrar editar e cancelar.
- */
 public record SolicitacaoResposta(
         String id,
         String titulo,
@@ -25,7 +21,6 @@ public record SolicitacaoResposta(
         Instant atualizadaEm,
         boolean souDono) {
 
-    /** Monta a resposta; a categoria vem à parte porque a solicitação só guarda o id dela. */
     public static SolicitacaoResposta de(Solicitacao solicitacao, CategoriaResposta categoria, boolean souDono) {
         return new SolicitacaoResposta(
                 solicitacao.getId(),

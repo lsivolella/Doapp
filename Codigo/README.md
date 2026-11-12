@@ -59,7 +59,6 @@ docker compose up --build
 | Front-end | http://localhost:5173 |
 | API | http://localhost:8080 |
 | MongoDB | localhost:27017 |
-| E-mails (Mailpit) | http://localhost:8025 |
 
 Sem `MONGODB_URI` no `.env`, a API usa o MongoDB que o próprio Compose sobe.
 
@@ -147,14 +146,14 @@ Um login certo zera os erros da conta. Os contadores ficam na memória da API, o
 
 O "Esqueci minha senha" envia um link por e-mail, que vale 30 minutos e uma vez só.
 
-- **Docker Compose:** os e-mails vão para o **Mailpit**, uma caixa de entrada falsa que não entrega nada a ninguém. Veja as mensagens em http://localhost:8025.
-- **API fora do Docker:** o perfil `dev` também escreve o link no log da API.
-- **Produção:** configure um servidor SMTP com as variáveis abaixo. Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails.
+O e-mail vai para a caixa de entrada real da pessoa, por um servidor SMTP configurado com as variáveis abaixo. No Docker Compose, preencha-as no `.env` (veja o `.env.example`).
+
+Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails. No perfil `dev`, o link também aparece no log da API, o que ajuda a testar sem SMTP.
 
 | Variável | Uso |
 |---|---|
-| `MAIL_HOST`, `MAIL_PORT` | Servidor SMTP (por exemplo, `smtp-relay.brevo.com` e `587`) |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do SMTP |
+| `MAIL_HOST`, `MAIL_PORT` | Servidor SMTP: `smtp.gmail.com` ou `smtp-relay.brevo.com`, porta `587` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do SMTP. No Gmail, a senha é uma [senha de app](https://myaccount.google.com/apppasswords), não a da conta |
 | `APP_URL` | Endereço do front-end, usado no link do e-mail (por exemplo, `https://doapp.com.br`) |
 | `DOAPP_EMAIL_REMETENTE` | Remetente (o padrão é `Doapp <nao-responda@doapp.com.br>`) |
 
@@ -178,25 +177,97 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/auth/redefinir-senha` | público | Troca a senha com o token do link e encerra todas as sessões da conta |
 | GET | `/api/categorias` | público | Lista as categorias em ordem alfabética |
 | GET | `/api/doacoes/rascunho` | logado | Rascunho de doação do usuário (204 se não houver) |
+| GET | `/api/doacoes/minhas` | logado | Todas as doações do usuário, de qualquer situação, das mais recentes para as mais antigas; as disponíveis trazem `totalPedidos` |
 | POST | `/api/doacoes` | logado | Cria o rascunho (409 se já existir um) |
 | GET | `/api/doacoes/{id}` | público* | Doação publicada; um rascunho só para quem o criou |
-| PUT | `/api/doacoes/{id}` | dono | Atualiza o rascunho |
+| PUT | `/api/doacoes/{id}` | dono | Atualiza o rascunho ou edita uma doação disponível; na disponível, confere tudo como na publicação (409 se estiver reservada ou encerrada) |
 | DELETE | `/api/doacoes/{id}` | dono | Descarta o rascunho e as fotos dele |
-| POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) |
-| DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto |
+| POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) a um rascunho ou doação disponível |
+| DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto; a doação disponível não pode ficar sem nenhuma |
 | POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
+| POST | `/api/doacoes/{id}/cancelar` | dono | Cancela uma doação disponível e encerra os pedidos pendentes (409 se estiver reservada ou encerrada) |
+| POST | `/api/doacoes/{id}/reservas` | logado | "Pedir item": o usuário pede uma doação disponível (409 se for a própria, se não estiver disponível ou se já pediu) |
+| GET | `/api/doacoes/{id}/reservas` | doador | Pedidos da doação (pendentes, confirmado e entregue), com o primeiro nome de quem pediu |
+| GET | `/api/reservas/minhas` | logado | Pedidos feitos pelo usuário |
+| GET | `/api/reservas/{id}` | doador ou receptor | Um pedido; para quem não participa, 404 |
+| POST | `/api/reservas/{id}/confirmar` | doador | Reserva a doação para este pedido e encerra os outros pendentes (409 se a doação já foi reservada) |
+| POST | `/api/reservas/{id}/revogar` | doador | Desfaz a confirmação; a doação volta a `DISPONIVEL` |
+| POST | `/api/reservas/{id}/cancelar` | receptor | Desiste do pedido, pendente ou já confirmado (se confirmado, a doação volta a `DISPONIVEL`) |
+| POST | `/api/reservas/{id}/receber` | receptor | Confirma o recebimento; pedido e doação passam a `ENTREGUE` |
+| POST | `/api/conversas` | logado | Começa a conversa sobre `doacaoId`, `solicitacaoId` ou `reservaId` (informe só um): 201 se for nova, 200 com a que já existia |
+| GET | `/api/conversas` | logado | Conversas com mensagens, das mais recentes para as mais antigas, com a última mensagem e as não lidas |
+| GET | `/api/conversas/nao-lidas` | logado | Total de mensagens não lidas, para o aviso na navegação |
+| GET | `/api/conversas/{id}` | participante | Uma conversa; para quem não participa, 404 |
+| GET | `/api/conversas/{id}/mensagens` | participante | As 100 mensagens mais recentes; com `?desde=<ISO-8601>`, só as enviadas a partir desse instante |
+| POST | `/api/conversas/{id}/mensagens` | participante | Envia uma mensagem de texto (`conteudo`, até 1000 caracteres) |
+| POST | `/api/conversas/{id}/leitura` | participante | Marca como lidas as mensagens que a outra pessoa enviou |
 | GET | `/api/fotos/{doacaoId}/{arquivo}` | público | Arquivo da foto |
+| GET | `/api/perfil` | logado | Contadores e listas das abas Doando, Doados, Pedindo e Recebidos |
+| GET | `/api/notificacoes` | logado | Notificações do usuário, das mais novas para as mais antigas (`limite` padrão 50, até 100) |
+| GET | `/api/notificacoes/nao-lidas` | logado | `{ total }` de notificações não lidas |
+| POST | `/api/notificacoes/{id}/lida` | logado | Marca uma notificação como lida (404 se não for do usuário) |
+| POST | `/api/notificacoes/lidas` | logado | Marca todas como lidas |
 | POST | `/api/solicitacoes` | logado | Cadastra um pedido (obrigatórios: `titulo`, `categoriaId`, `urgencia`) |
 | GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
 | PUT | `/api/solicitacoes/{id}` | dono | Edita um pedido aberto |
 | POST | `/api/solicitacoes/{id}/cancelar` | dono | Cancela um pedido aberto (não dá para reabrir) |
 | POST | `/api/solicitacoes/{id}/fotos` | dono | Envia a foto de referência opcional (multipart, campo `arquivo`; no máximo 1) |
 | DELETE | `/api/solicitacoes/{id}/fotos/{fotoId}` | dono | Remove a foto de referência |
+| GET | `/api/combinacoes` | logado | Sugestões de doações para os pedidos abertos do usuário, urgentes primeiro (`solicitacaoId` restringe a um pedido) |
+| POST | `/api/combinacoes/{id}/aceitar` | receptor | Aceita a sugestão e devolve o pedido de reserva da doação (409 se ela não estiver mais disponível) |
+| POST | `/api/combinacoes/{id}/recusar` | receptor | Recusa a sugestão; ela não volta a aparecer |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
-A leitura (`GET /api/**`) é pública, menos `/api/auth/eu` e `/api/doacoes/rascunho`, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
+A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho`, `/api/doacoes/minhas`, as reservas, as combinações, as conversas, o perfil e as notificações, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
+
+### Sugestões (match)
+
+Quando uma doação é publicada ou um pedido é criado ou editado, o sistema grava em `combinacoes` os pares compatíveis: mesma categoria e mesma cidade (sem diferenciar acento e maiúsculas), entre pessoas diferentes. O índice único por par evita sugestão repetida, inclusive depois de recusada.
+
+Só o receptor vê as sugestões. Aceitar cria o pedido de reserva, e o doador continua decidindo; se a pessoa já tinha pedido o item, o pedido existente é aproveitado. Uma sugestão deixa de aparecer quando a doação não está mais disponível ou quando o pedido, depois de editado, não combina mais.
+
+### Reserva e status da doação
+
+A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. Só o receptor encerra o ciclo, ao confirmar o recebimento. A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
+
+Cada pedido é um documento da coleção `reservas`, com a situação própria: `PENDENTE`, `CONFIRMADA`, `ENTREGUE`, `CANCELADA`, `REVOGADA` e `ENCERRADA`. Quem cancelou ou foi dispensado pode pedir de novo, reaproveitando o mesmo documento.
+
+- A confirmação usa uma atualização condicional no banco ("só se a doação estiver `DISPONIVEL`"), então dois cliques ou dois dispositivos nunca reservam a mesma doação duas vezes.
+- A resposta nunca traz o `receptorId`. O doador vê só o primeiro nome do receptor (ou o nome da instituição); contato só será liberado no chat, com aprovação das duas partes.
+- `GET /api/doacoes/{id}` acrescenta o que depende de quem olha: `souDoador`, `minhaReserva` (o pedido do usuário logado) e `totalPedidos` (pedidos pendentes, só para o doador).
+
+### Perfil e notificações
+
+O perfil (`GET /api/perfil`) separa o que é do usuário em quatro abas: **Doando** (doações `DISPONIVEL` e `RESERVADA`), **Doados** (`ENTREGUE`), **Pedindo** (pedidos `ABERTA` e reservas `PENDENTE` ou `CONFIRMADA`) e **Recebidos** (pedidos `ATENDIDA` e reservas `ENTREGUE`). Os contadores são calculados a partir dessas mesmas listas, então sempre batem.
+
+Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STATUS`, `COMBINACAO` ou `MENSAGEM`), `titulo`, `mensagem` (o texto de apoio), `link` para o item no app, `fotoUrl` (a primeira foto da doação, mostrada como miniatura) e `lida`. Hoje são geradas as de match (`COMBINACAO`) e as de mudança de status (`STATUS`):
+
+| Quando | Quem recebe | Link |
+|---|---|---|
+| Uma doação publicada combina com um pedido aberto | quem fez o pedido | `/pedidos/{id}` |
+| Um pedido criado ou editado combina com doações disponíveis (um aviso só para todas as novas) | quem fez o pedido | `/pedidos/{id}` |
+| Alguém pede o item | doador | `/doacoes/{id}` |
+| O doador confirma o pedido | receptor | `/reservas/{id}` |
+| Outro pedido foi confirmado | receptores que ficaram de fora | `/reservas/{id}` |
+| O doador desfaz a confirmação | receptor | `/reservas/{id}` |
+| O receptor cancela | doador | `/doacoes/{id}` |
+| O receptor confirma o recebimento | doador | `/doacoes/{id}` |
+| A doação expira | doador e quem tinha pedido | `/doacoes/{id}` ou `/reservas/{id}` |
+| O doador cancela a doação | quem tinha pedido | `/reservas/{id}` |
+
+Um par doação e pedido já sugerido não gera aviso de novo. O tipo `MENSAGEM` existe, mas as mensagens do bate-papo ainda não geram notificação: elas têm o próprio contador de não lidas. Se gravar a notificação falhar, o erro vai para o log e a ação que a gerou continua normalmente.
+
+### Bate-papo
+
+Doador e receptor combinam a entrega pelo bate-papo, sem trocar contatos. Cada conversa é sobre um item (uma doação ou um pedido) e tem duas pessoas: o **autor**, dono do item, e o **interessado**. Há uma conversa por item e interessado (índice único), então tocar em "conversar" de novo abre a mesma.
+
+- Quem começa: o interessado, pela doação (se ela estiver disponível ou reservada para ele) ou pelo pedido aberto; e doador ou receptor, pelo pedido de reserva (`reservaId`), que passa a guardar o `conversaId`. Pedido de reserva encerrado só reabre a conversa que já existia.
+- Só os dois participantes enxergam a conversa; para os demais, ela não existe (404). Da outra pessoa vai só o nome público (primeiro nome ou nome da instituição), nunca o id nem os contatos (RNF03).
+- A primeira versão não usa conexão em tempo real: o front-end consulta as mensagens novas a cada 4 s com a conversa aberta, a lista a cada 10 s e o total de não lidas a cada 20 s, só com a aba visível.
+- As mensagens ficam na coleção `mensagens`; a conversa guarda uma cópia da última (`ultimaMensagem`) para a lista não precisar ler todas. Uma mensagem fica `lida` quando o destinatário abre a conversa.
+- Toda conversa começa com um aviso de segurança, e as dicas completas ficam em `/dicas-de-seguranca` (link no menu).
 
 ### Formato dos erros
 

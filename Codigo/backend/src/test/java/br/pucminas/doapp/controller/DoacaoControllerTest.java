@@ -98,7 +98,7 @@ class DoacaoControllerTest {
     @Test
     @WithMockUser
     void dadosInvalidosDevolvem400ComOsCampos() throws Exception {
-        when(service.atualizarRascunho(eq("d1"), any()))
+        when(service.atualizar(eq("d1"), any()))
                 .thenThrow(new DadosInvalidosException(List.of(new CampoInvalido("titulo", "O nome pode ter até 90 caracteres."))));
 
         mvc.perform(put("/api/doacoes/d1").contentType(MediaType.APPLICATION_JSON).content("{}"))
@@ -151,12 +151,49 @@ class DoacaoControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @WithMockUser
+    void listaAsDoacoesDeQuemEstaLogado() throws Exception {
+        when(service.listarMinhas()).thenReturn(List.of(resposta("d1"), resposta("d2")));
+
+        mvc.perform(get("/api/doacoes/minhas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("d1"))
+                .andExpect(jsonPath("$[1].id").value("d2"));
+    }
+
+    @Test
+    void minhasDoacoesExigeLogin() throws Exception {
+        mvc.perform(get("/api/doacoes/minhas")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser
+    void cancelaADoacao() throws Exception {
+        when(service.cancelar("d1")).thenReturn(resposta("d1"));
+
+        mvc.perform(post("/api/doacoes/d1/cancelar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("d1"));
+        verify(service).cancelar("d1");
+    }
+
+    @Test
+    @WithMockUser
+    void cancelarDoacaoReservadaDevolve409() throws Exception {
+        when(service.cancelar("d1")).thenThrow(new ConflitoException("Só dá para cancelar uma doação disponível."));
+
+        mvc.perform(post("/api/doacoes/d1/cancelar"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensagem").value("Só dá para cancelar uma doação disponível."));
+    }
+
     private static DoacaoResposta resposta(String id) {
         Instant agora = Instant.parse("2026-10-27T15:00:00Z");
         return new DoacaoResposta(id, "Cachecol vermelho", null,
                 List.of(new FotoResposta("f1", "/api/fotos/" + id + "/f1.jpg", "image/jpeg", 100)),
-                new CategoriaResposta("cat-roupas", "Roupas"), List.of("inverno"), Condicao.EXCELENTE,
+                new CategoriaResposta("cat-roupas", "Roupas"), List.of("inverno"), Condicao.USADO_EXCELENTE,
                 List.of(FormaEntrega.A_COMBINAR), null, null, new Localizacao("Ipiranga", "Belo Horizonte"),
-                SituacaoDoacao.RASCUNHO, agora, agora, null, null);
+                SituacaoDoacao.RASCUNHO, agora, agora, null, null, null, null, false, null, null, null);
     }
 }

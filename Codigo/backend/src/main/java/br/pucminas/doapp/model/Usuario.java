@@ -99,6 +99,10 @@ public class Usuario {
         return senhaAlteradaEm;
     }
 
+    public String nomePublico() {
+        return tipo == TipoConta.INSTITUICAO ? nome : nome.strip().split("\\s+")[0];
+    }
+
     public Instant getDeletadoEm() {
         return deletadoEm;
     }

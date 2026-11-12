@@ -129,7 +129,7 @@ function LocationField({ label, hint, placeholder, error, value, onChange, actio
                     role='listbox'
                     aria-label={`Sugestões de ${label.toLocaleLowerCase('pt-BR')}`}
                     hidden={!listaAberta}
-                    className='absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-border/25 bg-surface py-1 shadow-lg'
+                    className='absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-card border border-line bg-surface py-1 shadow-lg'
                 >
                     {sugestoes.map((local, indice) => (
                         <li

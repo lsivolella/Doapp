@@ -47,18 +47,22 @@ src/
 
 | Rota | Tela |
 |---|---|
-| `/adicionar` | Escolha entre cadastrar um item ou um pedido |
-| `/adicionar/item` | Cadastro de item em 5 etapas; oferece continuar o rascunho existente |
+| `/adicionar` | Escolha entre cadastrar um item ou um pedido; com um rascunho de doação, mostra a faixa "Continuar rascunho" |
+| `/adicionar/item` | Cadastro de item em 4 etapas (Fotos, Detalhes, Entrega e Revisar); oferece continuar o rascunho existente |
 | `/adicionar/item/:id?etapa=N` | Cadastro do rascunho `id`, na etapa `N` |
-| `/adicionar/item/:id/publicado` | Confirmação depois de publicar |
+| `/adicionar/item/:id/publicado` | Confirmação depois de publicar, com os próximos passos e o botão de compartilhar |
 | `/doacoes/:id` | Provisória, até a página da doação existir |
 | `/adicionar/pedido` | Cadastro de pedido em 3 etapas (só título, categoria e urgência são obrigatórios) |
 | `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
 | `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar, com as ações fixas no rodapé no celular |
 | `/pedidos/:id/editar` | Edição de um pedido aberto, só para o dono |
+| `/minhas-doacoes` | Doações de quem está logado nas abas No ar, Em andamento, Concluídas e Rascunhos (a aba fica em `?aba=`), com editar, cancelar e descartar no menu de cada uma |
+| `/doacoes/:id/editar` | Edição de uma doação disponível, só para o dono: usa o mesmo assistente, abre na revisão e só salva em "Salvar alterações" |
 | `/buscar?q=` | Resultado da busca do cabeçalho (provisório, até a busca na API existir) |
 | `/menu` | Menu da conta, com "Sair" |
-| `/bate-papo`, `/voce`, `/localizacao`, `/notificacoes` | Provisórias, já ligadas à navegação do cabeçalho |
+| `/voce` | Perfil com contadores e as abas Doando, Doados, Pedindo e Recebidos (a aba fica em `?aba=`) |
+| `/notificacoes` | Central de notificações, agrupada em Hoje, Esta semana e Anteriores; as não lidas aparecem em branco e o botão de cada uma leva ao item |
+| `/bate-papo`, `/localizacao` | Provisórias, já ligadas à navegação do cabeçalho |
 
 ### Cabeçalho e navegação
 
@@ -66,11 +70,12 @@ O `AppHeader` segue o "Header desktop" do Figma, com os ícones do [Lucide](http
 
 - **Visitantes:** só o logo e a busca. O convite para entrar fica no cartão da Home.
 - **Quem entrou, a partir de 1024 px:** logo, busca, navegação (Início, Bate-papo, Adicionar, Você, Menu) e os atalhos de localização e notificações.
-- **Quem entrou, abaixo de 1024 px:** a navegação vai para uma barra fixa embaixo da tela (`NavegacaoInferior`), como no wireframe mobile, e o logo some abaixo de 640 px.
+- **Quem entrou, abaixo de 1024 px:** a navegação vai para uma barra fixa embaixo da tela (`NavegacaoInferior`), como no wireframe mobile, e o logo some abaixo de 640 px. O sino de notificações continua no cabeçalho.
+- **Sino:** mostra quantas notificações não foram lidas. O total vem do `NotificacoesProvider`, que atualiza ao trocar de página e a cada minuto.
 - **Itens da navegação:** ficam em `components/AppHeader/navegacao.ts`.
 - **"Pular para o conteúdo":** o link aparece ao apertar Tab no começo da página.
 
-Sair do cadastro com um rascunho (Cancelar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
+O rascunho é salvo ao avançar de etapa e no botão "Salvar rascunho"; o cabeçalho mostra há quanto tempo foi salvo. Sair do cadastro com um rascunho (botão de voltar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
 
 ## Serviços externos
 

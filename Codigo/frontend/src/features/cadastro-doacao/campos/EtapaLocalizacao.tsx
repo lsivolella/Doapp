@@ -1,37 +1,41 @@
-import { LoaderCircle, LocateFixed, MapPinned, ShieldCheck } from 'lucide-react';
+import { CalendarClock, House, LoaderCircle, LocateFixed, MapPinned, ShieldCheck } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import Button from '@/components/Button/Button';
+import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import InfoBanner from '@/components/InfoBanner';
+import OptionCard from '@/components/OptionCard';
 import { DOACAO } from '@/config/doacao';
+import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import { useGeolocalizacao } from '@/hooks/useGeolocalizacao';
 import { coordenadasDoBairro, type Coordenadas } from '@/services/localizacao';
+import { FORMAS_ENTREGA, type FormaEntrega } from '@/types/doacao';
+import { formatarData, somarDias } from '@/utils/datas';
 
 import { useCadastroDoacao } from '../useCadastroDoacao';
 
-// O Leaflet é pesado; só é baixado quando o mapa aparece.
 const MapaAproximado = lazy(() => import('../MapaAproximado'));
 
-/** Espera entre a digitação e a busca no mapa (o Nominatim aceita no máximo 1 requisição por segundo). */
 const ESPERA_BUSCA_MS = 800;
 
 type BuscaMapa = { chave: string; centro: Coordenadas | null; falhou: boolean };
 
 function Aviso({ carregando, children }: { carregando?: boolean; children: string }) {
     return (
-        <div className='flex h-56 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/25 bg-background p-4 text-center text-body text-muted'>
+        <div className='flex h-56 flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line bg-background p-4 text-center text-body text-muted'>
             {carregando ? <LoaderCircle size={24} className='animate-spin' aria-hidden /> : <MapPinned size={24} aria-hidden />}
             <p role='status' className='leading-snug'>{children}</p>
         </div>
     );
 }
 
-/** Etapa 4: bairro e cidade, com a opção de usar a localização atual e um mapa aproximado. */
 function EtapaLocalizacao() {
     const { estado, alterar } = useCadastroDoacao();
     const { formulario, erros } = estado;
     const geolocalizacao = useGeolocalizacao();
+    const { usuario } = useAutenticacao();
+    const localDaConta = usuario?.localizacao;
     const [busca, setBusca] = useState<BuscaMapa | null>(null);
 
     const bairro = formulario.bairro.trim();
@@ -53,12 +57,20 @@ function EtapaLocalizacao() {
         };
     }, [completo, bairro, cidade, chave]);
 
+    function alternarEntrega(forma: FormaEntrega, marcada: boolean) {
+        const outras = formulario.formasEntrega.filter((f) => f !== forma);
+        alterar({ formasEntrega: marcada ? [...outras, forma] : outras });
+    }
+
+    function usarLocalizacaoDaConta() {
+        if (localDaConta) alterar({ bairro: localDaConta.bairro, cidade: localDaConta.cidade });
+    }
+
     async function usarLocalizacaoAtual() {
         const local = await geolocalizacao.localizar();
         if (local) alterar({ bairro: local.bairro, cidade: local.cidade });
     }
 
-    // Só vale o resultado da busca feita para o bairro e a cidade que estão nos campos agora.
     const resultado = busca?.chave === chave ? busca : null;
     let mapa;
     if (!completo) {
@@ -105,14 +117,21 @@ function EtapaLocalizacao() {
             </div>
 
             <div className='flex flex-col items-start gap-2'>
-                <Button
-                    variant='outline'
-                    icon={<LocateFixed size={18} aria-hidden />}
-                    loading={geolocalizacao.buscando}
-                    onClick={usarLocalizacaoAtual}
-                >
-                    Usar minha localização atual
-                </Button>
+                <div className='flex flex-wrap gap-3'>
+                    {localDaConta && (
+                        <Button variant='outline' icon={<House size={18} aria-hidden />} onClick={usarLocalizacaoDaConta}>
+                            Usar localização da conta
+                        </Button>
+                    )}
+                    <Button
+                        variant='outline'
+                        icon={<LocateFixed size={18} aria-hidden />}
+                        loading={geolocalizacao.buscando}
+                        onClick={usarLocalizacaoAtual}
+                    >
+                        Usar minha localização atual
+                    </Button>
+                </div>
                 {geolocalizacao.mensagem && (
                     <p role='alert' className='text-caption-medium leading-snug text-danger'>{geolocalizacao.mensagem}</p>
                 )}
@@ -127,6 +146,33 @@ function EtapaLocalizacao() {
 
             <InfoBanner title='Sua privacidade está protegida' icon={<ShieldCheck size={18} />}>
                 Quem vê o anúncio só sabe o bairro e a distância aproximada. O endereço exato você combina pelo chat, se quiser.
+            </InfoBanner>
+
+            <FieldGroup
+                legend='Tipo de entrega'
+                hint='Você pode escolher mais de uma opção.'
+                error={erros.formasEntrega}
+                className='grid gap-3 sm:grid-cols-2'
+            >
+                {FORMAS_ENTREGA.map((opcao) => (
+                    <OptionCard
+                        key={opcao.valor}
+                        type='checkbox'
+                        name='formasEntrega'
+                        value={opcao.valor}
+                        title={opcao.rotulo}
+                        description={opcao.descricao}
+                        checked={formulario.formasEntrega.includes(opcao.valor)}
+                        onChange={(marcada) => alternarEntrega(opcao.valor, marcada)}
+                    />
+                ))}
+            </FieldGroup>
+
+            <InfoBanner
+                icon={<CalendarClock size={18} />}
+                title={`Disponível por ${DOACAO.diasDisponivel} dias — até ${formatarData(somarDias(new Date(), DOACAO.diasDisponivel))}`}
+            >
+                O prazo é definido pela plataforma e conta a partir da publicação. Depois dele, o anúncio é desativado automaticamente.
             </InfoBanner>
         </div>
     );

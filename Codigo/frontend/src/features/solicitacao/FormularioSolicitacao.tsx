@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
+import CamposPendentes from '@/components/CamposPendentes';
 import InfoBanner from '@/components/InfoBanner';
 import PageHeader from '@/components/PageHeader';
 import ProgressStepper from '@/components/ProgressStepper/ProgressStepper';
@@ -15,6 +16,7 @@ import EtapaCategoriaUrgencia from './EtapaCategoriaUrgencia';
 import EtapaOQuePrecisa from './EtapaOQuePrecisa';
 import EtapaRevisar from './EtapaRevisar';
 import {
+    camposPendentes,
     errosDaApi,
     errosDaEtapa,
     etapaDoPrimeiroErro,
@@ -43,18 +45,13 @@ const TEXTOS = {
     },
 };
 
-const AVISO_ERROS = 'Falta pouco: confira os campos destacados.';
-
 interface FormularioSolicitacaoProps {
     modo: 'cadastro' | 'edicao';
     inicial: Formulario;
-    /** Para onde vão o "voltar" e o "Cancelar" do cabeçalho. */
     saidaPara: string;
-    /** Salva o pedido; a foto vai à parte porque só pode ser enviada depois que o pedido existe. */
     aoEnviar: (dados: SolicitacaoRequisicao, foto: FotoFormulario | null) => Promise<void>;
 }
 
-/** Assistente em 3 etapas para cadastrar ou editar um pedido. Confere cada etapa antes de avançar. */
 function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: FormularioSolicitacaoProps) {
     const textos = TEXTOS[modo];
     const nomesEtapas = ['Título e descrição', 'Categoria e urgência', textos.ultimaEtapa];
@@ -81,7 +78,6 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         setErros((atuais) => ({ ...atuais, [campo]: undefined }));
     }
 
-    /** Troca de etapa e leva o foco ao título dela, para quem usa teclado ou leitor de tela saber onde está. */
     function irPara(nova: number, novoAviso: string | null = null) {
         setEtapa(nova);
         setEtapaMaxima((maxima) => Math.max(maxima, nova));
@@ -89,7 +85,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         requestAnimationFrame(() => tituloEtapa.current?.focus());
     }
 
-    function mostrarErros(novosErros: Erros, mensagem = AVISO_ERROS) {
+    function mostrarErros(novosErros: Erros, mensagem: string | null = null) {
         setErros(novosErros);
         irPara(etapaDoPrimeiroErro(novosErros, etapa), mensagem);
     }
@@ -143,7 +139,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
     );
 
     const cartao = (
-        <form noValidate onSubmit={enviar} className='flex flex-col gap-8 rounded-2xl border border-border/15 bg-surface p-5 md:p-8'>
+        <form noValidate onSubmit={enviar} className='flex flex-col gap-8 rounded-2xl border border-line bg-surface p-5 md:p-8'>
             <header className='flex flex-col gap-2'>
                 <p className='text-caption text-muted'>Etapa {etapa + 1} de {nomesEtapas.length}</p>
                 <h2 ref={tituloEtapa} tabIndex={-1} className='text-title-3 leading-tight outline-none'>
@@ -168,11 +164,13 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
             )}
 
             {aviso && (
-                <p role='alert' className='flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-body leading-snug text-danger'>
+                <p role='alert' className='flex items-start gap-2 rounded-card bg-danger-soft p-3 text-body leading-snug text-danger'>
                     <CircleAlert size={18} className='mt-0.5 shrink-0' aria-hidden />
                     {aviso}
                 </p>
             )}
+
+            <CamposPendentes campos={camposPendentes(erros, etapa)} />
 
             <footer className='flex flex-col-reverse gap-3 sm:flex-row sm:justify-end'>
                 {etapa > 0 && (

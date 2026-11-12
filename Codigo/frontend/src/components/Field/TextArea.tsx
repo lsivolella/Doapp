@@ -11,7 +11,6 @@ interface TextAreaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
     showCounter?: boolean;
 }
 
-/** Área de texto com rótulo, dica, contador e erro. */
 function TextArea({ label, optional, hint, error, showCounter, maxLength, value, rows = 4, className, ...props }: TextAreaProps) {
     const id = useId();
     const { describedBy } = fieldDescriptionIds(id, { hint, error });

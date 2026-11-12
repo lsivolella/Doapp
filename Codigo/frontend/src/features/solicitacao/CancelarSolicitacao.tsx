@@ -11,7 +11,6 @@ interface CancelarSolicitacaoProps {
     aoCancelar: (solicitacao: Solicitacao) => void;
 }
 
-/** Botão "Cancelar pedido" com confirmação antes, já que o pedido cancelado não pode ser reaberto. */
 function CancelarSolicitacao({ solicitacaoId, aoCancelar }: CancelarSolicitacaoProps) {
     const [aberto, setAberto] = useState(false);
     const [cancelando, setCancelando] = useState(false);

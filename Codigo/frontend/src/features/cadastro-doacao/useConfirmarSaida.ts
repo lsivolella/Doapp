@@ -1,15 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router';
 
-/** Caminhos que continuam dentro do cadastro de item (inclusive a tela de publicado). */
-const DENTRO_DO_CADASTRO = '/adicionar/item';
+type Opcoes = { haRascunho: boolean; naoSalvo: boolean; dentro?: string };
 
-/**
- * Segura a navegação para fora do cadastro enquanto houver rascunho (salvo ou não), para perguntar o que fazer
- * com ele. Fechar ou recarregar a aba com alterações não salvas mostra o aviso nativo do navegador.
- */
-export function useConfirmarSaida({ haRascunho, naoSalvo }: { haRascunho: boolean; naoSalvo: boolean }) {
-  const blocker = useBlocker(({ nextLocation }) => haRascunho && !nextLocation.pathname.startsWith(DENTRO_DO_CADASTRO));
+export function useConfirmarSaida({ haRascunho, naoSalvo, dentro = '/adicionar/item' }: Opcoes) {
+  const liberado = useRef(false);
+  const blocker = useBlocker(({ nextLocation }) =>
+    !liberado.current && haRascunho && !nextLocation.pathname.startsWith(dentro));
 
   useEffect(() => {
     if (!naoSalvo) return;
@@ -18,5 +15,9 @@ export function useConfirmarSaida({ haRascunho, naoSalvo }: { haRascunho: boolea
     return () => window.removeEventListener('beforeunload', avisar);
   }, [naoSalvo]);
 
-  return blocker;
+  function liberar() {
+    liberado.current = true;
+  }
+
+  return { blocker, liberar };
 }

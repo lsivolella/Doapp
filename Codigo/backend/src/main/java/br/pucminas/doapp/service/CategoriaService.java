@@ -13,10 +13,8 @@ import br.pucminas.doapp.repository.CategoriaRepository;
 @Service
 public class CategoriaService {
 
-    /** Categoria cujos itens exigem validade (ou a marcação de não perecível). */
     public static final String ALIMENTOS = "Alimentos";
 
-    /** Categorias criadas na primeira vez que a API sobe. */
     static final List<String> CATEGORIAS_INICIAIS = List.of(
             "Roupas",
             "Calçados",
@@ -50,12 +48,10 @@ public class CategoriaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria não encontrada."));
     }
 
-    /** Como {@link #buscar(String)}, mas sem erro: para quem precisa tratar a categoria inexistente. */
     public Optional<Categoria> procurar(String id) {
         return id == null ? Optional.empty() : repository.findById(id);
     }
 
-    /** Cria só as categorias iniciais que ainda não existem; pode rodar várias vezes. */
     public int criarCategoriasIniciais() {
         List<Categoria> faltando = CATEGORIAS_INICIAIS.stream()
                 .filter(nome -> !repository.existsByNome(nome))

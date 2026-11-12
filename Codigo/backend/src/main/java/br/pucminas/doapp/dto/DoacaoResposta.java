@@ -10,7 +10,6 @@ import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
 
-/** Doação devolvida pela API. Não traz o id do doador, para não expor quem doa (RNF03). */
 public record DoacaoResposta(
         String id,
         String titulo,
@@ -27,9 +26,14 @@ public record DoacaoResposta(
         Instant dataCadastro,
         Instant atualizadaEm,
         Instant publicadaEm,
-        Instant expiraEm) {
+        Instant expiraEm,
+        Instant reservadaEm,
+        Instant entregueEm,
+        boolean souDoador,
+        ReservaResumo minhaReserva,
+        Integer totalPedidos,
+        String doadorNome) {
 
-    /** Monta a resposta; a categoria vem à parte porque a doação só guarda o id dela. */
     public static DoacaoResposta de(Doacao doacao, CategoriaResposta categoria) {
         return new DoacaoResposta(
                 doacao.getId(),
@@ -47,6 +51,24 @@ public record DoacaoResposta(
                 doacao.getDataCadastro(),
                 doacao.getAtualizadaEm(),
                 doacao.getPublicadaEm(),
-                doacao.getExpiraEm());
+                doacao.getExpiraEm(),
+                doacao.getReservadaEm(),
+                doacao.getEntregueEm(),
+                false,
+                null,
+                null,
+                null);
+    }
+
+    public DoacaoResposta paraUsuario(boolean souDoador, ReservaResumo minhaReserva, Integer totalPedidos) {
+        return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
+                naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
+                entregueEm, souDoador, minhaReserva, totalPedidos, doadorNome);
+    }
+
+    public DoacaoResposta comDoador(String nome) {
+        return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
+                naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
+                entregueEm, souDoador, minhaReserva, totalPedidos, nome);
     }
 }

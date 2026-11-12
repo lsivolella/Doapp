@@ -1,6 +1,7 @@
 package br.pucminas.doapp.controller;
 
 import java.net.URI;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,6 +39,11 @@ public class SolicitacaoController {
         return ResponseEntity.created(URI.create("/api/solicitacoes/" + criada.id())).body(criada);
     }
 
+    @GetMapping
+    public List<SolicitacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
+        return service.listar(Math.clamp(limite, 1, 100));
+    }
+
     @GetMapping("/{id}")
     public SolicitacaoResposta buscar(@PathVariable String id) {
         return service.buscar(id);
@@ -48,7 +54,6 @@ public class SolicitacaoController {
         return service.editar(id, dados);
     }
 
-    /** Cancelar é uma ação, não uma exclusão: o pedido continua existindo, só que encerrado. */
     @PostMapping("/{id}/cancelar")
     public SolicitacaoResposta cancelar(@PathVariable String id) {
         return service.cancelar(id);

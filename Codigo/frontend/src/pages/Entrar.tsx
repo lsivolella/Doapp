@@ -61,7 +61,7 @@ function Entrar() {
     }
 
     return (
-        <CartaoAutenticacao titulo='Entrar'>
+        <CartaoAutenticacao titulo='Entrar' rotulo='Bem-vindo de volta'>
             {senhaAlterada && (
                 <div role='status'>
                     <InfoBanner title='Senha alterada' icon={<CircleCheck size={18} />}>

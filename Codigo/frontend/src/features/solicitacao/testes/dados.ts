@@ -5,7 +5,6 @@ import { FORMULARIO_VAZIO, type Formulario } from '../formulario';
 export const ROUPAS = { id: 'cat-roupas', nome: 'Roupas' };
 export const CALCADOS = { id: 'cat-calcados', nome: 'Calçados' };
 
-/** Pedido aberto como a API devolve; `campos` sobrescreve o que for preciso. */
 export function solicitacao(campos: Partial<Solicitacao> = {}): Solicitacao {
   return {
     id: 's1',
@@ -23,13 +22,14 @@ export function solicitacao(campos: Partial<Solicitacao> = {}): Solicitacao {
   };
 }
 
-/** Formulário com tudo o que é obrigatório. */
 export function formularioCompleto(campos: Partial<Formulario> = {}): Formulario {
   return {
     ...FORMULARIO_VAZIO,
     titulo: 'Roupas de frio para crianças',
     categoriaId: ROUPAS.id,
     urgencia: 'ALTA',
+    bairro: 'Ipiranga',
+    cidade: 'Belo Horizonte',
     ...campos,
   };
 }

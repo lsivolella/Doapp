@@ -14,7 +14,6 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.unit.DataSize;
 
-/** Confere que o {@code application.yml} carrega as configurações da forma esperada. */
 class ConfiguracaoTest {
 
     @Configuration

@@ -1,66 +1,48 @@
 import { CircleAlert } from 'lucide-react';
-import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 
 import Button from '@/components/Button/Button';
+import CamposPendentes from '@/components/CamposPendentes';
 
 interface StepCardProps {
-    etapa: number;
-    total: number;
-    titulo: string;
     descricao: string;
     children?: ReactNode;
-    /** Botão principal ("Continuar" ou "Publicar"); também roda ao apertar Enter num campo. */
     rotuloAvancar: string;
     onAvancar: () => void;
-    /** Sem `onVoltar`, o botão Voltar não aparece (primeira etapa). */
     onVoltar?: () => void;
-    onSalvarRascunho: () => void;
+    onSalvarRascunho?: () => void;
     ocupado: boolean;
-    /** Confirmação curta, como "Rascunho salvo." */
     status?: string | null;
     erroGeral?: string | null;
+    pendentes?: string[];
 }
 
-/** Cartão de uma etapa do assistente: cabeçalho, campos e rodapé com as ações. */
 function StepCard({
-    etapa, total, titulo, descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral,
+    descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral, pendentes = [],
 }: StepCardProps) {
-    const tituloRef = useRef<HTMLHeadingElement>(null);
-    const primeiraEtapaExibida = useRef(etapa);
-
-    // Ao trocar de etapa, o foco vai para o título, para quem usa teclado ou leitor de tela saber onde está.
-    useEffect(() => {
-        if (etapa !== primeiraEtapaExibida.current) {
-            tituloRef.current?.focus();
-            primeiraEtapaExibida.current = -1;
-        }
-    }, [etapa]);
-
     function aoEnviar(evento: FormEvent) {
         evento.preventDefault();
         onAvancar();
     }
 
     return (
-        <form noValidate onSubmit={aoEnviar} className='flex flex-col gap-8 rounded-2xl border border-border/15 bg-surface p-5 md:p-8'>
-            <header className='flex flex-col gap-2'>
-                <p className='text-caption text-muted'>Etapa {etapa} de {total}</p>
-                <h2 ref={tituloRef} tabIndex={-1} className='text-title-3 leading-tight outline-none'>{titulo}</h2>
-                <p className='text-body leading-snug text-muted'>{descricao}</p>
-            </header>
+        <form noValidate onSubmit={aoEnviar} className='flex flex-col gap-8 rounded-painel bg-surface p-5 shadow-card md:p-8'>
+            <p className='text-body-l text-muted'>{descricao}</p>
 
             {children}
 
             {erroGeral && (
-                <p role='alert' className='flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-body leading-snug text-danger'>
+                <p role='alert' className='flex items-start gap-2 rounded-card bg-danger-soft p-3 text-body text-danger'>
                     <CircleAlert size={18} className='mt-0.5 shrink-0' aria-hidden />
                     {erroGeral}
                 </p>
             )}
 
+            <CamposPendentes campos={pendentes} />
+
             <footer className='flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between'>
                 <div className='flex items-center gap-3'>
-                    <Button variant='link' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>
+                    {onSalvarRascunho && <Button variant='secondary' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>}
                     <span role='status' className='text-caption text-muted'>{status}</span>
                 </div>
                 <div className='flex flex-col-reverse gap-3 sm:flex-row'>

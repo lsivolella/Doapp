@@ -6,18 +6,29 @@ import ThemeDisplay from '@/pages/ThemeDisplay';
 import AuthLayout from './layouts/AuthLayout';
 import MainLayout from './layouts/MainLayout';
 import Adicionar from './pages/Adicionar';
+import Conversa from './pages/bate-papo/Conversa';
+import Conversas from './pages/bate-papo/Conversas';
 import Busca from './pages/Busca';
 import CadastrarItem from './pages/CadastrarItem';
 import Conta from './pages/Conta';
 import CriarConta from './pages/CriarConta';
+import DicasSeguranca from './pages/DicasSeguranca';
 import EmConstrucao from './pages/EmConstrucao';
 import Entrar from './pages/Entrar';
 import EsqueciSenha from './pages/EsqueciSenha';
 import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
+import MinhasDoacoes from './pages/MinhasDoacoes';
+import NaoEncontrada from './pages/NaoEncontrada';
+import Notificacoes from './pages/Notificacoes';
+import Perfil from './pages/Perfil';
 import RedefinirSenha from './pages/RedefinirSenha';
+import Sugestoes from './pages/Sugestoes';
+import DetalheDoacao from './pages/DetalheDoacao';
+import DetalheReserva from './pages/reserva/DetalheReserva';
 import DetalheSolicitacao from './pages/solicitacao/DetalheSolicitacao';
+import EditarDoacao from './pages/EditarDoacao';
 import EditarSolicitacao from './pages/solicitacao/EditarSolicitacao';
 import NovaSolicitacao from './pages/solicitacao/NovaSolicitacao';
 import PedidoPublicado from './pages/solicitacao/PedidoPublicado';
@@ -34,16 +45,23 @@ function App() {
           <Route path='/adicionar/pedido' element={<NovaSolicitacao />} />
           <Route path='/adicionar/pedido/:id/publicado' element={<PedidoPublicado />} />
           <Route path='/pedidos/:id/editar' element={<EditarSolicitacao />} />
+          <Route path='/reservas/:id' element={<DetalheReserva />} />
+          <Route path='/sugestoes' element={<Sugestoes />} />
+          <Route path='/minhas-doacoes' element={<MinhasDoacoes />} />
+          <Route path='/doacoes/:id/editar' element={<EditarDoacao />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/conta' element={<Conta />} />
-          <Route path='/bate-papo' element={<EmConstrucao />} />
-          <Route path='/voce' element={<EmConstrucao />} />
+          <Route path='/bate-papo' element={<Conversas />} />
+          <Route path='/bate-papo/:id' element={<Conversa />} />
+          <Route path='/voce' element={<Perfil />} />
           <Route path='/localizacao' element={<EmConstrucao />} />
-          <Route path='/notificacoes' element={<EmConstrucao />} />
+          <Route path='/notificacoes' element={<Notificacoes />} />
         </Route>
         <Route path='/buscar' element={<Busca />} />
-        <Route path='/doacoes/:id' element={<EmConstrucao />} />
+        <Route path='/dicas-de-seguranca' element={<DicasSeguranca />} />
+        <Route path='/doacoes/:id' element={<DetalheDoacao />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
+        <Route path='*' element={<NaoEncontrada />} />
       </Route>
       <Route element={<AuthLayout />}>
         <Route element={<RotaVisitante />}>

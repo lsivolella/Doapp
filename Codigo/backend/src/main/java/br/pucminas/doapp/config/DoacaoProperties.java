@@ -14,7 +14,6 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-/** Regras do cadastro de doações, lidas do bloco {@code doapp.doacoes} do {@code application.yml}. */
 @Validated
 @ConfigurationProperties("doapp.doacoes")
 public record DoacaoProperties(
@@ -25,7 +24,6 @@ public record DoacaoProperties(
         @Positive int tagsMaximo,
         @Valid @NotNull Fotos fotos) {
 
-    /** Por quanto tempo uma doação fica disponível depois de publicada. */
     public Duration prazoDisponivel() {
         return Duration.ofDays(diasDisponivel);
     }

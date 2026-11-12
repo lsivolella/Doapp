@@ -41,7 +41,7 @@ describe('CadastroDoacaoProvider', () => {
         await act(() => cadastro.current.continuar());
 
         expect(cadastro.current.estado.etapa).toBe(1);
-        expect(cadastro.current.estado.erros).toHaveProperty('titulo');
+        expect(cadastro.current.estado.erros).toHaveProperty('fotos');
         expect(servico.criarRascunho).not.toHaveBeenCalled();
     });
 
@@ -51,9 +51,9 @@ describe('CadastroDoacaoProvider', () => {
 
         await act(() => cadastro.current.continuar());
         expect(servico.criarRascunho).toHaveBeenCalledOnce();
-        expect(cadastro.current.estado).toMatchObject({ id: 'd1', etapa: 2, sujo: false });
+        expect(cadastro.current.estado).toMatchObject({ id: 'd1', etapa: 2, sujo: false, salvoEm: doacao().atualizadaEm });
 
-        act(() => cadastro.current.alterar({ categoriaId: ROUPAS.id }));
+        act(() => cadastro.current.alterar({ categoriaId: ROUPAS.id, condicao: 'NOVO' }));
         await act(() => cadastro.current.continuar());
         expect(servico.atualizarRascunho).toHaveBeenCalledWith('d1', expect.objectContaining({ categoriaId: ROUPAS.id }));
         expect(cadastro.current.estado.etapa).toBe(3);
@@ -118,7 +118,7 @@ describe('CadastroDoacaoProvider', () => {
 
         await act(() => cadastro.current.publicar());
 
-        expect(cadastro.current.estado.etapa).toBe(3);
+        expect(cadastro.current.estado.etapa).toBe(2);
         expect(cadastro.current.estado.erros).toHaveProperty('condicao');
         expect(servico.publicarDoacao).not.toHaveBeenCalled();
     });
@@ -126,10 +126,10 @@ describe('CadastroDoacaoProvider', () => {
     it('publica um rascunho completo', async () => {
         servico.publicarDoacao.mockResolvedValue(doacao({ situacao: 'DISPONIVEL' }));
         const cadastro = montar(doacao({
-            titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS, condicao: 'BOM',
+            titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS, condicao: 'USADO_BOM',
             formasEntrega: ['A_COMBINAR'], localizacao: { bairro: 'Ipiranga', cidade: 'Belo Horizonte' },
         }));
-        expect(cadastro.current.estado.etapa).toBe(5);
+        expect(cadastro.current.estado.etapa).toBe(4);
 
         let publicada: Doacao | null = null;
         await act(async () => {

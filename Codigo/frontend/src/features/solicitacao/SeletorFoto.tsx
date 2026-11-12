@@ -13,7 +13,6 @@ interface SeletorFotoProps {
     aoMudar: (foto: FotoFormulario | null) => void;
 }
 
-/** Escolha da foto de referência (opcional, uma só), no mesmo visual do envio de fotos do cadastro de doação. */
 function SeletorFoto({ foto, erro, aoMudar }: SeletorFotoProps) {
     const id = useId();
     const seletor = useRef<HTMLInputElement>(null);
@@ -44,7 +43,7 @@ function SeletorFoto({ foto, erro, aoMudar }: SeletorFotoProps) {
             </p>
 
             {foto ? (
-                <div className='relative aspect-square w-40 overflow-hidden rounded-xl border border-border/15 bg-background'>
+                <div className='relative aspect-square w-40 overflow-hidden rounded-card border border-line bg-background'>
                     <img src={foto.url} alt='Foto de referência escolhida' className='size-full object-cover' />
                     <button
                         type='button'
@@ -59,8 +58,8 @@ function SeletorFoto({ foto, erro, aoMudar }: SeletorFotoProps) {
             ) : (
                 <div
                     className={clsx(
-                        'flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center',
-                        erro ? 'border-danger' : 'border-border/25',
+                        'flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-6 text-center',
+                        erro ? 'border-danger' : 'border-line',
                     )}
                 >
                     <Button variant='outline' icon={<ImagePlus size={18} aria-hidden />} onClick={() => seletor.current?.click()}>

@@ -18,7 +18,7 @@ interface LinhaProps {
 
 function Linha({ campo, valor, etapa, onEditar }: LinhaProps) {
     return (
-        <div className='flex items-start justify-between gap-4 border-b border-border/10 py-4 last:border-b-0'>
+        <div className='flex items-start justify-between gap-4 border-b border-line py-4 last:border-b-0'>
             <div className='flex min-w-0 flex-col gap-1.5'>
                 <dt className='text-subtitle-s'>{campo}</dt>
                 <dd className='text-body leading-snug break-words text-muted'>{valor}</dd>
@@ -30,9 +30,8 @@ function Linha({ campo, valor, etapa, onEditar }: LinhaProps) {
     );
 }
 
-/** Etapa 5: prévia final e resumo de tudo, com atalho para editar cada parte. */
 function EtapaRevisao() {
-    const { estado, irParaEtapa, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
+    const { estado, irParaEtapa, categoriaEscolhida, ehAlimento, edicao } = useCadastroDoacao();
     const f = estado.formulario;
     const juntar = (...partes: (string | false | null | undefined)[]) => partes.filter(Boolean).join(' · ') || '—';
 
@@ -43,33 +42,41 @@ function EtapaRevisao() {
 
     return (
         <div className='flex flex-col gap-8'>
-            <div className='max-w-sm'>
+            <div className='mx-auto w-full max-w-sm'>
                 <PreviaAnuncio titulo='Como seu anúncio vai aparecer' legenda='Assim outras pessoas vão ver o seu item.' />
             </div>
 
             <section aria-labelledby='resumo' className='flex flex-col gap-2'>
                 <h3 id='resumo' className='text-subtitle'>Resumo</h3>
                 <dl className='flex flex-col'>
-                    <Linha campo='Nome e mídia' valor={juntar(f.titulo.trim(), fotos)} etapa={1} onEditar={irParaEtapa} />
-                    <Linha campo='Categoria' valor={juntar(categoriaEscolhida?.nome, validade, tags)} etapa={2} onEditar={irParaEtapa} />
+                    <Linha campo='Fotos' valor={fotos} etapa={1} onEditar={irParaEtapa} />
                     <Linha
-                        campo='Condição e entrega'
-                        valor={juntar(rotuloCondicao(f.condicao), f.formasEntrega.map(rotuloFormaEntrega).join(', '))}
-                        etapa={3}
+                        campo='Detalhes'
+                        valor={juntar(f.titulo.trim(), categoriaEscolhida?.nome, rotuloCondicao(f.condicao), validade, tags)}
+                        etapa={2}
                         onEditar={irParaEtapa}
                     />
                     <Linha
-                        campo='Disponibilidade'
-                        valor={`${DOACAO.diasDisponivel} dias a partir da publicação (até ${prazo})`}
+                        campo='Localização e entrega'
+                        valor={juntar(juntar(f.bairro.trim(), f.cidade.trim()), f.formasEntrega.map(rotuloFormaEntrega).join(', '))}
                         etapa={3}
                         onEditar={irParaEtapa}
                     />
-                    <Linha campo='Localização' valor={juntar(f.bairro.trim(), f.cidade.trim())} etapa={4} onEditar={irParaEtapa} />
+                    {!edicao && (
+                        <Linha
+                            campo='Disponibilidade'
+                            valor={`${DOACAO.diasDisponivel} dias a partir da publicação (até ${prazo})`}
+                            etapa={3}
+                            onEditar={irParaEtapa}
+                        />
+                    )}
                 </dl>
             </section>
 
-            <InfoBanner title='Revise antes de publicar' icon={<ClipboardCheck size={18} />}>
-                Depois de publicado, o item fica visível para pessoas próximas. Confira as fotos e a descrição.
+            <InfoBanner title={edicao ? 'Revise antes de salvar' : 'Revise antes de publicar'} icon={<ClipboardCheck size={18} />}>
+                {edicao
+                    ? 'As alterações só aparecem no anúncio depois que você salvar. O prazo da doação continua o mesmo.'
+                    : 'Depois de publicado, o item fica visível para pessoas próximas. Confira as fotos e a descrição.'}
             </InfoBanner>
         </div>
     );

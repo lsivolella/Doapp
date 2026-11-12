@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,9 @@ import * as solicitacoes from '@/services/solicitacoes';
 import NovaSolicitacao from './NovaSolicitacao';
 
 vi.mock('@/services/solicitacoes');
+vi.mock('@/features/autenticacao/useAutenticacao', () => ({
+    useAutenticacao: () => ({ usuario: { localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG' } } }),
+}));
 vi.mock('@/hooks/useCategorias', () => ({
     useCategorias: () => ({ categorias: [ROUPAS, CALCADOS], carregando: false, erro: null }),
 }));
@@ -33,13 +36,13 @@ async function continuar() {
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 }
 
-/** Preenche as duas primeiras etapas e chega à revisão. */
 async function chegarNaRevisao() {
     await userEvent.type(screen.getByLabelText('Título'), 'Roupas de frio para crianças');
     await continuar();
     await userEvent.click(await screen.findByRole('radio', { name: 'Roupas' }));
     await userEvent.click(screen.getByRole('radio', { name: /Urgente/ }));
     await userEvent.type(screen.getByLabelText('Bairro'), 'Ipiranga');
+    await userEvent.type(screen.getByLabelText('Cidade'), 'Belo Horizonte');
     await continuar();
     expect(await screen.findByRole('heading', { name: 'Tudo certo para publicar?' })).toBeInTheDocument();
 }
@@ -47,7 +50,6 @@ async function chegarNaRevisao() {
 describe('NovaSolicitacao', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        // O jsdom não implementa as URLs de prévia de arquivos.
         URL.createObjectURL = vi.fn(() => 'blob:previa');
         URL.revokeObjectURL = vi.fn();
     });
@@ -62,7 +64,7 @@ describe('NovaSolicitacao', () => {
         expect(screen.getByRole('alert')).toHaveTextContent('Falta pouco');
     });
 
-    it('cobra categoria e urgência, mas não a localização', async () => {
+    it('cobra categoria, urgência e localização, listando o que falta perto do botão', async () => {
         abrir();
         await userEvent.type(screen.getByLabelText('Título'), 'Fraldas');
         await continuar();
@@ -71,7 +73,22 @@ describe('NovaSolicitacao', () => {
 
         expect(await screen.findByText('Escolha uma categoria da lista.')).toBeInTheDocument();
         expect(screen.getByText('Escolha para quando você precisa.')).toBeInTheDocument();
-        expect(screen.queryByText(/bairro pode ter/)).not.toBeInTheDocument();
+        expect(screen.getByText('Informe o bairro.')).toBeInTheDocument();
+        expect(screen.getByText('Informe a cidade.')).toBeInTheDocument();
+        const lista = screen.getByRole('alert');
+        expect(within(lista).getAllByRole('listitem').map((item) => item.textContent))
+            .toEqual(['Categoria', 'Para quando você precisa', 'Bairro', 'Cidade']);
+    });
+
+    it('preenche bairro e cidade com a localização da conta', async () => {
+        abrir();
+        await userEvent.type(screen.getByLabelText('Título'), 'Fraldas');
+        await continuar();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Usar localização da conta' }));
+
+        expect(screen.getByLabelText('Bairro')).toHaveValue('Savassi');
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
     });
 
     it('revisa e publica, levando à confirmação', async () => {
@@ -80,8 +97,7 @@ describe('NovaSolicitacao', () => {
         await chegarNaRevisao();
 
         expect(screen.getByText('Urgente · Preciso o quanto antes')).toBeInTheDocument();
-        // O bairro aparece no cartão de pré-visualização e no resumo.
-        expect(screen.getAllByText('Ipiranga')).toHaveLength(2);
+        expect(screen.getAllByText('Ipiranga, Belo Horizonte')).toHaveLength(2);
         await userEvent.click(screen.getByRole('button', { name: 'Publicar pedido' }));
 
         expect(await screen.findByText('Pedido publicado')).toBeInTheDocument();
@@ -91,7 +107,7 @@ describe('NovaSolicitacao', () => {
             descricao: null,
             categoriaId: ROUPAS.id,
             urgencia: 'ALTA',
-            localizacao: { bairro: 'Ipiranga', cidade: '' },
+            localizacao: { bairro: 'Ipiranga', cidade: 'Belo Horizonte' },
         });
     });
 
@@ -106,7 +122,7 @@ describe('NovaSolicitacao', () => {
 
         expect(await screen.findByRole('heading', { name: 'Do que você precisa?' })).toBeInTheDocument();
         expect(screen.getByText('O título pode ter até 90 caracteres.')).toBeInTheDocument();
-        expect(screen.getByRole('alert')).toHaveTextContent('Confira os campos destacados');
+        expect(screen.getByText(/Confira os campos destacados/)).toBeInTheDocument();
     });
 
     it('Cancelar volta para a tela Adicionar', async () => {

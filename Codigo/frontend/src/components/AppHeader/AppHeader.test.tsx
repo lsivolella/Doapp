@@ -9,10 +9,13 @@ import { usuario } from '@/features/autenticacao/testes/dados';
 import MainLayout from '@/layouts/MainLayout';
 import Busca from '@/pages/Busca';
 import * as autenticacao from '@/services/autenticacao';
+import * as notificacoes from '@/services/notificacoes';
 
 vi.mock('@/services/autenticacao');
+vi.mock('@/services/notificacoes');
 
 const servico = vi.mocked(autenticacao);
+const servicoNotificacoes = vi.mocked(notificacoes);
 
 function abrir(caminho = '/') {
     const router = createMemoryRouter(
@@ -40,15 +43,27 @@ function entrar() {
 describe('AppHeader', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        servicoNotificacoes.contarNaoLidas.mockResolvedValue({ total: 0 });
     });
 
-    it('para visitantes, mostra só o logo e a busca', () => {
+    it('o sino mostra quantas notificações não foram lidas', async () => {
+        servicoNotificacoes.contarNaoLidas.mockResolvedValue({ total: 3 });
+        entrar();
         abrir();
 
-        expect(screen.getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
+        expect(await screen.findByRole('link', { name: 'Notificações, 3 não lidas' })).toHaveAttribute('href', '/notificacoes');
+    });
+
+    it('para visitantes, mostra o logo, a busca e os links para entrar e criar conta', () => {
+        abrir();
+
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
         expect(screen.getByRole('search', { name: 'Doações e pedidos' })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Notificações' })).not.toBeInTheDocument();
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute('href', '/criar-conta');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Dicas de segurança' })).toHaveAttribute('href', '/dicas-de-seguranca');
     });
 
     it('para quem entrou, mostra a navegação e os atalhos, marcando a página atual', async () => {

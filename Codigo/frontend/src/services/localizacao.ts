@@ -1,7 +1,3 @@
-// Geocodificação com o Nominatim (OpenStreetMap), chamado direto do navegador.
-// Política de uso: no máximo 1 requisição por segundo e atribuição ao OpenStreetMap onde o mapa aparece.
-// https://operations.osmfoundation.org/policies/nominatim/
-
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
 export type BairroCidade = { bairro: string; cidade: string };
@@ -25,7 +21,6 @@ async function consultar<T>(caminho: string, parametros: Record<string, string>)
   return resposta.json() as Promise<T>;
 }
 
-/** Bairro e cidade de um ponto (usado por "Usar minha localização atual"). */
 export async function bairroDasCoordenadas({ lat, lon }: Coordenadas): Promise<BairroCidade> {
   const { address = {} } = await consultar<{ address?: Endereco }>('/reverse', {
     lat: String(lat),
@@ -100,7 +95,6 @@ export async function localDasCoordenadas({ lat, lon }: Coordenadas): Promise<Lo
   return bairro && cidade && uf ? { bairro, cidade, uf } : null;
 }
 
-/** Centro aproximado de um bairro, para o mapa; `null` se não for encontrado. */
 export async function coordenadasDoBairro({ bairro, cidade }: BairroCidade): Promise<Coordenadas | null> {
   const resultados = await consultar<{ lat: string; lon: string }[]>('/search', {
     q: `${bairro}, ${cidade}`,

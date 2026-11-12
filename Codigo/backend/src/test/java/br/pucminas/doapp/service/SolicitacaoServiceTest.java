@@ -48,6 +48,9 @@ class SolicitacaoServiceTest {
     private SolicitacaoRepository repository;
 
     @Mock
+    private GeradorCombinacoes combinacoes;
+
+    @Mock
     private CategoriaService categorias;
 
     @Mock
@@ -61,12 +64,28 @@ class SolicitacaoServiceTest {
     @BeforeEach
     void criarServico() {
         var regras = new RegrasSolicitacao(PROPRIEDADES, categorias);
-        service = new SolicitacaoService(repository, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
+        service = new SolicitacaoService(repository, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(acesso.ehDono(DONO)).thenReturn(true);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
         lenient().when(categorias.procurar(ROUPAS.getId())).thenReturn(Optional.of(ROUPAS));
         lenient().when(repository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+    }
+
+    @Test
+    void cadastrarGeraAsCombinacoesDoPedido() {
+        service.cadastrar(requisicao());
+
+        verify(combinacoes).paraSolicitacao(any());
+    }
+
+    @Test
+    void editarGeraAsCombinacoesDoPedido() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", DONO)));
+
+        service.editar("s1", requisicao());
+
+        verify(combinacoes).paraSolicitacao(any());
     }
 
     @Test

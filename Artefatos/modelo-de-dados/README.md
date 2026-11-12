@@ -5,7 +5,7 @@ Modelo de dados do Doapp no MongoDB: coleções, atributos com os tipos, relacio
 * **[modelo-de-dados.html](modelo-de-dados.html)**: documento completo, com diagrama, tabelas de atributos, índices, exemplos de documentos, relacionamentos justificados e regras do minimundo. Baixe e abra no navegador (também imprime em PDF).
 * **[diagrama.png](diagrama.png)**: o diagrama em imagem.
 
-As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `combinacoes`, `conversas`, `mensagens`, `notificacoes` e `avaliacoes` estão planejadas para as Sprints 2 e 3.
+As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `reservas`, `combinacoes`, `conversas`, `mensagens`, `notificacoes`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `avaliacoes` está planejada para a Sprint 3.
 
 **Exclusão lógica (soft delete):** `usuarios`, `doacoes` e `solicitacoes` têm o campo `deletadoEm`. Excluir não apaga o documento, só marca a data; as consultas públicas ignoram o que tem `deletadoEm` preenchido. A conta é reativada quando a pessoa se cadastra de novo com o mesmo e-mail (passa pelo credenciamento e o cadastro é atualizado), e doações e pedidos podem ser reativados pelo menu.
 
@@ -50,7 +50,10 @@ erDiagram
         date atualizadaEm
         date publicadaEm
         date expiraEm
-        ObjectId receptorId FK "→ usuarios, Sprint 2"
+        ObjectId receptorId FK "→ usuarios, preenchido ao confirmar a reserva"
+        ObjectId reservaId FK "→ reservas"
+        date reservadaEm
+        date entregueEm
         ObjectId solicitacaoId FK "→ solicitacoes, Sprint 2"
         date deletadoEm "Exclusão lógica"
     }
@@ -68,6 +71,18 @@ erDiagram
         date atualizadaEm
         date deletadoEm "Exclusão lógica"
     }
+    RESERVAS {
+        ObjectId _id PK
+        ObjectId doacaoId FK "→ doacoes"
+        ObjectId receptorId FK "→ usuarios"
+        string situacao
+        date criadaEm
+        date atualizadaEm
+        date confirmadaEm
+        date entregueEm
+        date encerradaEm
+        ObjectId conversaId FK "→ conversas"
+    }
     COMBINACOES {
         ObjectId _id PK
         ObjectId doacaoId FK "→ doacoes"
@@ -77,12 +92,15 @@ erDiagram
     }
     CONVERSAS {
         ObjectId _id PK
-        array participantes FK "→ usuarios"
+        array participantes FK "→ usuarios (autor e interessado)"
+        ObjectId autorId FK "→ usuarios, dono do item"
+        ObjectId interessadoId FK "→ usuarios"
         ObjectId doacaoId FK "→ doacoes"
         ObjectId solicitacaoId FK "→ solicitacoes"
         date dataInicio
+        date atualizadaEm
         object ultimaMensagem "embutido"
-        array agendamentos "embutido"
+        array agendamentos "embutido, #19"
     }
     MENSAGENS {
         ObjectId _id PK
@@ -125,6 +143,8 @@ erDiagram
     USUARIOS ||--o{ DOACOES : "doa (doadorId)"
     CATEGORIAS ||--o{ DOACOES : "classifica"
     USUARIOS |o--o{ DOACOES : "reservada para (receptorId)"
+    DOACOES ||--o{ RESERVAS : "recebe pedidos"
+    USUARIOS ||--o{ RESERVAS : "pede (receptorId)"
     SOLICITACOES |o--o| DOACOES : "atende (solicitacaoId)"
     USUARIOS ||--o{ SOLICITACOES : "pede (receptorId)"
     CATEGORIAS ||--o{ SOLICITACOES : "classifica"

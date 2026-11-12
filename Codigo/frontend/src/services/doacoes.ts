@@ -2,7 +2,10 @@ import type { Doacao, Foto, RascunhoDoacao } from '@/types/doacao';
 
 import { api } from './api';
 
-/** Rascunho do usuário logado, ou `undefined` se ele não tiver nenhum (204). */
+export function listarDoacoes(limite = 20) {
+  return api<Doacao[]>(`/doacoes?limite=${limite}`);
+}
+
 export function buscarRascunho() {
   return api<Doacao | undefined>('/doacoes/rascunho');
 }
@@ -15,7 +18,6 @@ export function atualizarRascunho(id: string, dados: RascunhoDoacao) {
   return api<Doacao>(`/doacoes/${id}`, { method: 'PUT', body: dados });
 }
 
-/** Apaga o rascunho e as fotos dele. */
 export function descartarRascunho(id: string) {
   return api<void>(`/doacoes/${id}`, { method: 'DELETE' });
 }
@@ -32,6 +34,18 @@ export function removerFoto(id: string, fotoId: string) {
 
 export function publicarDoacao(id: string) {
   return api<Doacao>(`/doacoes/${id}/publicar`, { method: 'POST' });
+}
+
+export function listarMinhasDoacoes() {
+  return api<Doacao[]>('/doacoes/minhas');
+}
+
+export function editarDoacao(id: string, dados: RascunhoDoacao) {
+  return api<Doacao>(`/doacoes/${id}`, { method: 'PUT', body: dados });
+}
+
+export function cancelarDoacao(id: string) {
+  return api<Doacao>(`/doacoes/${id}/cancelar`, { method: 'POST' });
 }
 
 export function buscarDoacao(id: string) {

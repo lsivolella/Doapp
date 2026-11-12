@@ -9,6 +9,9 @@ import * as solicitacoes from '@/services/solicitacoes';
 import EditarSolicitacao from './EditarSolicitacao';
 
 vi.mock('@/services/solicitacoes');
+vi.mock('@/features/autenticacao/useAutenticacao', () => ({
+    useAutenticacao: () => ({ usuario: { localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG' } } }),
+}));
 vi.mock('@/hooks/useCategorias', () => ({
     useCategorias: () => ({ categorias: [ROUPAS, CALCADOS], carregando: false, erro: null }),
 }));
@@ -38,7 +41,6 @@ describe('EditarSolicitacao', () => {
         const router = abrir();
 
         expect(await screen.findByLabelText('Título')).toHaveValue('Roupas de frio para crianças');
-        // Na edição, dá para ir direto à etapa que se quer mudar.
         await userEvent.click(screen.getByRole('button', { name: /Etapa 2 de 3/ }));
         await userEvent.click(screen.getByRole('radio', { name: /Em breve/ }));
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -69,7 +71,6 @@ describe('EditarSolicitacao', () => {
         const salva = { id: 'f1', url: '/api/fotos/s1/f1.jpg', tipo: 'image/jpeg', tamanho: 100 };
 
         beforeEach(() => {
-            // O jsdom não implementa as URLs de prévia de arquivos.
             URL.createObjectURL = vi.fn(() => 'blob:previa');
             URL.revokeObjectURL = vi.fn();
             servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: true, fotos: [salva] }));

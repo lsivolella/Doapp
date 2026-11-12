@@ -9,7 +9,7 @@ import CadastroDoacaoProvider from '../CadastroDoacaoProvider';
 import PreviaAnuncio from '../PreviaAnuncio';
 import { ALIMENTOS, doacao, foto, ROUPAS } from '../testes/dados';
 import { useCadastroDoacao } from '../useCadastroDoacao';
-import EtapaNomeMidia from './EtapaNomeMidia';
+import EtapaFotos from './EtapaFotos';
 
 vi.mock('@/services/doacoes');
 vi.mock('@/hooks/useCategorias', () => ({
@@ -21,28 +21,16 @@ const servico = vi.mocked(doacoes);
 function montar(rascunho?: Doacao) {
     render(
         <CadastroDoacaoProvider rascunho={rascunho}>
-            <EtapaNomeMidia />
+            <EtapaFotos />
             <PreviaAnuncio />
         </CadastroDoacaoProvider>,
     );
 }
 
-describe('EtapaNomeMidia', () => {
+describe('EtapaFotos', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         servico.criarRascunho.mockResolvedValue(doacao());
-    });
-
-    it('nome e descrição aparecem na prévia, com contador', async () => {
-        montar();
-
-        await userEvent.type(screen.getByLabelText('Nome do item'), 'Cachecol vermelho');
-        await userEvent.type(screen.getByLabelText('Descrição'), 'De lã');
-
-        const previa = screen.getByRole('region', { name: 'Pré-visualização do anúncio' });
-        expect(within(previa).getByRole('heading', { name: 'Cachecol vermelho' })).toBeInTheDocument();
-        expect(within(previa).getByText('De lã')).toBeInTheDocument();
-        expect(screen.getByText('17/90')).toBeInTheDocument();
     });
 
     it('envia as fotos escolhidas e marca a primeira como capa', async () => {
@@ -73,23 +61,20 @@ describe('EtapaNomeMidia', () => {
         expect(servico.removerFoto).toHaveBeenCalledWith('d1', 'a');
     });
 
-    it('ao avançar vazia, mostra os erros nos campos', async () => {
+    it('ao avançar sem fotos, mostra o erro', async () => {
         function Avancar() {
             const { continuar } = useCadastroDoacao();
             return <button type='button' onClick={() => void continuar()}>Continuar</button>;
         }
         render(
             <CadastroDoacaoProvider>
-                <EtapaNomeMidia />
+                <EtapaFotos />
                 <Avancar />
             </CadastroDoacaoProvider>,
         );
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-        expect(screen.getByLabelText('Nome do item')).toHaveAttribute('aria-invalid', 'true');
-        expect(screen.getByLabelText('Nome do item')).toHaveAccessibleDescription('Dê um nome ao item com pelo menos 3 letras.');
-        expect(screen.getByLabelText('Descrição')).toHaveAccessibleDescription('Conte um pouco sobre o item.');
         expect(screen.getByRole('alert')).toHaveTextContent('Adicione pelo menos uma foto do item.');
         expect(servico.criarRascunho).not.toHaveBeenCalled();
     });

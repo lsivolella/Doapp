@@ -2,8 +2,13 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,42 +17,52 @@ import br.pucminas.doapp.dto.CategoriaResposta;
 import br.pucminas.doapp.dto.DoacaoRascunhoRequisicao;
 import br.pucminas.doapp.dto.DoacaoResposta;
 import br.pucminas.doapp.dto.FotoResposta;
+import br.pucminas.doapp.dto.ReservaResumo;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Foto;
+import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.model.SituacaoReserva;
+import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.DoacaoRepository;
+import br.pucminas.doapp.repository.ReservaRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
-/**
- * Cadastro de doações: o rascunho (um por usuário), suas fotos e a publicação.
- * Só quem criou o rascunho pode vê-lo ou alterá-lo; depois de publicada, a doação não muda mais por aqui.
- */
 @Service
 public class DoacaoService {
 
     private final DoacaoRepository repository;
+    private final ReservaRepository reservas;
+    private final GeradorCombinacoes combinacoes;
     private final RegrasDoacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
     private final ControleAcessoService acesso;
     private final DoacaoProperties doacoes;
     private final Clock relogio;
+    private final UsuarioRepository usuarios;
+    private final NotificacaoService notificacoes;
 
-    public DoacaoService(DoacaoRepository repository, RegrasDoacao regras, CategoriaService categorias,
-            ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
+    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, GeradorCombinacoes combinacoes,
+            RegrasDoacao regras, CategoriaService categorias, ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio, UsuarioRepository usuarios,
+            NotificacaoService notificacoes) {
         this.repository = repository;
+        this.reservas = reservas;
+        this.combinacoes = combinacoes;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
         this.acesso = acesso;
         this.doacoes = doacoes;
         this.relogio = relogio;
+        this.usuarios = usuarios;
+        this.notificacoes = notificacoes;
     }
 
-    /** Rascunho do usuário logado, se houver. */
     public Optional<DoacaoResposta> buscarRascunho() {
         return repository.findFirstByDoadorIdAndSituacao(acesso.idUsuarioAtual(), SituacaoDoacao.RASCUNHO)
                 .map(this::resposta);
@@ -63,14 +78,35 @@ public class DoacaoService {
         return resposta(repository.save(doacao));
     }
 
-    public DoacaoResposta atualizarRascunho(String id, DoacaoRascunhoRequisicao dados) {
-        Doacao doacao = rascunhoDoUsuario(id);
+    public DoacaoResposta atualizar(String id, DoacaoRascunhoRequisicao dados) {
+        Doacao doacao = editavelDoUsuario(id);
         regras.aplicarRascunho(doacao, dados);
+        if (!doacao.ehRascunho()) {
+            regras.validarPublicacao(doacao);
+        }
         doacao.registrarAlteracao(agora());
-        return resposta(repository.save(doacao));
+        return paraDono(repository.save(doacao));
     }
 
-    /** Apaga o rascunho e as fotos dele. */
+    public DoacaoResposta cancelar(String id) {
+        Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
+        acesso.garantirDono(doacao.getDoadorId());
+        if (!doacao.ehDisponivel()) {
+            throw new ConflitoException("Só dá para cancelar uma doação disponível. Se ela está reservada, desfaça a reserva antes.");
+        }
+
+        Instant agora = agora();
+        doacao.cancelar(agora);
+        Doacao cancelada = repository.save(doacao);
+        List<Reserva> pendentes = reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc(
+                doacao.getId(), EnumSet.of(SituacaoReserva.PENDENTE));
+        pendentes.forEach(pendente -> pendente.encerrar(agora));
+        reservas.saveAll(pendentes);
+        pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), cancelada,
+                "“%s” não está mais disponível", "Quem doou cancelou a doação.", "/reservas/" + pendente.getId()));
+        return paraDono(cancelada);
+    }
+
     public void descartarRascunho(String id) {
         Doacao doacao = rascunhoDoUsuario(id);
         repository.delete(doacao);
@@ -78,7 +114,7 @@ public class DoacaoService {
     }
 
     public FotoResposta adicionarFoto(String id, MultipartFile arquivo) {
-        Doacao doacao = rascunhoDoUsuario(id);
+        Doacao doacao = editavelDoUsuario(id);
         int maximo = doacoes.fotos().maximo();
         if (doacao.getFotos().size() >= maximo) {
             throw new DadosInvalidosException("fotos", "Você já adicionou o máximo de %d fotos.".formatted(maximo));
@@ -97,31 +133,83 @@ public class DoacaoService {
     }
 
     public void removerFoto(String id, String fotoId) {
-        Doacao doacao = rascunhoDoUsuario(id);
-        Foto foto = doacao.removerFoto(fotoId);
-        if (foto == null) {
+        Doacao doacao = editavelDoUsuario(id);
+        if (doacao.buscarFoto(fotoId) == null) {
             throw new RecursoNaoEncontradoException("Foto não encontrada.");
         }
+        if (!doacao.ehRascunho() && doacao.getFotos().size() <= doacoes.fotos().minimo()) {
+            throw new DadosInvalidosException("fotos", "A doação precisa de pelo menos uma foto.");
+        }
+        Foto foto = doacao.removerFoto(fotoId);
         doacao.registrarAlteracao(agora());
         repository.save(doacao);
         armazenamento.remover(doacao.getId(), foto.arquivo());
     }
 
-    /** Confere o rascunho por inteiro e o torna disponível pelo prazo configurado. */
     public DoacaoResposta publicar(String id) {
         Doacao doacao = rascunhoDoUsuario(id);
         regras.validarPublicacao(doacao);
         doacao.publicar(agora(), doacoes.prazoDisponivel());
-        return resposta(repository.save(doacao));
+        Doacao publicada = repository.save(doacao);
+        combinacoes.paraDoacao(publicada);
+        return resposta(publicada);
     }
 
-    /** Doação publicada (qualquer pessoa) ou rascunho (só quem o criou; para os demais, ele não existe). */
+    public List<DoacaoResposta> listar(int limite) {
+        return repository.findBySituacaoInOrderByPublicadaEmDesc(
+                        Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
+                .stream()
+                .map(this::resposta)
+                .toList();
+    }
+
+    public List<DoacaoResposta> listarMinhas(Collection<SituacaoDoacao> situacoes) {
+        return repository.findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
+                .stream()
+                .map(this::paraDono)
+                .toList();
+    }
+
+    public List<DoacaoResposta> listarMinhas() {
+        return listarMinhas(EnumSet.allOf(SituacaoDoacao.class));
+    }
+
     public DoacaoResposta buscar(String id) {
         Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
         if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
             throw naoEncontrada();
         }
-        return resposta(doacao);
+        String doadorNome = usuarios.findById(doacao.getDoadorId()).map(Usuario::nomePublico).orElse(null);
+        return paraUsuario(doacao, resposta(doacao).comDoador(doadorNome));
+    }
+
+    private DoacaoResposta paraUsuario(Doacao doacao, DoacaoResposta resposta) {
+        return acesso.idUsuarioOuVisitante().map(usuarioId -> {
+            if (usuarioId.equals(doacao.getDoadorId())) {
+                int pendentes = (int) reservas.countByDoacaoIdAndSituacao(doacao.getId(), SituacaoReserva.PENDENTE);
+                return resposta.paraUsuario(true, null, pendentes);
+            }
+            ReservaResumo meuPedido = reservas.findByDoacaoIdAndReceptorId(doacao.getId(), usuarioId)
+                    .map(ReservaResumo::de)
+                    .orElse(null);
+            return resposta.paraUsuario(false, meuPedido, null);
+        }).orElse(resposta);
+    }
+
+    private DoacaoResposta paraDono(Doacao doacao) {
+        Integer pendentes = doacao.ehDisponivel()
+                ? (int) reservas.countByDoacaoIdAndSituacao(doacao.getId(), SituacaoReserva.PENDENTE)
+                : null;
+        return resposta(doacao).paraUsuario(true, null, pendentes);
+    }
+
+    private Doacao editavelDoUsuario(String id) {
+        Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
+        acesso.garantirDono(doacao.getDoadorId());
+        if (!doacao.ehRascunho() && !doacao.ehDisponivel()) {
+            throw new ConflitoException("Só dá para editar uma doação disponível.");
+        }
+        return doacao;
     }
 
     private Doacao rascunhoDoUsuario(String id) {
