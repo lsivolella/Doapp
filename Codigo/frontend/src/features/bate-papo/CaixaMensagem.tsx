@@ -47,7 +47,7 @@ function CaixaMensagem({ enviar, sugestoes = [] }: CaixaMensagemProps) {
                             key={sugestao}
                             type='button'
                             onClick={() => setTexto(sugestao)}
-                            className='shrink-0 rounded-full border border-border/20 bg-surface px-3.5 py-2 text-label hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+                            className='min-h-10 shrink-0 rounded-full border border-line bg-surface px-4 text-label hover:border-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
                         >
                             {sugestao}
                         </button>
@@ -66,7 +66,7 @@ function CaixaMensagem({ enviar, sugestoes = [] }: CaixaMensagemProps) {
                     placeholder='Escreva uma mensagem'
                     aria-invalid={erro ? true : undefined}
                     aria-describedby={erro ? idErro : undefined}
-                    className='field-sizing-content max-h-36 min-h-12 flex-1 resize-none rounded-3xl border border-border/25 bg-surface px-4 py-3 text-body-l leading-snug placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
+                    className='field-sizing-content max-h-36 min-h-12 flex-1 resize-none rounded-3xl bg-background px-5 py-3 text-body-l placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent'
                 />
                 <button
                     type='submit'
