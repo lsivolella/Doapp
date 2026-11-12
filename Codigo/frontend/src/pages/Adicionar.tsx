@@ -1,85 +1,94 @@
-import { HandHeart, PackageOpen, ShieldCheck } from 'lucide-react';
+import clsx from 'clsx';
+import { ArrowRight, Check, HandHeart, PackageOpen, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
-import PageHeader from '@/components/PageHeader';
+import RotuloNumerado from '@/components/RotuloNumerado';
 
 interface OpcaoProps {
     icone: ReactNode;
     titulo: string;
     descricao: string;
+    pontos: string[];
     acao: string;
     destino: string;
+    escura?: boolean;
 }
 
-function Opcao({ icone, titulo, descricao, acao, destino }: OpcaoProps) {
+function Opcao({ icone, titulo, descricao, pontos, acao, destino, escura = false }: OpcaoProps) {
     return (
-        <article className='flex flex-col gap-4 rounded-2xl border border-border/15 bg-surface p-6'>
-            <span className='flex size-16 items-center justify-center rounded-2xl bg-accent/15 text-accent' aria-hidden>
+        <article
+            className={clsx(
+                'flex flex-col gap-5 rounded-[2rem] p-7 md:p-10',
+                escura ? 'bg-foreground text-background' : 'bg-surface shadow-card',
+            )}
+        >
+            <span
+                aria-hidden
+                className={clsx(
+                    'grid size-16 place-items-center rounded-2xl',
+                    escura ? 'bg-accent text-accent-foreground' : 'bg-sage-soft text-sage',
+                )}
+            >
                 {icone}
             </span>
             <div className='flex flex-1 flex-col gap-3'>
-                <h2 className='text-section leading-snug'>{titulo}</h2>
-                <p className='text-body-l leading-snug'>{descricao}</p>
+                <h2 className='font-display text-title-1 font-light md:text-[2.5rem]'>{titulo}</h2>
+                <p className={clsx('text-body-l', escura ? 'text-faint' : 'text-muted')}>{descricao}</p>
+                <ul className='mt-1 flex flex-col gap-2'>
+                    {pontos.map((ponto) => (
+                        <li key={ponto} className='flex items-center gap-2.5 text-body-l'>
+                            <Check size={18} className={escura ? 'text-highlight' : 'text-sage'} aria-hidden />
+                            {ponto}
+                        </li>
+                    ))}
+                </ul>
             </div>
-            <Link to={destino} className={buttonClasses('primary', 'w-full')}>{acao}</Link>
+            <Link to={destino} className={buttonClasses(escura ? 'primary' : 'dark', 'w-full sm:w-auto sm:self-start')}>
+                {acao}
+                <ArrowRight size={18} aria-hidden />
+            </Link>
         </article>
     );
 }
 
-const PASSOS = [
-    { titulo: 'Cadastre', texto: 'Publique um item ou um pedido em poucos passos.' },
-    { titulo: 'Converse', texto: 'Combine os detalhes pelo bate-papo do app.' },
-    { titulo: 'Combine a entrega', texto: 'Prefira um local público e seguro para a troca.' },
-];
-
 function Adicionar() {
     return (
-        <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>
-            <PageHeader
-                title='O que você quer fazer?'
-                subtitle='Doe o que você não usa mais ou peça o que está precisando. Leva só alguns minutos.'
-            />
+        <div className='mx-auto flex max-w-6xl flex-col gap-8 py-6 md:py-10'>
+            <header className='flex flex-col gap-3'>
+                <RotuloNumerado>Adicionar</RotuloNumerado>
+                <h1 className='text-title-1 md:text-display'>O que você quer fazer?</h1>
+                <p className='max-w-2xl text-body-l text-muted'>
+                    Doe o que você não usa mais ou peça o que está precisando. Leva só alguns minutos.
+                </p>
+            </header>
 
-            <section aria-labelledby='como-funciona' className='flex flex-col gap-4'>
-                <h2 id='como-funciona' className='text-section'>Como funciona</h2>
-                <ol className='grid gap-4 md:grid-cols-3'>
-                    {PASSOS.map((passo, indice) => (
-                        <li key={passo.titulo} className='flex items-start gap-4 rounded-2xl border border-border/15 bg-surface p-5'>
-                            <span className='flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-label text-surface' aria-hidden>
-                                {indice + 1}
-                            </span>
-                            <span className='flex flex-col gap-1.5'>
-                                <span className='text-subtitle'>{passo.titulo}</span>
-                                <span className='text-body leading-snug text-muted'>{passo.texto}</span>
-                            </span>
-                        </li>
-                    ))}
-                </ol>
-            </section>
-
-            <InfoBanner title='Dicas de segurança' icon={<ShieldCheck size={18} />}>
-                Combine a entrega em locais públicos e nunca compartilhe seu endereço completo no chat. Veja todas as dicas no menu.
-            </InfoBanner>
-
-            <div className='grid gap-6 md:grid-cols-2'>
+            <div className='grid gap-5 md:grid-cols-2'>
                 <Opcao
-                    icone={<PackageOpen size={32} />}
-                    titulo='Doar'
+                    escura
+                    icone={<PackageOpen size={30} />}
+                    titulo='Doar um item'
                     descricao='Tem algo em bom estado parado em casa? Anuncie para alguém do seu bairro.'
+                    pontos={['Leva uns 2 minutos', 'Você escolhe quem recebe']}
                     acao='Cadastrar item'
                     destino='/adicionar/item'
                 />
                 <Opcao
-                    icone={<HandHeart size={32} />}
-                    titulo='Receber'
+                    icone={<HandHeart size={30} />}
+                    titulo='Pedir ajuda'
                     descricao='Precisa de algo? Conte o que é e quem pode ajudar vai te encontrar.'
+                    pontos={['Sem comprovantes', 'Seu endereço fica protegido']}
                     acao='Cadastrar pedido'
                     destino='/adicionar/pedido'
                 />
             </div>
+
+            <InfoBanner tone='safe' title='Dicas de segurança' icon={<ShieldCheck size={18} className='text-sage' />}>
+                Combine a entrega em locais públicos e nunca compartilhe seu endereço completo no chat.{' '}
+                <Link to='/dicas-de-seguranca' className='underline underline-offset-4'>Ver todas as dicas</Link>
+            </InfoBanner>
         </div>
     );
 }

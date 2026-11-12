@@ -67,6 +67,7 @@ function EsqueciSenha() {
         return (
             <CartaoAutenticacao
                 titulo='Confira seu e-mail'
+                rotulo='Recuperar acesso'
                 tituloRef={tituloEnviadoRef}
                 descricao={
                     <>
@@ -104,6 +105,7 @@ function EsqueciSenha() {
     return (
         <CartaoAutenticacao
             titulo='Recuperar senha'
+            rotulo='Recuperar acesso'
             descricao='Informe o e-mail da sua conta. Vamos enviar um link para você criar uma senha nova.'
         >
             <form ref={formularioRef} noValidate onSubmit={aoEnviar} className='flex flex-col gap-5'>

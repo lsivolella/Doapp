@@ -21,12 +21,12 @@ function SearchBar({ className }: { className?: string }) {
             aria-label='Doações e pedidos'
             onSubmit={enviar}
             className={clsx(
-                'flex h-13 min-w-0 items-center gap-3 rounded-xl bg-background px-4',
-                'focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent',
+                'flex h-12 min-w-0 items-center gap-3 rounded-full bg-background px-5 transition-colors',
+                'hover:bg-surface-soft focus-within:bg-surface focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent',
                 className,
             )}
         >
-            <Search size={24} className='shrink-0' aria-hidden />
+            <Search size={20} className='shrink-0 text-muted' aria-hidden />
             <label htmlFor='busca-cabecalho' className='sr-only'>Pesquisar</label>
             <input
                 id='busca-cabecalho'
@@ -35,10 +35,10 @@ function SearchBar({ className }: { className?: string }) {
                 enterKeyHint='search'
                 autoComplete='off'
                 maxLength={100}
-                placeholder='Pesquisar'
+                placeholder='Buscar doações e pedidos'
                 value={texto}
                 onChange={(evento) => setTexto(evento.target.value)}
-                className='min-w-0 flex-1 bg-transparent text-body-l text-foreground outline-none placeholder:text-muted'
+                className='min-w-0 flex-1 bg-transparent text-body-l text-foreground outline-none placeholder:text-faint'
             />
         </form>
     );

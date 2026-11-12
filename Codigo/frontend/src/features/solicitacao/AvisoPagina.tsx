@@ -1,6 +1,8 @@
+import { CircleAlert, SearchX } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
+import EstadoVazio from '@/components/EstadoVazio';
 
 interface AvisoPaginaProps {
     titulo: string;
@@ -11,11 +13,18 @@ interface AvisoPaginaProps {
 
 function AvisoPagina({ titulo, mensagem, voltarPara = '/', textoVoltar = 'Voltar para o início' }: AvisoPaginaProps) {
     return (
-        <section role='alert' className='mx-auto flex max-w-xl flex-col items-center gap-4 py-16 text-center'>
-            <h1 className='text-title-3 leading-tight'>{titulo}</h1>
-            {mensagem && <p className='text-body-l leading-snug text-muted'>{mensagem}</p>}
+        <EstadoVazio
+            role='alert'
+            icone={CircleAlert}
+            iconeApoio={SearchX}
+            tom='highlight'
+            tomApoio='accent'
+            rotulo='Algo deu errado'
+            titulo={titulo}
+            texto={mensagem}
+        >
             <Link to={voltarPara} className={buttonClasses('primary')}>{textoVoltar}</Link>
-        </section>
+        </EstadoVazio>
     );
 }
 

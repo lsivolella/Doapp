@@ -19,9 +19,9 @@ function PreviaAnuncio({ titulo = 'Pré-visualização do anúncio', legenda }: 
     ].filter((chip): chip is string => Boolean(chip)).slice(0, 3);
 
     return (
-        <section aria-label={titulo} className='flex flex-col gap-3'>
-            <h2 className='text-subtitle'>{titulo}</h2>
-            {legenda && <p className='text-caption leading-snug text-muted'>{legenda}</p>}
+        <section aria-label={titulo} className='flex flex-col gap-3 rounded-painel bg-surface p-5 shadow-card'>
+            <h2 className='text-eyebrow text-muted'>{titulo}</h2>
+            {legenda && <p className='text-caption text-muted'>{legenda}</p>}
             <ItemCard
                 title={formulario.titulo.trim()}
                 description={formulario.descricao.trim()}
