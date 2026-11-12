@@ -266,6 +266,15 @@ class ReservaServiceTest {
     }
 
     @Test
+    void listaOsPedidosDoUsuarioPorSituacao() {
+        var situacoes = EnumSet.of(SituacaoReserva.ENTREGUE);
+        when(reservas.findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(RECEPTOR, situacoes))
+                .thenReturn(List.of(reserva("r1", RECEPTOR, SituacaoReserva.ENTREGUE)));
+
+        assertThat(service.listarMinhas(situacoes)).extracting("situacao").containsExactly(SituacaoReserva.ENTREGUE);
+    }
+
+    @Test
     void confirmarFalhaSeAOutraConfirmacaoVenceuNoBanco() {
         entrarComo(DOADOR);
         Reserva pedido = existente("r1", RECEPTOR, SituacaoReserva.PENDENTE);

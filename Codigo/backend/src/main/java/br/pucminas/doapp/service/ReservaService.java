@@ -2,6 +2,7 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -96,7 +97,16 @@ public class ReservaService {
     /** Pedidos feitos pelo usuário logado, dos mais recentes para os mais antigos. */
     public List<ReservaResposta> listarMinhas() {
         String usuarioId = acesso.idUsuarioAtual();
-        return reservas.findByReceptorIdOrderByAtualizadaEmDesc(usuarioId).stream()
+        return comDoacao(reservas.findByReceptorIdOrderByAtualizadaEmDesc(usuarioId), usuarioId);
+    }
+
+    public List<ReservaResposta> listarMinhas(Collection<SituacaoReserva> situacoes) {
+        String usuarioId = acesso.idUsuarioAtual();
+        return comDoacao(reservas.findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(usuarioId, situacoes), usuarioId);
+    }
+
+    private List<ReservaResposta> comDoacao(List<Reserva> lista, String usuarioId) {
+        return lista.stream()
                 .map(reserva -> doacoes.findById(reserva.getDoacaoId())
                         .map(doacao -> resposta(reserva, doacao, usuarioId))
                         .orElse(null))

@@ -20,5 +20,8 @@ public interface ReservaRepository extends MongoRepository<Reserva, String> {
     /** Pedidos feitos por um receptor, dos mais recentemente movimentados para os mais antigos. */
     List<Reserva> findByReceptorIdOrderByAtualizadaEmDesc(String receptorId);
 
+    List<Reserva> findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(String receptorId,
+            Collection<SituacaoReserva> situacoes);
+
     long countByDoacaoIdAndSituacao(String doacaoId, SituacaoReserva situacao);
 }

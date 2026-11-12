@@ -2,6 +2,7 @@ package br.pucminas.doapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -134,6 +135,13 @@ public class DoacaoService {
                         Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
                 .stream()
                 .map(this::resposta)
+                .toList();
+    }
+
+    public List<DoacaoResposta> listarMinhas(Collection<SituacaoDoacao> situacoes) {
+        return repository.findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
+                .stream()
+                .map(doacao -> resposta(doacao).paraUsuario(true, null, null))
                 .toList();
     }
 
