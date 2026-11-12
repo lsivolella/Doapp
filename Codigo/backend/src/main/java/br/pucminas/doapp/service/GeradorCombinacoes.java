@@ -20,7 +20,8 @@ import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 
 /**
- * Gera as combinações quando uma doação é publicada ou um pedido é criado ou editado (RF04).
+ * Gera as combinações quando uma doação é publicada ou um pedido é criado ou editado (RF04), e avisa quem fez o
+ * pedido sobre as sugestões novas (RF05).
  *
  * <p>A sugestão é um extra: se o banco falhar aqui, o erro fica no log e a publicação segue normalmente.
  */
@@ -33,18 +34,21 @@ public class GeradorCombinacoes {
     private final DoacaoRepository doacoes;
     private final SolicitacaoRepository solicitacoes;
     private final RegrasCombinacao regras;
+    private final NotificacaoService notificacoes;
     private final Clock relogio;
 
     public GeradorCombinacoes(CombinacaoRepository combinacoes, DoacaoRepository doacoes,
-            SolicitacaoRepository solicitacoes, RegrasCombinacao regras, Clock relogio) {
+            SolicitacaoRepository solicitacoes, RegrasCombinacao regras, NotificacaoService notificacoes,
+            Clock relogio) {
         this.combinacoes = combinacoes;
         this.doacoes = doacoes;
         this.solicitacoes = solicitacoes;
         this.regras = regras;
+        this.notificacoes = notificacoes;
         this.relogio = relogio;
     }
 
-    /** Sugere a doação recém-publicada aos pedidos abertos compatíveis. */
+    /** Sugere a doação recém-publicada aos pedidos abertos compatíveis e avisa quem fez cada um. */
     public void paraDoacao(Doacao doacao) {
         try {
             List<Solicitacao> candidatos = solicitacoes.findBySituacaoAndCategoriaId(
@@ -52,34 +56,40 @@ public class GeradorCombinacoes {
             Instant agora = Instant.now(relogio);
             candidatos.stream()
                     .filter(solicitacao -> regras.compativeis(doacao, solicitacao))
-                    .forEach(solicitacao -> criarSeNova(doacao, solicitacao, agora));
+                    .filter(solicitacao -> criarSeNova(doacao, solicitacao, agora))
+                    .forEach(solicitacao -> notificacoes.avisarCombinacoes(solicitacao, List.of(doacao)));
         } catch (DataAccessException e) {
             log.warn("Não foi possível gerar combinações para a doação {}", doacao.getId(), e);
         }
     }
 
-    /** Sugere ao pedido as doações disponíveis compatíveis. */
+    /** Sugere ao pedido as doações disponíveis compatíveis, com um aviso só para todas as novas. */
     public void paraSolicitacao(Solicitacao solicitacao) {
         try {
             List<Doacao> candidatas = doacoes.findBySituacaoAndCategoriaId(
                     SituacaoDoacao.DISPONIVEL, solicitacao.getCategoriaId());
             Instant agora = Instant.now(relogio);
-            candidatas.stream()
+            List<Doacao> novas = candidatas.stream()
                     .filter(doacao -> regras.compativeis(doacao, solicitacao))
-                    .forEach(doacao -> criarSeNova(doacao, solicitacao, agora));
+                    .filter(doacao -> criarSeNova(doacao, solicitacao, agora))
+                    .toList();
+            notificacoes.avisarCombinacoes(solicitacao, novas);
         } catch (DataAccessException e) {
             log.warn("Não foi possível gerar combinações para o pedido {}", solicitacao.getId(), e);
         }
     }
 
-    private void criarSeNova(Doacao doacao, Solicitacao solicitacao, Instant agora) {
+    /** Só a combinação criada agora gera aviso. */
+    private boolean criarSeNova(Doacao doacao, Solicitacao solicitacao, Instant agora) {
         if (combinacoes.existsByDoacaoIdAndSolicitacaoId(doacao.getId(), solicitacao.getId())) {
-            return;
+            return false;
         }
         try {
             combinacoes.save(new Combinacao(doacao.getId(), solicitacao.getId(), agora));
+            return true;
         } catch (DuplicateKeyException e) {
             log.debug("Combinação já criada por outra requisição: {} e {}", doacao.getId(), solicitacao.getId());
+            return false;
         }
     }
 }
