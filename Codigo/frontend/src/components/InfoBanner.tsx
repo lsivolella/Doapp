@@ -2,12 +2,14 @@ import clsx from 'clsx';
 import { Bell } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-type Tone = 'neutral' | 'highlight' | 'danger';
+type Tone = 'neutral' | 'highlight' | 'danger' | 'safe';
 
 const TONES: Record<Tone, string> = {
-    highlight: 'bg-highlight/20',
-    neutral: 'bg-border/5',
-    danger: 'bg-danger/10 text-danger',
+    highlight: 'bg-highlight-soft',
+    neutral: 'bg-surface-soft',
+    danger: 'bg-danger-soft text-danger',
+    /** Avisos de segurança e privacidade. */
+    safe: 'bg-sage-soft',
 };
 
 interface InfoBannerProps {
@@ -29,7 +31,7 @@ interface InfoBannerProps {
 /** Caixa de informação com ícone, título e conteúdo: dicas, avisos, privacidade e pendências de formulário. */
 function InfoBanner({ title, icon, tone = 'highlight', role, className, items, bullets = false, children }: InfoBannerProps) {
     return (
-        <div role={role} className={clsx('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-xl p-4', TONES[tone], className)}>
+        <div role={role} className={clsx('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-card p-4', TONES[tone], className)}>
             <span className='mt-0.5 shrink-0' aria-hidden>
                 {icon ?? <Bell size={18} />}
             </span>
