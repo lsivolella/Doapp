@@ -1,17 +1,21 @@
 import clsx from 'clsx';
-import { Bell, LoaderCircle, MessageCircle, Sparkles, type LucideIcon } from 'lucide-react';
+import { Bell, HandHelping, LoaderCircle, MessageCircle, Sparkles, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import PageHeader from '@/components/PageHeader';
+import Button from '@/components/Button/Button';
+import RotuloNumerado from '@/components/RotuloNumerado';
+import { agrupar, quando, rotuloDaAcao } from '@/features/notificacoes/formatos';
 import { useNaoLidas } from '@/features/notificacoes/useNaoLidas';
 import { ApiError } from '@/services/api';
 import { listarNotificacoes, marcarComoLida, marcarTodasComoLidas } from '@/services/notificacoes';
 import type { Notificacao, TipoNotificacao } from '@/types/notificacao';
 
-const ICONES: Record<TipoNotificacao, LucideIcon> = { COMBINACAO: Sparkles, MENSAGEM: MessageCircle, STATUS: Bell };
-
-const FORMATO = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const ICONES: Record<TipoNotificacao, { Icone: LucideIcon; cores: string }> = {
+    STATUS: { Icone: HandHelping, cores: 'bg-accent-soft text-accent' },
+    MENSAGEM: { Icone: MessageCircle, cores: 'bg-sage-soft text-sage' },
+    COMBINACAO: { Icone: Sparkles, cores: 'bg-highlight-soft text-highlight' },
+};
 
 function Notificacoes() {
     const navigate = useNavigate();
@@ -51,16 +55,18 @@ function Notificacoes() {
     }
 
     return (
-        <div className='flex flex-col gap-8'>
-            <PageHeader
-                title='Notificações'
-                subtitle='Novidades sobre suas doações e pedidos.'
-                actions={temNaoLidas && (
-                    <button type='button' onClick={lerTodas} className='text-label font-bold text-accent hover:underline'>
-                        Marcar todas como lidas
+        <div className='mx-auto flex max-w-4xl flex-col gap-7 pb-8'>
+            <header className='flex flex-wrap items-end justify-between gap-4'>
+                <div className='flex flex-col gap-3'>
+                    <RotuloNumerado>Novidades</RotuloNumerado>
+                    <h1 className='text-title-1 md:text-display'>Notifica<strong>ções</strong></h1>
+                </div>
+                {temNaoLidas && (
+                    <button type='button' onClick={lerTodas} className='text-label text-accent hover:underline'>
+                        Marcar tudo como lido
                     </button>
                 )}
-            />
+            </header>
 
             {!notificacoes && !erro && (
                 <p role='status' className='flex items-center gap-2 py-8 text-body text-muted'>
@@ -68,47 +74,68 @@ function Notificacoes() {
                     Carregando…
                 </p>
             )}
-            {erro && <p role='alert' className='rounded-xl bg-danger/10 p-4 text-body text-danger'>{erro}</p>}
+            {erro && <p role='alert' className='rounded-card bg-danger-soft p-4 text-body text-danger'>{erro}</p>}
 
-            {notificacoes?.length === 0 && <p className='py-8 text-body text-muted'>Você ainda não tem notificações.</p>}
-
-            {notificacoes && notificacoes.length > 0 && (
-                <ul className='flex flex-col gap-3'>
-                    {notificacoes.map((notificacao) => {
-                        const Icone = ICONES[notificacao.tipo] ?? Bell;
-                        return (
-                            <li key={notificacao.id}>
-                                <button
-                                    type='button'
-                                    onClick={() => abrir(notificacao)}
-                                    className={clsx(
-                                        'flex w-full items-start gap-3 rounded-2xl border p-4 text-left',
-                                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                                        notificacao.lida ? 'border-border/15 bg-surface hover:bg-background' : 'border-accent bg-accent/10',
-                                    )}
-                                >
-                                    {notificacao.fotoUrl
-                                        ? <img src={notificacao.fotoUrl} alt='' className='size-12 shrink-0 rounded-lg bg-border/5 object-cover' />
-                                        : (
-                                            <span aria-hidden className='grid size-12 shrink-0 place-items-center rounded-lg bg-background'>
-                                                <Icone size={20} className={clsx(!notificacao.lida && 'text-accent')} />
-                                            </span>
-                                        )}
-                                    <span className='flex flex-1 flex-col gap-1'>
-                                        {!notificacao.lida && <span className='sr-only'>Não lida:</span>}
-                                        <span className={clsx('text-body leading-snug', !notificacao.lida && 'font-bold')}>{notificacao.mensagem}</span>
-                                        <time dateTime={notificacao.dataHora} className='text-caption text-muted'>
-                                            {FORMATO.format(new Date(notificacao.dataHora))}
-                                        </time>
-                                    </span>
-                                    {!notificacao.lida && <span aria-hidden className='mt-1.5 size-2.5 shrink-0 rounded-full bg-accent' />}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ul>
+            {notificacoes?.length === 0 && (
+                <section className='flex flex-col items-center gap-4 rounded-painel bg-surface px-6 py-12 text-center shadow-card'>
+                    <span aria-hidden className='grid size-20 place-items-center rounded-3xl bg-highlight-soft text-highlight'>
+                        <Bell size={36} />
+                    </span>
+                    <h2 className='text-title-2'>Nada por aqui ainda</h2>
+                    <p className='max-w-sm text-body-l text-muted'>Você ainda não tem notificações.</p>
+                </section>
             )}
+
+            {notificacoes && notificacoes.length > 0 && agrupar(notificacoes).map(([grupo, lista]) => (
+                <section key={grupo} aria-label={grupo} className='flex flex-col gap-5'>
+                    <h2 className='text-eyebrow text-muted'>{grupo}</h2>
+                    <ul className='flex flex-col gap-5'>
+                        {lista.map((notificacao) => (
+                            <CartaoNotificacao key={notificacao.id} notificacao={notificacao} aoAbrir={() => abrir(notificacao)} />
+                        ))}
+                    </ul>
+                </section>
+            ))}
         </div>
+    );
+}
+
+function CartaoNotificacao({ notificacao, aoAbrir }: { notificacao: Notificacao; aoAbrir: () => void }) {
+    const { Icone, cores } = ICONES[notificacao.tipo] ?? ICONES.STATUS;
+    const naoLida = !notificacao.lida;
+    const acao = rotuloDaAcao(notificacao);
+
+    return (
+        <li
+            className={clsx(
+                'flex flex-col gap-4 rounded-card p-5 sm:flex-row sm:items-center',
+                naoLida ? 'bg-surface' : 'border border-line bg-background',
+            )}
+        >
+            <div className='flex min-w-0 flex-1 items-center gap-4'>
+                <span aria-hidden className={clsx('grid size-13 shrink-0 place-items-center rounded-full', cores)}>
+                    <Icone size={22} />
+                </span>
+                <div className='flex min-w-0 flex-1 flex-col gap-1'>
+                    <p className='text-card-title'>
+                        {naoLida && <span className='sr-only'>Não lida: </span>}
+                        {notificacao.titulo ?? notificacao.mensagem}
+                    </p>
+                    {notificacao.titulo && <p className='text-body text-muted'>{notificacao.mensagem}</p>}
+                </div>
+                <time
+                    dateTime={notificacao.dataHora}
+                    className={clsx('shrink-0 self-start text-caption sm:self-center', naoLida ? 'text-accent' : 'text-faint')}
+                >
+                    {quando(notificacao.dataHora)}
+                </time>
+            </div>
+            {acao && (
+                <Button variant={naoLida ? 'primary' : 'secondary'} onClick={aoAbrir} className='shrink-0 max-sm:w-full'>
+                    {acao}
+                </Button>
+            )}
+        </li>
     );
 }
 

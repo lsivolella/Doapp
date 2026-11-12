@@ -16,10 +16,11 @@ function notificacao(campos: Partial<Notificacao> = {}): Notificacao {
     return {
         id: 'n1',
         tipo: 'STATUS',
-        mensagem: 'Seu pedido de “Cachecol” foi confirmado!',
+        titulo: 'Seu pedido de “Cachecol” foi confirmado',
+        mensagem: 'Agora é só combinar a entrega.',
         link: '/reservas/r1',
         fotoUrl: null,
-        dataHora: '2026-11-06T12:00:00Z',
+        dataHora: new Date().toISOString(),
         lida: false,
         ...campos,
     };
@@ -37,74 +38,81 @@ function abrir() {
     render(<RouterProvider router={router} />);
     return router;
 }
-
 describe('Notificacoes', () => {
     beforeEach(() => {
         vi.resetAllMocks();
     });
 
-    it('destaca as não lidas', async () => {
+    it('mostra título e texto, e destaca as não lidas', async () => {
         servico.listarNotificacoes.mockResolvedValue([
             notificacao(),
-            notificacao({ id: 'n2', mensagem: 'Alguém pediu “Casaco”.', lida: true }),
+            notificacao({ id: 'n2', titulo: 'Alguém pediu “Casaco”', mensagem: 'Responda logo.', link: '/doacoes/d1', lida: true }),
         ]);
         abrir();
 
-        expect(await screen.findByRole('button', { name: /Não lida:\s*Seu pedido/ })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: /^Alguém pediu/ })).toBeInTheDocument();
+        expect((await screen.findByText(/Não lida:/)).parentElement).toHaveTextContent('Não lida: Seu pedido de “Cachecol” foi confirmado');
+        expect(screen.getByText('Agora é só combinar a entrega.')).toBeInTheDocument();
+        expect(screen.getByText('Alguém pediu “Casaco”')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ver pedido' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ver doação' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Hoje' })).toBeInTheDocument();
+    });
+
+    it('aviso antigo sem título mostra a mensagem como título', async () => {
+        servico.listarNotificacoes.mockResolvedValue([notificacao({ titulo: null, mensagem: 'Seu pedido foi confirmado!' })]);
+        abrir();
+
+        expect(await screen.findByText(/Seu pedido foi confirmado!/)).toBeInTheDocument();
+    });
+
+    it('separa as notificações de hoje das da semana', async () => {
+        const tresDiasAtras = new Date(Date.now() - 3 * 86_400_000).toISOString();
+        servico.listarNotificacoes.mockResolvedValue([notificacao(), notificacao({ id: 'n2', dataHora: tresDiasAtras })]);
+        abrir();
+
+        expect(await screen.findByRole('heading', { name: 'Hoje' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Esta semana' })).toBeInTheDocument();
     });
 
     it('sugestão de doação tem ícone próprio e leva ao pedido', async () => {
         servico.listarNotificacoes.mockResolvedValue([notificacao({
             tipo: 'COMBINACAO',
-            mensagem: 'Encontramos “Cachecol” para o seu pedido “Roupas de frio”.',
+            titulo: 'Uma doação combina com seu pedido',
+            mensagem: '“Cachecol” combina com “Roupas de frio”.',
             link: '/pedidos/s1',
         })]);
         servico.marcarComoLida.mockResolvedValue(notificacao({ lida: true }));
         abrir();
 
-        const botao = await screen.findByRole('button', { name: /Encontramos/ });
-        expect(botao.querySelector('.lucide-sparkles')).not.toBeNull();
-        await userEvent.click(botao);
+        const cartao = (await screen.findByText(/Uma doação combina/)).closest('li')!;
+        expect(cartao.querySelector('.lucide-sparkles')).not.toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Ver sugestão' }));
 
         expect(await screen.findByText('Sugestões do pedido')).toBeInTheDocument();
     });
 
-    it('abrir uma notificação a marca como lida e leva ao item', async () => {
+    it('a ação marca a notificação como lida e leva ao item', async () => {
         servico.listarNotificacoes.mockResolvedValue([notificacao()]);
         servico.marcarComoLida.mockResolvedValue(notificacao({ lida: true }));
         const router = abrir();
 
-        await userEvent.click(await screen.findByRole('button', { name: /Seu pedido/ }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Ver pedido' }));
 
         expect(servico.marcarComoLida).toHaveBeenCalledWith('n1');
         expect(await screen.findByText('Tela do pedido')).toBeInTheDocument();
         expect(router.state.location.pathname).toBe('/reservas/r1');
     });
 
-    it('marca todas como lidas', async () => {
+    it('marca tudo como lido', async () => {
         servico.listarNotificacoes.mockResolvedValue([notificacao(), notificacao({ id: 'n2' })]);
         servico.marcarTodasComoLidas.mockResolvedValue(undefined);
         abrir();
 
-        await userEvent.click(await screen.findByRole('button', { name: 'Marcar todas como lidas' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Marcar tudo como lido' }));
 
         expect(servico.marcarTodasComoLidas).toHaveBeenCalledOnce();
-        expect(screen.queryByText('Não lida:')).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Marcar todas como lidas' })).not.toBeInTheDocument();
-    });
-
-    it('mostra a foto do item quando a notificação tem uma', async () => {
-        servico.listarNotificacoes.mockResolvedValue([
-            notificacao({ fotoUrl: '/api/fotos/d1/f1.jpg' }),
-            notificacao({ id: 'n2', fotoUrl: null }),
-        ]);
-        abrir();
-
-        await screen.findAllByRole('button', { name: /Seu pedido/ });
-        const fotos = document.querySelectorAll('img');
-        expect(fotos).toHaveLength(1);
-        expect(fotos[0]).toHaveAttribute('src', '/api/fotos/d1/f1.jpg');
+        expect(screen.queryByText(/Não lida:/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Marcar tudo como lido' })).not.toBeInTheDocument();
     });
 
     it('sem notificações mostra uma mensagem', async () => {
