@@ -49,9 +49,9 @@ describe('AppHeader', () => {
         expect(screen.getByRole('search', { name: 'Doações e pedidos' })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Notificações' })).not.toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
-        expect(screen.getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute('href', '/criar-conta');
-        expect(screen.getByRole('link', { name: 'Dicas de segurança' })).toHaveAttribute('href', '/dicas-de-seguranca');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute('href', '/criar-conta');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Dicas de segurança' })).toHaveAttribute('href', '/dicas-de-seguranca');
     });
 
     it('para quem entrou, mostra a navegação e os atalhos, marcando a página atual', async () => {
