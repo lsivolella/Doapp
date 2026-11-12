@@ -3,8 +3,9 @@ package br.pucminas.doapp.dto;
 import java.util.Locale;
 
 import br.pucminas.doapp.model.TipoConta;
-import jakarta.validation.constraints.Email;
+import br.pucminas.doapp.model.TipoInstituicao;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -44,7 +45,7 @@ public record CadastroRequisicao(
         @Size(max = 72, message = "Use no máximo 72 caracteres.")
         String senha,
 
-        br.pucminas.doapp.model.TipoInstituicao tipoInstituicao,
+        TipoInstituicao tipoInstituicao,
         String responsavel,
         String cnpj) {
 

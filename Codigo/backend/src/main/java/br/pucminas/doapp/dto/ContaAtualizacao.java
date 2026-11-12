@@ -1,10 +1,12 @@
 package br.pucminas.doapp.dto;
 
+import java.util.Locale;
+
 import br.pucminas.doapp.model.TipoInstituicao;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.AssertTrue;
 
 public record ContaAtualizacao(
         @NotBlank(message = "Informe seu nome.")
@@ -36,13 +38,13 @@ public record ContaAtualizacao(
         telefone = telefone == null ? null : telefone.replaceAll("\\D", "");
         bairro = CadastroRequisicao.aparar(bairro);
         cidade = CadastroRequisicao.aparar(cidade);
-        uf = uf == null ? null : uf.strip().toUpperCase(java.util.Locale.ROOT);
+        uf = uf == null ? null : uf.strip().toUpperCase(Locale.ROOT);
         responsavel = CadastroRequisicao.aparar(responsavel);
         cnpj = CadastroRequisicao.aparar(cnpj);
     }
 
     @AssertTrue(message = "Informe o tipo de instituição e o responsável.")
     public boolean dadosDaInstituicaoValidos() {
-        return tipoInstituicao == null || (tipoInstituicao != null && responsavel != null && !responsavel.isBlank());
+        return tipoInstituicao == null || (responsavel != null && !responsavel.isBlank());
     }
 }

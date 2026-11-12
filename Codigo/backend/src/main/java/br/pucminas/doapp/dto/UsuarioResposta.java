@@ -1,5 +1,6 @@
 package br.pucminas.doapp.dto;
 
+import br.pucminas.doapp.model.InstituicaoDados;
 import br.pucminas.doapp.model.LocalizacaoConta;
 import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
@@ -11,7 +12,7 @@ public record UsuarioResposta(
         String email,
         String telefone,
         LocalizacaoConta localizacao,
-        br.pucminas.doapp.model.InstituicaoDados instituicao) {
+        InstituicaoDados instituicao) {
 
     public UsuarioResposta(String id, TipoConta tipo, String nome, String email, String telefone,
             LocalizacaoConta localizacao) {
