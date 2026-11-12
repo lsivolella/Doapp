@@ -4,7 +4,14 @@ import { ApiError } from '@/services/api';
 import { buscarDoacoes } from '@/services/doacoes';
 import { buscarSolicitacoes } from '@/services/solicitacoes';
 import type { Doacao } from '@/types/doacao';
-import type { Solicitacao } from '@/types/solicitacao';
+import type { Solicitacao, Urgencia } from '@/types/solicitacao';
+
+export type FiltrosBusca = {
+  termo: string;
+  categoriaId: string;
+  cidade: string;
+  urgencia: Urgencia | null;
+};
 
 export type ResultadoBusca = {
   doacoes: Doacao[];
@@ -15,21 +22,31 @@ export type ResultadoBusca = {
 
 const VAZIO: ResultadoBusca = { doacoes: [], solicitacoes: [], carregando: false, erro: null };
 
+function temBusca(filtros: FiltrosBusca) {
+  return Boolean(filtros.termo || filtros.categoriaId || filtros.cidade || filtros.urgencia);
+}
+
 /**
- * Busca doações e pedidos para o termo informado. Sem termo, não chama a API e
- * devolve o estado vazio. Segue o mesmo padrão dos hooks de listagem: o estado
- * só muda dentro das callbacks assíncronas.
+ * Busca doações e pedidos para os filtros informados. A urgência só vale para
+ * pedidos. Sem nenhum filtro, não chama a API. Segue o padrão dos hooks de
+ * listagem: o estado só muda dentro das callbacks assíncronas.
  */
-export function useBusca(termo: string): ResultadoBusca {
+export function useBusca(filtros: FiltrosBusca): ResultadoBusca {
   const [estado, setEstado] = useState<ResultadoBusca>(
-    termo ? { ...VAZIO, carregando: true } : VAZIO,
+    temBusca(filtros) ? { ...VAZIO, carregando: true } : VAZIO,
   );
 
+  const { termo, categoriaId, cidade, urgencia } = filtros;
+
   useEffect(() => {
-    if (!termo) return;
+    if (!temBusca({ termo, categoriaId, cidade, urgencia })) return;
 
     let ativo = true;
-    Promise.all([buscarDoacoes({ q: termo }), buscarSolicitacoes({ q: termo })])
+    const comuns = { q: termo, categoriaId, cidade };
+    Promise.all([
+      buscarDoacoes(comuns),
+      buscarSolicitacoes({ ...comuns, urgencia: urgencia ?? undefined }),
+    ])
       .then(([doacoes, solicitacoes]) => {
         if (ativo) setEstado({ doacoes, solicitacoes, carregando: false, erro: null });
       })
@@ -42,7 +59,7 @@ export function useBusca(termo: string): ResultadoBusca {
     return () => {
       ativo = false;
     };
-  }, [termo]);
+  }, [termo, categoriaId, cidade, urgencia]);
 
   return estado;
 }

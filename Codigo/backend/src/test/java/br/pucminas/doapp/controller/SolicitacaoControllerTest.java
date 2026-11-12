@@ -190,6 +190,28 @@ class SolicitacaoControllerTest {
     }
 
     @Test
+    void buscarCombinaTextoCategoriaCidadeEUrgencia() throws Exception {
+        var filtro = new SolicitacaoFiltro("fraldas", "cat-bebe", "Belo Horizonte", Urgencia.ALTA);
+        when(service.buscar(filtro, 20)).thenReturn(List.of(resposta("s1", SituacaoSolicitacao.ABERTA)));
+
+        mvc.perform(get("/api/solicitacoes/buscar")
+                        .param("q", "fraldas")
+                        .param("categoriaId", "cat-bebe")
+                        .param("cidade", "Belo Horizonte")
+                        .param("urgencia", "ALTA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("s1"));
+
+        verify(service).buscar(filtro, 20);
+    }
+
+    @Test
+    void buscarComUrgenciaInvalidaDevolve400() throws Exception {
+        mvc.perform(get("/api/solicitacoes/buscar").param("urgencia", "AGORA"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void buscarSemLoginEhPermitido() throws Exception {
         when(service.buscar(any(), eq(20))).thenReturn(List.of());
 

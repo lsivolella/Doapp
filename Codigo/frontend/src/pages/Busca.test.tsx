@@ -11,6 +11,13 @@ import Busca from './Busca';
 
 vi.mock('@/services/doacoes');
 vi.mock('@/services/solicitacoes');
+vi.mock('@/hooks/useCategorias', () => ({
+    useCategorias: () => ({
+        categorias: [{ id: 'cat-moveis', nome: 'Móveis' }],
+        carregando: false,
+        erro: null,
+    }),
+}));
 
 const doacoes = vi.mocked(servicoDoacoes);
 const solicitacoes = vi.mocked(servicoSolicitacoes);
@@ -41,7 +48,7 @@ describe('Busca', () => {
         vi.resetAllMocks();
     });
 
-    it('sem termo, não busca e mostra a dica', () => {
+    it('sem filtros, não busca e mostra a dica', () => {
         abrir('/buscar');
 
         expect(screen.getByRole('heading', { name: 'Pesquisar' })).toBeInTheDocument();
@@ -57,8 +64,37 @@ describe('Busca', () => {
 
         expect(await screen.findByText('Cadeira de escritório')).toBeInTheDocument();
         expect(screen.getByText('Preciso de uma cadeira')).toBeInTheDocument();
-        expect(doacoes.buscarDoacoes).toHaveBeenCalledWith({ q: 'cadeira' });
-        expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalledWith({ q: 'cadeira' });
+        expect(doacoes.buscarDoacoes).toHaveBeenCalledWith({ q: 'cadeira', categoriaId: '', cidade: '' });
+        expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalledWith({
+            q: 'cadeira', categoriaId: '', cidade: '', urgencia: undefined,
+        });
+    });
+
+    it('combina texto, categoria, cidade e urgência nos filtros', async () => {
+        doacoes.buscarDoacoes.mockResolvedValue([]);
+        solicitacoes.buscarSolicitacoes.mockResolvedValue([solicitacao('s1', 'Fraldas P')]);
+
+        abrir('/buscar?q=fralda&categoria=cat-moveis&cidade=Belo%20Horizonte&urgencia=ALTA');
+
+        expect(await screen.findByText('Fraldas P')).toBeInTheDocument();
+        expect(doacoes.buscarDoacoes).toHaveBeenCalledWith({
+            q: 'fralda', categoriaId: 'cat-moveis', cidade: 'Belo Horizonte',
+        });
+        expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalledWith({
+            q: 'fralda', categoriaId: 'cat-moveis', cidade: 'Belo Horizonte', urgencia: 'ALTA',
+        });
+    });
+
+    it('urgência inválida na URL é ignorada', async () => {
+        doacoes.buscarDoacoes.mockResolvedValue([]);
+        solicitacoes.buscarSolicitacoes.mockResolvedValue([]);
+
+        abrir('/buscar?urgencia=AGORA');
+
+        await vi.waitFor(() => expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalled());
+        expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalledWith({
+            q: '', categoriaId: '', cidade: '', urgencia: undefined,
+        });
     });
 
     it('sem resultados, mostra a mensagem de vazio', async () => {
@@ -67,6 +103,6 @@ describe('Busca', () => {
 
         abrir('/buscar?q=xyz');
 
-        expect(await screen.findByText(/Nada encontrado para/)).toBeInTheDocument();
+        expect(await screen.findByText(/Nada encontrado/)).toBeInTheDocument();
     });
 });

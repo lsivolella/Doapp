@@ -49,8 +49,10 @@ public class DoacaoController {
     @GetMapping("/buscar")
     public List<DoacaoResposta> buscar(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String categoriaId,
+            @RequestParam(required = false) String cidade,
             @RequestParam(defaultValue = "20") int limite) {
-        return service.buscar(DoacaoFiltro.porTexto(q), Math.clamp(limite, 1, 100));
+        return service.buscar(new DoacaoFiltro(q, categoriaId, cidade), Math.clamp(limite, 1, 100));
     }
 
     @GetMapping("/minhas")

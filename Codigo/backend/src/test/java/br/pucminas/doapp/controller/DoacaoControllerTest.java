@@ -165,6 +165,21 @@ class DoacaoControllerTest {
     }
 
     @Test
+    void buscarCombinaTextoCategoriaECidade() throws Exception {
+        when(service.buscar(new DoacaoFiltro("cadeira", "cat-moveis", "Belo Horizonte"), 20))
+                .thenReturn(List.of(resposta("d1")));
+
+        mvc.perform(get("/api/doacoes/buscar")
+                        .param("q", "cadeira")
+                        .param("categoriaId", "cat-moveis")
+                        .param("cidade", "Belo Horizonte"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("d1"));
+
+        verify(service).buscar(new DoacaoFiltro("cadeira", "cat-moveis", "Belo Horizonte"), 20);
+    }
+
+    @Test
     void buscarSemLoginEhPermitido() throws Exception {
         when(service.buscar(any(), eq(20))).thenReturn(List.of());
 
