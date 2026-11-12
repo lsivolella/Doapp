@@ -45,7 +45,7 @@ describe('AppHeader', () => {
     it('para visitantes, mostra o logo, a busca e os links para entrar e criar conta', () => {
         abrir();
 
-        expect(screen.getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
+        expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
         expect(screen.getByRole('search', { name: 'Doações e pedidos' })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Notificações' })).not.toBeInTheDocument();
