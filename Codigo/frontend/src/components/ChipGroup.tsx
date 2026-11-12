@@ -9,14 +9,12 @@ interface ChipGroupProps {
     legend: string;
     hint?: string;
     error?: string;
-    /** Nome do grupo de radios. */
     name: string;
     options: ChipOption[];
     value?: string | null;
     onChange: (value: string) => void;
 }
 
-/** Escolha única em forma de chips. Usa radios nativos, então funciona com as setas do teclado. */
 function ChipGroup({ legend, hint, error, name, options, value, onChange }: ChipGroupProps) {
     return (
         <FieldGroup legend={legend} hint={hint} error={error} className='flex flex-wrap gap-2'>

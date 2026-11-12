@@ -8,7 +8,6 @@ interface PreviaAnuncioProps {
     legenda?: string;
 }
 
-/** Cartão do anúncio montado com o que já foi preenchido. */
 function PreviaAnuncio({ titulo = 'Pré-visualização do anúncio', legenda }: PreviaAnuncioProps) {
     const { estado, categoriaEscolhida } = useCadastroDoacao();
     const { formulario } = estado;

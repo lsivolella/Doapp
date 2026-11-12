@@ -8,12 +8,6 @@ import br.pucminas.doapp.model.Condicao;
 import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Localizacao;
 
-/**
- * Estado completo do rascunho enviado pelo assistente de cadastro. Todos os campos são opcionais: o que vier vazio
- * fica vazio no rascunho. Os limites são conferidos pelo serviço, com os valores do {@code application.yml}.
- *
- * @param ordemFotos ids das fotos já enviadas, na ordem desejada (a primeira é a capa); {@code null} mantém a ordem
- */
 public record DoacaoRascunhoRequisicao(
         String titulo,
         String descricao,

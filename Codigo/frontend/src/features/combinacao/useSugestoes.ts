@@ -6,7 +6,6 @@ import type { Combinacao } from '@/types/combinacao';
 
 type Resultado = { chave: string; sugestoes: Combinacao[]; erro: string | null };
 
-/** Sugestões vindas da API (GET /api/combinacoes); `remover` tira da lista a que acabou de ser respondida. */
 export function useSugestoes(solicitacaoId?: string) {
   const chave = solicitacaoId ?? '';
   const [resultado, setResultado] = useState<Resultado | null>(null);

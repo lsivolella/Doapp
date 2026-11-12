@@ -8,27 +8,20 @@ const TONES: Record<Tone, string> = {
     highlight: 'bg-highlight-soft',
     neutral: 'bg-surface-soft',
     danger: 'bg-danger-soft text-danger',
-    /** Avisos de segurança e privacidade. */
     safe: 'bg-sage-soft',
 };
 
 interface InfoBannerProps {
     title?: string;
-    /** Ícone à esquerda; o padrão é o sino. */
     icon?: ReactNode;
     tone?: Tone;
-    /** Use `alert` para avisos que precisam ser anunciados na hora, como erros. */
     role?: 'alert' | 'status';
     className?: string;
-    /** Itens do aviso, um por linha, alinhados ao título. */
     items?: ReactNode[];
-    /** Mostra um marcador (bolinha) antes de cada item. Por padrão, os itens aparecem sem marcador. */
     bullets?: boolean;
-    /** Texto livre, no lugar de `items`. */
     children?: ReactNode;
 }
 
-/** Caixa de informação com ícone, título e conteúdo: dicas, avisos, privacidade e pendências de formulário. */
 function InfoBanner({ title, icon, tone = 'highlight', role, className, items, bullets = false, children }: InfoBannerProps) {
     return (
         <div role={role} className={clsx('grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-card p-4', TONES[tone], className)}>

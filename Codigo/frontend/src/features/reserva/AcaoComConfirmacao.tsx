@@ -12,12 +12,10 @@ interface AcaoComConfirmacaoProps {
     titulo: string;
     descricao: ReactNode;
     rotuloConfirmar: string;
-    /** Chama a API; devolve o pedido já atualizado. */
     executar: () => Promise<Reserva>;
     aoConcluir: (reserva: Reserva) => void;
 }
 
-/** Botão que pede confirmação antes de uma ação do ciclo da reserva (confirmar, desfazer, cancelar, receber). */
 function AcaoComConfirmacao({ rotulo, variant = 'primary', titulo, descricao, rotuloConfirmar, executar, aoConcluir }: AcaoComConfirmacaoProps) {
     const [aberto, setAberto] = useState(false);
     const [executando, setExecutando] = useState(false);

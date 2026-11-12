@@ -48,13 +48,10 @@ const TEXTOS = {
 interface FormularioSolicitacaoProps {
     modo: 'cadastro' | 'edicao';
     inicial: Formulario;
-    /** Para onde vão o "voltar" e o "Cancelar" do cabeçalho. */
     saidaPara: string;
-    /** Salva o pedido; a foto vai à parte porque só pode ser enviada depois que o pedido existe. */
     aoEnviar: (dados: SolicitacaoRequisicao, foto: FotoFormulario | null) => Promise<void>;
 }
 
-/** Assistente em 3 etapas para cadastrar ou editar um pedido. Confere cada etapa antes de avançar. */
 function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: FormularioSolicitacaoProps) {
     const textos = TEXTOS[modo];
     const nomesEtapas = ['Título e descrição', 'Categoria e urgência', textos.ultimaEtapa];
@@ -81,7 +78,6 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
         setErros((atuais) => ({ ...atuais, [campo]: undefined }));
     }
 
-    /** Troca de etapa e leva o foco ao título dela, para quem usa teclado ou leitor de tela saber onde está. */
     function irPara(nova: number, novoAviso: string | null = null) {
         setEtapa(nova);
         setEtapaMaxima((maxima) => Math.max(maxima, nova));

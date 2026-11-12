@@ -12,6 +12,5 @@ public interface CombinacaoRepository extends MongoRepository<Combinacao, String
 
     boolean existsByDoacaoIdAndSolicitacaoId(String doacaoId, String solicitacaoId);
 
-    /** Combinações de um conjunto de pedidos numa situação. */
     List<Combinacao> findBySolicitacaoIdInAndSituacao(Collection<String> solicitacaoIds, SituacaoCombinacao situacao);
 }

@@ -11,7 +11,6 @@ import AutenticacaoProvider from './features/autenticacao/AutenticacaoProvider.t
 import './global.css';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
 
-// Roteador de dados: necessário para o useBlocker (aviso ao sair do cadastro). As rotas continuam em JSX no App.
 const router = createBrowserRouter([{ path: '*', element: <App /> }]);
 
 createRoot(document.getElementById('root')!).render(

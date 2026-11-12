@@ -9,7 +9,6 @@ import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.Solicitacao;
 
-/** Decide se uma doação atende a um pedido: mesma categoria e mesma cidade, entre pessoas diferentes. */
 @Component
 public class RegrasCombinacao {
 
@@ -27,7 +26,6 @@ public class RegrasCombinacao {
                 && normalizar(a.cidade()).equals(normalizar(b.cidade()));
     }
 
-    /** A cidade é digitada à mão: "São Paulo" e "sao paulo " são a mesma. */
     private static String normalizar(String cidade) {
         return Normalizer.normalize(cidade.strip(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")

@@ -16,7 +16,6 @@ interface SeloProps {
     className?: string;
 }
 
-/** Selo de situação em mono e maiúsculas, com um ponto colorido (ex.: DISPONÍVEL, URGENTE). */
 function Selo({ tom, children, className }: SeloProps) {
     const { fundo, ponto } = TONS[tom];
 

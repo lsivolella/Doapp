@@ -15,7 +15,6 @@ import br.pucminas.doapp.dto.CombinacaoResposta;
 import br.pucminas.doapp.dto.ReservaResposta;
 import br.pucminas.doapp.service.CombinacaoService;
 
-/** Sugestões de doações para o receptor. Todas as rotas exigem login. */
 @RestController
 @RequestMapping("/api/combinacoes")
 public class CombinacaoController {
@@ -26,13 +25,11 @@ public class CombinacaoController {
         this.service = service;
     }
 
-    /** Sugestões do usuário logado, urgentes primeiro; {@code solicitacaoId} restringe a um pedido dele. */
     @GetMapping
     public List<CombinacaoResposta> listar(@RequestParam(required = false) String solicitacaoId) {
         return service.listar(solicitacaoId);
     }
 
-    /** Aceitar cria o pedido de reserva da doação e o devolve. */
     @PostMapping("/{id}/aceitar")
     public ReservaResposta aceitar(@PathVariable String id) {
         return service.aceitar(id);

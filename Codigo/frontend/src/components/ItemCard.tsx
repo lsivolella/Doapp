@@ -6,16 +6,12 @@ interface ItemCardProps {
     title?: string;
     description?: string;
     photoUrl?: string;
-    /** Chips abaixo da descrição, como categoria, condição ou entrega. */
     chips?: string[];
     location?: string;
-    /** Quando informado, mostra o contador de curtidas. Fica oculto na pré-visualização do cadastro. */
     likes?: number;
-    /** Selo sobre a foto, como "Reservada", quando o item não está mais disponível. */
     status?: string;
 }
 
-/** Cartão de um item doado, como aparece para outras pessoas. Também serve de pré-visualização no cadastro. */
 function ItemCard({ title, description, photoUrl, chips = [], location, likes, status }: ItemCardProps) {
     return (
         <article className='flex flex-col gap-3'>

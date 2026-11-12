@@ -4,13 +4,8 @@ import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/types/solic
 
 const { tituloMinimo, tituloMaximo, descricaoMaximo, localMaximo, fotos } = SOLICITACAO;
 
-/**
- * Foto de referência no formulário: uma já salva no pedido (com `id`) ou uma escolhida agora (com `arquivo`),
- * que só é enviada depois que o pedido é salvo. `url` serve para a prévia.
- */
 export type FotoFormulario = { id?: string; arquivo?: File; url: string };
 
-/** Estado do formulário de pedido, como vem dos inputs. */
 export type Formulario = {
   titulo: string;
   descricao: string;
@@ -37,10 +32,8 @@ export const FORMULARIO_VAZIO: Formulario = {
   cidade: '',
 };
 
-/** Campos conferidos em cada etapa do assistente; a última só revisa. */
 const CAMPOS_POR_ETAPA: CampoFormulario[][] = [['titulo', 'descricao', 'foto'], ['categoriaId', 'urgencia', 'bairro', 'cidade'], []];
 
-/** Nome do campo na API (formato dos erros padronizados) para o campo do formulário. */
 const CAMPOS_DA_API: Record<string, CampoFormulario> = {
   titulo: 'titulo',
   descricao: 'descricao',
@@ -64,7 +57,6 @@ export function formularioDe(solicitacao: Solicitacao): Formulario {
   };
 }
 
-/** Nome de cada campo como aparece na lista de pendências perto do botão de envio. */
 const ROTULOS: Record<CampoFormulario, string> = {
   titulo: 'Título',
   descricao: 'Descrição',
@@ -75,7 +67,6 @@ const ROTULOS: Record<CampoFormulario, string> = {
   cidade: 'Cidade',
 };
 
-/** Mesmas regras do back-end: título, categoria, urgência, bairro e cidade são obrigatórios; descrição e foto não. */
 export function validar(formulario: Formulario): Erros {
   const erros: Erros = {};
   const titulo = formulario.titulo.trim();
@@ -87,7 +78,6 @@ export function validar(formulario: Formulario): Erros {
     erros.descricao = `A descrição pode ter até ${descricaoMaximo} caracteres.`;
   }
 
-  // O back-end confere de novo o tipo pelo conteúdo do arquivo; aqui é para avisar antes de enviar.
   const arquivo = formulario.foto?.arquivo;
   if (arquivo && !(fotos.tiposPermitidos as readonly string[]).includes(arquivo.type)) {
     erros.foto = 'Envie uma foto em JPG, PNG ou WEBP.';
@@ -116,18 +106,15 @@ export function errosDaEtapa(erros: Erros, etapa: number): Erros {
   return Object.fromEntries(campos.filter((campo) => erros[campo]).map((campo) => [campo, erros[campo]])) as Erros;
 }
 
-/** Nomes dos campos da etapa que têm erro, na ordem em que aparecem na tela. */
 export function camposPendentes(erros: Erros, etapa: number): string[] {
   return (CAMPOS_POR_ETAPA[etapa] ?? []).filter((campo) => erros[campo]).map((campo) => ROTULOS[campo]);
 }
 
-/** Primeira etapa com algum erro, para levar a pessoa direto até ele. */
 export function etapaDoPrimeiroErro(erros: Erros, padrao: number) {
   const etapa = CAMPOS_POR_ETAPA.findIndex((campos) => campos.some((campo) => erros[campo]));
   return etapa < 0 ? padrao : etapa;
 }
 
-/** Erros de validação devolvidos pela API, nos campos do formulário. */
 export function errosDaApi(campos: CampoInvalido[]): Erros {
   const erros: Erros = {};
   for (const { campo, mensagem } of campos) {

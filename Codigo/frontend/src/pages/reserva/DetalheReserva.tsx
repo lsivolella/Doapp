@@ -10,7 +10,6 @@ import { tempoDesde } from '@/features/solicitacao/formatos';
 import { cancelarReserva, confirmarReserva, receberReserva, revogarReserva } from '@/services/reservas';
 import { rotuloSituacaoReserva, type Reserva } from '@/types/reserva';
 
-/** O que a pessoa lê sobre o pedido, conforme o papel dela e a situação. */
 function textoDoPedido(reserva: Reserva) {
     const nome = reserva.receptorNome ?? 'A pessoa';
     if (reserva.souDoador) {
@@ -33,7 +32,6 @@ function textoDoPedido(reserva: Reserva) {
     }
 }
 
-/** Página de um pedido de reserva (`/reservas/:id`), onde doador e receptor acompanham e decidem. */
 function DetalheReserva() {
     const { id } = useParams();
     const { reserva, carregando, erro, atualizar } = useReserva(id);

@@ -4,12 +4,10 @@ interface ConfirmDialogProps {
     open: boolean;
     title: string;
     description?: ReactNode;
-    /** Chamado ao apertar Esc; os botões ficam em `children`. */
     onCancel: () => void;
     children: ReactNode;
 }
 
-/** Diálogo modal sobre o `<dialog>` nativo: prende o foco e fecha com Esc. */
 function ConfirmDialog({ open, title, description, onCancel, children }: ConfirmDialogProps) {
     const ref = useRef<HTMLDialogElement>(null);
     const id = useId();

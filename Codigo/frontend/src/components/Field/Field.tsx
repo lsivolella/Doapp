@@ -3,19 +3,16 @@ import type { ReactNode } from 'react';
 import { fieldDescriptionIds } from './fieldIds';
 
 interface FieldProps {
-    /** Id do controle; liga o rótulo, a dica e o erro a ele. */
     id: string;
     label: string;
     optional?: boolean;
     hint?: string;
-    /** Texto do contador, por exemplo `17/90`. */
     counter?: string;
     action?: ReactNode;
     error?: string;
     children: ReactNode;
 }
 
-/** Moldura comum dos campos de formulário: rótulo, dica, contador e mensagem de erro. */
 function Field({ id, label, optional, hint, counter, action, error, children }: FieldProps) {
     const ids = fieldDescriptionIds(id, { hint, error });
 

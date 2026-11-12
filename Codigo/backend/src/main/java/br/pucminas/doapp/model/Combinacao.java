@@ -7,11 +7,6 @@ import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Sugestão automática entre uma doação e um pedido (coleção {@code combinacoes}).
- *
- * <p>O índice único garante um documento por par: uma sugestão recusada nunca volta a aparecer.
- */
 @Document("combinacoes")
 @CompoundIndex(name = "doacao_solicitacao", def = "{'doacaoId': 1, 'solicitacaoId': 1}", unique = true)
 public class Combinacao {
@@ -31,7 +26,6 @@ public class Combinacao {
     protected Combinacao() {
     }
 
-    /** Cria uma sugestão ainda sem resposta do receptor. */
     public Combinacao(String doacaoId, String solicitacaoId, Instant agora) {
         this.doacaoId = doacaoId;
         this.solicitacaoId = solicitacaoId;

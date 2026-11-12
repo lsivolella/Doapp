@@ -7,7 +7,6 @@ import { DOACAO } from '@/config/doacao';
 
 import { useCadastroDoacao } from './useCadastroDoacao';
 
-/** Envio de fotos: arrastar e soltar ou escolher, com capa (a primeira foto) e remoção. */
 function PhotoUploader() {
     const { estado, adicionarFotos, removerFoto, tornarCapa } = useCadastroDoacao();
     const { fotos } = estado.formulario;

@@ -18,7 +18,6 @@ vi.mock('@/features/autenticacao/useAutenticacao', () => ({
 vi.mock('@/hooks/useCategorias', () => ({
     useCategorias: () => ({ categorias: [ROUPAS, ALIMENTOS], carregando: false, erro: null }),
 }));
-// O Leaflet não roda no jsdom; aqui basta saber que o mapa foi pedido e com qual centro.
 vi.mock('../MapaAproximado', () => ({
     default: ({ centro, bairro }: { centro: { lat: number; lon: number }; bairro: string }) => (
         <p>Mapa de {bairro} em {centro.lat},{centro.lon}</p>
@@ -32,7 +31,6 @@ function Avancar() {
     return <button type='button' onClick={() => void continuar()}>Continuar</button>;
 }
 
-/** Rascunho com as etapas 1 e 2 preenchidas: sem localização, o assistente abre na etapa 3. */
 function montar(local?: { bairro: string; cidade: string }, formasEntrega: FormaEntrega[] = ['A_COMBINAR']) {
     const rascunho = doacao({
         titulo: 'Cachecol', descricao: 'De lã', fotos: [foto('f1')], categoria: ROUPAS,

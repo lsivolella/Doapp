@@ -38,7 +38,6 @@ function AcoesVisitante({ solicitacao }: { solicitacao: Solicitacao }) {
     if (solicitacao.situacao !== 'ABERTA') {
         return <p className='text-body-l leading-snug'>Este pedido já foi encerrado.</p>;
     }
-    // O bate-papo é a issue #16 (Sprint 2): até lá o botão fica visível, mas desativado.
     return (
         <>
             <h2 className='hidden text-subtitle lg:block'>Tem algo assim para doar?</h2>
@@ -52,7 +51,6 @@ function AcoesVisitante({ solicitacao }: { solicitacao: Solicitacao }) {
     );
 }
 
-/** Detalhe do pedido (`/pedidos/:id`). O dono vê editar e cancelar; as ações ficam fixas no rodapé no celular. */
 function DetalheSolicitacao() {
     const { id } = useParams();
     const { state } = useLocation();
@@ -152,12 +150,10 @@ function DetalheSolicitacao() {
                 </article>
 
                 <aside className='flex flex-col gap-4 lg:sticky lg:top-6'>
-                    {/* No celular, as ações ficam fixas no rodapé da tela (F16). */}
                     <section
                         aria-label='Ações do pedido'
                         className={clsx(
                             'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6',
-                            // Quem está logado vê a navegação inferior (61 px); a barra de ações fica acima dela.
                             logado
                                 ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
                                 : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',

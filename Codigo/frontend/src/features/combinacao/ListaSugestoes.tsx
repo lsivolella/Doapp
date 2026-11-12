@@ -4,12 +4,10 @@ import SugestaoCard from './SugestaoCard';
 import { useSugestoes } from './useSugestoes';
 
 interface ListaSugestoesProps {
-    /** Mostra só as sugestões deste pedido; sem ele, as de todos os pedidos do usuário. */
     solicitacaoId?: string;
     textoVazio: string;
 }
 
-/** Sugestões do usuário, na ordem da API: pedidos urgentes primeiro. */
 function ListaSugestoes({ solicitacaoId, textoVazio }: ListaSugestoesProps) {
     const { sugestoes, carregando, erro, remover } = useSugestoes(solicitacaoId);
 

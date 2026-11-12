@@ -5,9 +5,7 @@ import logo from '@/assets/images/Doapp logo.svg';
 
 interface LogoProps {
     className?: string;
-    /** `claro` para fundos escuros, como o rodapé e a tela dividida do login. */
     tom?: 'escuro' | 'claro';
-    /** Altura em classes do Tailwind; o padrão é `h-10`. */
     altura?: string;
 }
 

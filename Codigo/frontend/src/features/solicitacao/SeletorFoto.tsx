@@ -13,7 +13,6 @@ interface SeletorFotoProps {
     aoMudar: (foto: FotoFormulario | null) => void;
 }
 
-/** Escolha da foto de referência (opcional, uma só), no mesmo visual do envio de fotos do cadastro de doação. */
 function SeletorFoto({ foto, erro, aoMudar }: SeletorFotoProps) {
     const id = useId();
     const seletor = useRef<HTMLInputElement>(null);

@@ -116,7 +116,6 @@ class ArmazenamentoLocalTest {
         assertThat(diretorio.resolve(DOACAO)).doesNotExist();
     }
 
-    /** Arquivo com a assinatura do formato seguida de bytes quaisquer, até o tamanho pedido. */
     private static byte[] imagem(byte[] assinatura, int tamanho) {
         return Arrays.copyOf(assinatura, tamanho);
     }
