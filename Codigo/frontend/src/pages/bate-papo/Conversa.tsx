@@ -123,23 +123,23 @@ function Conversa() {
 
     return (
         <div className='mx-auto flex min-h-[calc(100dvh-12rem)] max-w-3xl flex-col'>
-            <header className='sticky top-0 z-10 -mx-4 flex items-center gap-3 border-b border-border/15 bg-background/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-2xl md:border md:bg-surface md:px-5'>
+            <header className='sticky top-0 z-10 -mx-4 flex items-center gap-3 border-b border-line bg-surface/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-card md:border md:px-5 md:shadow-card'>
                 <Link
                     to='/bate-papo'
                     aria-label='Voltar para as conversas'
-                    className='-ml-2 grid size-10 shrink-0 place-items-center rounded-full hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent md:hover:bg-background'
+                    className='grid size-11 shrink-0 place-items-center rounded-full bg-background hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-accent'
                 >
                     <ArrowLeft size={24} aria-hidden />
                 </Link>
                 <MiniaturaItem item={conversa.item} className='size-12' />
                 <div className='flex min-w-0 flex-1 flex-col gap-1'>
-                    <h1 className='truncate text-subtitle-l leading-tight'>{nome}</h1>
-                    <Link to={caminhoDoItem(conversa.item)} className='truncate text-caption text-muted underline-offset-4 hover:underline'>
+                    <h1 className='truncate text-title-3'>{nome}</h1>
+                    <Link to={caminhoDoItem(conversa.item)} className='truncate text-eyebrow text-muted underline-offset-4 hover:underline'>
                         {rotuloTipoItem(conversa.item)}: {conversa.item.titulo ?? 'item removido'}
                     </Link>
                 </div>
                 {conversa.reserva && (
-                    <Link to={`/reservas/${conversa.reserva.id}`} className='shrink-0 rounded-full border border-border/25 px-3.5 py-2 text-label hover:bg-background'>
+                    <Link to={`/reservas/${conversa.reserva.id}`} className='shrink-0 rounded-full border-[1.5px] border-foreground px-4 py-2 text-label hover:bg-background'>
                         Ver pedido
                     </Link>
                 )}
@@ -160,7 +160,7 @@ function Conversa() {
                         return (
                             <Fragment key={mensagem.id}>
                                 {novoDia && (
-                                    <li aria-hidden className='my-3 self-center rounded-full bg-border/10 px-3 py-1.5 text-caption-medium text-muted'>
+                                    <li aria-hidden className='my-3 self-center text-eyebrow text-muted'>
                                         {rotuloDoDia(mensagem.enviadaEm)}
                                     </li>
                                 )}
@@ -174,7 +174,7 @@ function Conversa() {
 
             <div
                 className={clsx(
-                    'sticky -mx-4 border-t border-border/15 bg-background/95 px-4 pt-3 pb-3 backdrop-blur md:mx-0 md:rounded-t-2xl md:border-x',
+                    'sticky -mx-4 border-t border-line bg-surface/95 px-4 pt-3 pb-3 backdrop-blur md:mx-0 md:rounded-t-card md:border-x',
                     situacao === 'logado' ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] lg:bottom-0' : 'bottom-0',
                 )}
             >
@@ -198,8 +198,8 @@ function BalaoMensagem({ mensagem, nome, agrupada, mostrarLeitura }: BalaoMensag
             <span className='sr-only'>{minha ? 'Você' : nome}:</span>
             <p
                 className={clsx(
-                    'rounded-3xl px-4 py-2.5 text-body-l leading-snug break-words whitespace-pre-line',
-                    minha ? 'rounded-br-lg bg-accent text-accent-foreground' : 'rounded-bl-lg bg-surface ring-1 ring-border/15',
+                    'rounded-[20px] px-4 py-2.5 text-body-l break-words whitespace-pre-line',
+                    minha ? 'rounded-br-md bg-foreground text-background' : 'rounded-bl-md bg-surface shadow-card',
                 )}
             >
                 {mensagem.conteudo}
