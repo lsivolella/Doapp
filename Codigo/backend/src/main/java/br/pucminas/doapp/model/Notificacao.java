@@ -15,6 +15,7 @@ public class Notificacao {
 
     private String usuarioId;
     private TipoNotificacao tipo;
+    private String titulo;
     private String mensagem;
     private String link;
     private String fotoUrl;
@@ -24,10 +25,11 @@ public class Notificacao {
     protected Notificacao() {
     }
 
-    public Notificacao(String usuarioId, TipoNotificacao tipo, String mensagem, String link, String fotoUrl,
-            Instant dataHora) {
+    public Notificacao(String usuarioId, TipoNotificacao tipo, String titulo, String mensagem, String link,
+            String fotoUrl, Instant dataHora) {
         this.usuarioId = usuarioId;
         this.tipo = tipo;
+        this.titulo = titulo;
         this.mensagem = mensagem;
         this.link = link;
         this.fotoUrl = fotoUrl;
@@ -52,6 +54,10 @@ public class Notificacao {
 
     public TipoNotificacao getTipo() {
         return tipo;
+    }
+
+    public String getTitulo() {
+        return titulo;
     }
 
     public String getMensagem() {

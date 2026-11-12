@@ -53,7 +53,8 @@ class NotificacaoServiceTest {
     }
 
     private static Notificacao notificacao(String id, boolean lida) {
-        var notificacao = new Notificacao(USUARIO, TipoNotificacao.STATUS, "Mensagem", "/doacoes/d1", null, AGORA);
+        var notificacao = new Notificacao(USUARIO, TipoNotificacao.STATUS, "Título", "Mensagem", "/doacoes/d1", null,
+                AGORA);
         ReflectionTestUtils.setField(notificacao, "id", id);
         if (lida) {
             notificacao.marcarLida();
@@ -63,7 +64,8 @@ class NotificacaoServiceTest {
 
     @Test
     void notificarGravaUmAvisoNaoLidoComADataAtual() {
-        service.notificar(USUARIO, TipoNotificacao.STATUS, "Seu pedido foi confirmado", "/reservas/r1", null);
+        service.notificar(USUARIO, TipoNotificacao.STATUS, "Seu pedido foi confirmado", "Combine a entrega.",
+                "/reservas/r1", null);
 
         var gravada = ArgumentCaptor.forClass(Notificacao.class);
         verify(repository).save(gravada.capture());
@@ -77,24 +79,26 @@ class NotificacaoServiceTest {
     void falhaDoBancoAoNotificarNaoInterrompeAAcao() {
         when(repository.save(any())).thenThrow(new DataAccessResourceFailureException("fora do ar"));
 
-        assertThatCode(() -> service.notificar(USUARIO, TipoNotificacao.STATUS, "x", "/", null))
+        assertThatCode(() -> service.notificar(USUARIO, TipoNotificacao.STATUS, "x", "y", "/", null))
                 .doesNotThrowAnyException();
     }
 
     @Test
     void avisoSobreDoacaoLevaOTituloEAPrimeiraFoto() {
-        service.avisarSobreDoacao(USUARIO, rascunhoCompleto("d1", "doador"), "Alguém pediu “%s”.", "/doacoes/d1");
+        service.avisarSobreDoacao(USUARIO, rascunhoCompleto("d1", "doador"), "Alguém pediu “%s”", "Responda logo.",
+                "/doacoes/d1");
 
         var gravada = ArgumentCaptor.forClass(Notificacao.class);
         verify(repository).save(gravada.capture());
-        assertThat(gravada.getValue().getMensagem()).isEqualTo("Alguém pediu “Cachecol vermelho”.");
+        assertThat(gravada.getValue().getTitulo()).isEqualTo("Alguém pediu “Cachecol vermelho”");
+        assertThat(gravada.getValue().getMensagem()).isEqualTo("Responda logo.");
         assertThat(gravada.getValue().getFotoUrl()).startsWith("/api/fotos/d1/");
         assertThat(gravada.getValue().getTipo()).isEqualTo(TipoNotificacao.STATUS);
     }
 
     @Test
     void doacaoSemFotoGeraAvisoSemMiniatura() {
-        service.avisarSobreDoacao(USUARIO, rascunho("d1", "doador"), "Aviso sobre “%s”.", "/doacoes/d1");
+        service.avisarSobreDoacao(USUARIO, rascunho("d1", "doador"), "Aviso sobre “%s”", "Texto.", "/doacoes/d1");
 
         var gravada = ArgumentCaptor.forClass(Notificacao.class);
         verify(repository).save(gravada.capture());
@@ -109,8 +113,9 @@ class NotificacaoServiceTest {
         verify(repository).save(gravada.capture());
         assertThat(gravada.getValue().getUsuarioId()).isEqualTo("receptor");
         assertThat(gravada.getValue().getTipo()).isEqualTo(TipoNotificacao.COMBINACAO);
+        assertThat(gravada.getValue().getTitulo()).isEqualTo("Uma doação combina com seu pedido");
         assertThat(gravada.getValue().getMensagem())
-                .isEqualTo("Encontramos “Cachecol vermelho” para o seu pedido “Roupas de frio para crianças”.");
+                .isEqualTo("“Cachecol vermelho” combina com “Roupas de frio para crianças”.");
         assertThat(gravada.getValue().getLink()).isEqualTo("/pedidos/s1");
         assertThat(gravada.getValue().getFotoUrl()).startsWith("/api/fotos/d1/");
     }
@@ -122,8 +127,8 @@ class NotificacaoServiceTest {
 
         var gravada = ArgumentCaptor.forClass(Notificacao.class);
         verify(repository).save(gravada.capture());
-        assertThat(gravada.getValue().getMensagem())
-                .isEqualTo("Encontramos 2 doações para o seu pedido “Roupas de frio para crianças”.");
+        assertThat(gravada.getValue().getTitulo()).isEqualTo("2 doações combinam com seu pedido");
+        assertThat(gravada.getValue().getMensagem()).isEqualTo("Veja as sugestões para “Roupas de frio para crianças”.");
     }
 
     @Test

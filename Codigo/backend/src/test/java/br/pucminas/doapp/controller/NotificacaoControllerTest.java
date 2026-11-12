@@ -42,8 +42,8 @@ class NotificacaoControllerTest {
     private UsuarioRepository usuarios;
 
     private static NotificacaoResposta resposta(boolean lida) {
-        return new NotificacaoResposta("n1", TipoNotificacao.STATUS, "Seu pedido foi confirmado", "/reservas/r1",
-                "/api/fotos/d1/f1.jpg", Instant.parse("2026-10-27T15:00:00Z"), lida);
+        return new NotificacaoResposta("n1", TipoNotificacao.STATUS, "Seu pedido foi confirmado",
+                "Combine a entrega.", "/reservas/r1", "/api/fotos/d1/f1.jpg", Instant.parse("2026-10-27T15:00:00Z"), lida);
     }
 
     @Test

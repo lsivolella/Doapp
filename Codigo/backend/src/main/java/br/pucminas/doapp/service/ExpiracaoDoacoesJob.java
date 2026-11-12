@@ -55,8 +55,9 @@ public class ExpiracaoDoacoesJob {
         pendentes.forEach(pendente -> pendente.encerrar(agora));
         reservas.saveAll(pendentes);
         notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao,
-                "O prazo de “%s” terminou e ela saiu da vitrine.", "/doacoes/" + doacao.getId());
+                "O prazo de “%s” terminou", "A doação saiu da vitrine.", "/doacoes/" + doacao.getId());
         pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), doacao,
-                "“%s” não está mais disponível.", "/reservas/" + pendente.getId()));
+                "“%s” não está mais disponível", "O prazo da doação terminou.",
+                "/reservas/" + pendente.getId()));
     }
 }

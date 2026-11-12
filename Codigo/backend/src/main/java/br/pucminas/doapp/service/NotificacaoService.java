@@ -38,16 +38,18 @@ public class NotificacaoService {
         this.relogio = relogio;
     }
 
-    public void notificar(String usuarioId, TipoNotificacao tipo, String mensagem, String link, String fotoUrl) {
+    public void notificar(String usuarioId, TipoNotificacao tipo, String titulo, String mensagem, String link,
+            String fotoUrl) {
         try {
-            repository.save(new Notificacao(usuarioId, tipo, mensagem, link, fotoUrl, Instant.now(relogio)));
+            repository.save(new Notificacao(usuarioId, tipo, titulo, mensagem, link, fotoUrl, Instant.now(relogio)));
         } catch (DataAccessException e) {
             log.warn("Não foi possível gravar a notificação para o usuário {}", usuarioId, e);
         }
     }
 
-    public void avisarSobreDoacao(String usuarioId, Doacao doacao, String mensagem, String link) {
-        notificar(usuarioId, TipoNotificacao.STATUS, mensagem.formatted(doacao.getTitulo()), link, fotoDe(doacao));
+    public void avisarSobreDoacao(String usuarioId, Doacao doacao, String titulo, String mensagem, String link) {
+        notificar(usuarioId, TipoNotificacao.STATUS, titulo.formatted(doacao.getTitulo()), mensagem, link,
+                fotoDe(doacao));
     }
 
     public void avisarCombinacoes(Solicitacao pedido, List<Doacao> sugeridas) {
@@ -55,10 +57,13 @@ public class NotificacaoService {
             return;
         }
         Doacao primeira = sugeridas.getFirst();
+        String titulo = sugeridas.size() == 1
+                ? "Uma doação combina com seu pedido"
+                : "%d doações combinam com seu pedido".formatted(sugeridas.size());
         String mensagem = sugeridas.size() == 1
-                ? "Encontramos “%s” para o seu pedido “%s”.".formatted(primeira.getTitulo(), pedido.getTitulo())
-                : "Encontramos %d doações para o seu pedido “%s”.".formatted(sugeridas.size(), pedido.getTitulo());
-        notificar(pedido.getReceptorId(), TipoNotificacao.COMBINACAO, mensagem, "/pedidos/" + pedido.getId(),
+                ? "“%s” combina com “%s”.".formatted(primeira.getTitulo(), pedido.getTitulo())
+                : "Veja as sugestões para “%s”.".formatted(pedido.getTitulo());
+        notificar(pedido.getReceptorId(), TipoNotificacao.COMBINACAO, titulo, mensagem, "/pedidos/" + pedido.getId(),
                 fotoDe(primeira));
     }
 

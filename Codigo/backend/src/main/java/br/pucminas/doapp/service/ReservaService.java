@@ -72,7 +72,7 @@ public class ReservaService {
         } catch (DuplicateKeyException e) {
             throw new ConflitoException("Você já pediu este item.");
         }
-        avisarDoador(doacao, "Alguém pediu “%s”. Veja o pedido e responda quando puder.");
+        avisarDoador(doacao, "Alguém pediu “%s”", "Veja o pedido e responda quando puder.");
         return resposta(reserva, doacao, receptorId);
     }
 
@@ -135,9 +135,9 @@ public class ReservaService {
             desfazerReserva(doacao.getId(), agora);
             throw e;
         }
-        avisarReceptor(reserva, "Seu pedido de “%s” foi confirmado! Agora é só combinar a entrega.", doacao);
-        encerradas.forEach(encerrada -> avisarReceptor(encerrada,
-                "“%s” foi reservado para outra pessoa. Que tal ver outras doações?", doacao));
+        avisarReceptor(reserva, doacao, "Seu pedido de “%s” foi confirmado", "Agora é só combinar a entrega.");
+        encerradas.forEach(encerrada -> avisarReceptor(encerrada, doacao,
+                "“%s” foi reservado para outra pessoa", "Que tal ver outras doações?"));
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -155,7 +155,7 @@ public class ReservaService {
         reserva.revogar(agora);
         reservas.save(reserva);
         liberarDoacao(doacao, agora);
-        avisarReceptor(reserva, "A reserva de “%s” foi desfeita por quem doou.", doacao);
+        avisarReceptor(reserva, doacao, "A reserva de “%s” foi desfeita", "Quem doou desfez a confirmação.");
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -175,9 +175,9 @@ public class ReservaService {
         reservas.save(reserva);
         if (estavaConfirmada) {
             liberarDoacao(doacao, agora);
-            avisarDoador(doacao, "Quem ia receber “%s” desistiu. O item voltou a ficar disponível.");
+            avisarDoador(doacao, "Quem ia receber “%s” desistiu", "O item voltou a ficar disponível.");
         } else {
-            avisarDoador(doacao, "Um pedido de “%s” foi cancelado por quem pediu.");
+            avisarDoador(doacao, "Um pedido de “%s” foi cancelado", "Quem pediu desistiu do item.");
         }
         return resposta(reserva, doacao, usuarioId);
     }
@@ -197,7 +197,7 @@ public class ReservaService {
         reservas.save(reserva);
         doacao.entregar(agora);
         doacoes.save(doacao);
-        avisarDoador(doacao, "“%s” foi entregue. Obrigado por doar!");
+        avisarDoador(doacao, "“%s” foi entregue", "Obrigado por doar!");
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -209,12 +209,13 @@ public class ReservaService {
         return pendentes;
     }
 
-    private void avisarDoador(Doacao doacao, String mensagem) {
-        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao, mensagem, "/doacoes/" + doacao.getId());
+    private void avisarDoador(Doacao doacao, String titulo, String mensagem) {
+        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao, titulo, mensagem, "/doacoes/" + doacao.getId());
     }
 
-    private void avisarReceptor(Reserva reserva, String mensagem, Doacao doacao) {
-        notificacoes.avisarSobreDoacao(reserva.getReceptorId(), doacao, mensagem, "/reservas/" + reserva.getId());
+    private void avisarReceptor(Reserva reserva, Doacao doacao, String titulo, String mensagem) {
+        notificacoes.avisarSobreDoacao(reserva.getReceptorId(), doacao, titulo, mensagem,
+                "/reservas/" + reserva.getId());
     }
 
     private void liberarDoacao(Doacao doacao, Instant agora) {

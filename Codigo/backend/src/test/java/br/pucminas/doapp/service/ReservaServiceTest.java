@@ -246,8 +246,8 @@ class ReservaServiceTest {
         assertThat(escolhida.getConfirmadaEm()).isEqualTo(AGORA);
         assertThat(outra.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
         verify(reservas).saveAll(List.of(outra));
-        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), any(), contains("confirmado"), eq("/reservas/r1"));
-        verify(notificacoes).avisarSobreDoacao(eq(OUTRO), any(), contains("outra pessoa"), eq("/reservas/r2"));
+        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), any(), contains("confirmado"), any(), eq("/reservas/r1"));
+        verify(notificacoes).avisarSobreDoacao(eq(OUTRO), any(), contains("outra pessoa"), any(), eq("/reservas/r2"));
     }
 
     @Test
@@ -256,7 +256,7 @@ class ReservaServiceTest {
 
         service.pedir("d1");
 
-        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), contains("Alguém pediu"), eq("/doacoes/d1"));
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), contains("Alguém pediu"), any(), eq("/doacoes/d1"));
     }
 
     @Test

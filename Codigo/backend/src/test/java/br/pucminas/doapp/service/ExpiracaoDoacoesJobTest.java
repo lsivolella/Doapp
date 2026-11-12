@@ -65,9 +65,9 @@ class ExpiracaoDoacoesJobTest {
 
         assertThat(pedido.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
         verify(reservas).saveAll(List.of(pedido));
-        verify(notificacoes).avisarSobreDoacao(eq("u1"), any(), contains("prazo"), eq("/doacoes/d1"));
+        verify(notificacoes).avisarSobreDoacao(eq("u1"), any(), contains("prazo"), any(), eq("/doacoes/d1"));
         verify(notificacoes).avisarSobreDoacao(eq("receptor-1"), any(), contains("não está mais disponível"),
-                anyString());
+                anyString(), anyString());
     }
 
     @Test
