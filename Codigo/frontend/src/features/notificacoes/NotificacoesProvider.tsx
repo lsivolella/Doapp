@@ -8,7 +8,6 @@ import { NotificacoesContext } from './contexto';
 
 const INTERVALO_MS = 60_000;
 
-/** Mantém o total de notificações não lidas de quem entrou; atualiza ao trocar de página e a cada minuto. */
 function NotificacoesProvider({ children }: { children: ReactNode }) {
     const logado = useAutenticacao().situacao === 'logado';
     const { pathname } = useLocation();
