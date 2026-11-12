@@ -41,6 +41,10 @@ import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.model.LocalizacaoConta;
+import br.pucminas.doapp.model.TipoConta;
+import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 @ExtendWith(MockitoExtension.class)
@@ -66,12 +70,15 @@ class DoacaoServiceTest {
     @Mock
     private ControleAcessoService acesso;
 
+    @Mock
+    private UsuarioRepository usuarios;
+
     private DoacaoService service;
 
     @BeforeEach
     void criarServico() {
         var regras = new RegrasDoacao(PROPRIEDADES, categorias, RELOGIO);
-        service = new DoacaoService(repository, reservas, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO);
+        service = new DoacaoService(repository, reservas, combinacoes, regras, categorias, armazenamento, acesso, PROPRIEDADES, RELOGIO, usuarios);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(DONO);
         lenient().when(categorias.procurar(any())).thenReturn(Optional.empty());
         lenient().when(categorias.procurar(ROUPAS.getId())).thenReturn(Optional.of(ROUPAS));
@@ -249,6 +256,15 @@ class DoacaoServiceTest {
 
         assertThat(service.buscar("d1").id()).isEqualTo("d1");
         verify(acesso, never()).ehDono(any());
+    }
+
+    @Test
+    void detalheMostraSoOPrimeiroNomeDeQuemDoa() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        when(usuarios.findById(DONO)).thenReturn(Optional.of(new Usuario(TipoConta.PESSOA_FISICA, "Maria Souza Lima",
+                "maria@email.com", "31999990000", new LocalizacaoConta("Savassi", "Belo Horizonte", "MG"), "hash", AGORA)));
+
+        assertThat(service.buscar("d1").doadorNome()).isEqualTo("Maria");
     }
 
     @Test
