@@ -18,6 +18,7 @@ import EsqueciSenha from './pages/EsqueciSenha';
 import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
+import NaoEncontrada from './pages/NaoEncontrada';
 import RedefinirSenha from './pages/RedefinirSenha';
 import Sugestoes from './pages/Sugestoes';
 import DetalheDoacao from './pages/DetalheDoacao';
@@ -52,6 +53,7 @@ function App() {
         <Route path='/dicas-de-seguranca' element={<DicasSeguranca />} />
         <Route path='/doacoes/:id' element={<DetalheDoacao />} />
         <Route path='/pedidos/:id' element={<DetalheSolicitacao />} />
+        <Route path='*' element={<NaoEncontrada />} />
       </Route>
       <Route element={<AuthLayout />}>
         <Route element={<RotaVisitante />}>
