@@ -48,7 +48,6 @@ function DetalheReserva() {
     if (erro || !reserva) return <AvisoPagina titulo='Algo deu errado' mensagem={erro ?? undefined} />;
 
     const { souDoador, souReceptor, situacao } = reserva;
-    // Num pedido encerrado ou desfeito não há o que combinar; só dá para rever uma conversa que já existia.
     const podeConversar = situacao === 'PENDENTE' || situacao === 'CONFIRMADA' || situacao === 'ENTREGUE' || !!reserva.conversaId;
 
     return (

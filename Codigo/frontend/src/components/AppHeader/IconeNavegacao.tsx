@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react';
 
 import { useNaoLidas } from '@/features/bate-papo/contextoNaoLidas';
 
-/** Ícone e rótulo de uma aba da navegação. A aba "Bate-papo" mostra quantas mensagens ainda não foram lidas. */
 function IconeNavegacao({ para, rotulo, icone: Icone }: { para: string; rotulo: string; icone: LucideIcon }) {
     const { total } = useNaoLidas();
     const aviso = para === '/bate-papo' ? total : 0;

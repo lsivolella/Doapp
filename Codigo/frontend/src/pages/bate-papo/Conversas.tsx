@@ -13,12 +13,10 @@ import { ApiError } from '@/services/api';
 import { listarConversas } from '@/services/conversas';
 import type { Conversa } from '@/types/conversa';
 
-/** De quanto em quanto tempo a lista confere se há mensagens novas. */
 const INTERVALO = 10_000;
 
 type Estado = { conversas: Conversa[] | null; erro: string | null };
 
-/** Lista de conversas (`/bate-papo`, F30): a última mensagem de cada uma e quantas ainda não foram lidas. */
 function Conversas() {
     const [{ conversas, erro }, setEstado] = useState<Estado>({ conversas: null, erro: null });
 
@@ -26,7 +24,6 @@ function Conversas() {
         listarConversas()
             .then((lista) => setEstado({ conversas: lista, erro: null }))
             .catch((e: unknown) => setEstado((anterior) => ({
-                // Numa consulta periódica que falhou, a lista que já está na tela continua valendo.
                 conversas: anterior.conversas,
                 erro: anterior.conversas ? null : e instanceof ApiError ? e.message : 'Não foi possível carregar as conversas.',
             })));

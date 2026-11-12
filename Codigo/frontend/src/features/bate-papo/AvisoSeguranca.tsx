@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 
 import { AVISO_PRIMEIRA_MENSAGEM } from './dicas';
 
-/** Aviso que abre toda conversa, antes da primeira mensagem (F32, heurística #2). */
 function AvisoSeguranca() {
     return (
         <aside

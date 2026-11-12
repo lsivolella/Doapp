@@ -1,7 +1,6 @@
 import PageHeader from '@/components/PageHeader';
 import { TOPICOS_SEGURANCA } from '@/features/bate-papo/dicas';
 
-/** Dicas de segurança em tópicos (`/dicas-de-seguranca`, F32). Pública: dá para ler antes de criar a conta. */
 function DicasSeguranca() {
     return (
         <div className='mx-auto flex max-w-3xl flex-col gap-8 pb-8'>

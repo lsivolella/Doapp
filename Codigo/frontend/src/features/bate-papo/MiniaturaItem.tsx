@@ -3,7 +3,6 @@ import { Gift, HandHelping } from 'lucide-react';
 
 import type { ItemConversa } from '@/types/conversa';
 
-/** Miniatura do item da conversa: a foto, ou um ícone de doação/pedido quando não há foto. */
 function MiniaturaItem({ item, className }: { item: ItemConversa; className?: string }) {
     const Icone = item.tipo === 'DOACAO' ? Gift : HandHelping;
     return item.fotoUrl ? (

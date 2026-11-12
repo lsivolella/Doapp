@@ -11,17 +11,12 @@ import { iniciarConversa } from '@/services/conversas';
 import type { InicioConversa } from '@/types/conversa';
 
 interface IniciarConversaProps {
-    /** Sobre o que é a conversa: a doação, o pedido (solicitação) ou o pedido de reserva. */
     inicio: InicioConversa;
     rotulo: string;
     variant?: ButtonVariant;
     className?: string;
 }
 
-/**
- * Botão que abre o bate-papo sobre o item (F29). Se a conversa já existe, abre a mesma.
- * Quem não entrou na conta vai para o login e volta para a página onde estava.
- */
 function IniciarConversa({ inicio, rotulo, variant = 'secondary', className }: IniciarConversaProps) {
     const { situacao } = useAutenticacao();
     const { pathname } = useLocation();

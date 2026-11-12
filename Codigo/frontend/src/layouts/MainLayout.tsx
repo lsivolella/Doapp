@@ -25,7 +25,6 @@ function MainLayout() {
         </>
     );
 
-    // Só quem está logado tem conversas; o provider consulta as não lidas de tempos em tempos.
     return logado ? <NaoLidasProvider>{pagina}</NaoLidasProvider> : pagina;
 }
 

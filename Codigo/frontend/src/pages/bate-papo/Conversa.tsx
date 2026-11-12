@@ -16,12 +16,10 @@ import { ApiError } from '@/services/api';
 import { buscarConversa, enviarMensagem, listarMensagens, marcarComoLidas } from '@/services/conversas';
 import type { Conversa as ConversaTipo, Mensagem } from '@/types/conversa';
 
-/** De quanto em quanto tempo a conversa aberta busca mensagens novas. */
 const INTERVALO = 4_000;
 
 type Estado = { id: string; conversa: ConversaTipo | null; mensagens: Mensagem[]; erro: string | null };
 
-/** Junta as mensagens novas às que já estão na tela, sem repetir e em ordem de envio. */
 function juntar(atuais: Mensagem[], novas: Mensagem[]) {
     const vistas = new Map(atuais.map((mensagem) => [mensagem.id, mensagem]));
     novas.forEach((mensagem) => vistas.set(mensagem.id, mensagem));
@@ -35,7 +33,6 @@ function sugestoesPara(conversa: ConversaTipo, mensagens: Mensagem[]) {
         : ['Olá! Tenho algo que pode ajudar no seu pedido.', 'Oi! Ainda precisa deste item?'];
 }
 
-/** Uma conversa (`/bate-papo/:id`, F30). Busca mensagens novas de tempos em tempos e marca como lidas as que chegam. */
 function Conversa() {
     const { id = '' } = useParams();
     const { situacao } = useAutenticacao();
@@ -77,7 +74,6 @@ function Conversa() {
 
     useConsultaPeriodica(buscarNovas, INTERVALO, !!atual?.conversa);
 
-    // Mensagens que a outra pessoa mandou e ainda não foram lidas: marca como lidas e atualiza o aviso da navegação.
     const temNaoLidas = mensagens.some((mensagem) => !mensagem.minha && !mensagem.lida);
     const atualizarAviso = naoLidas.atualizar;
     useEffect(() => {
@@ -92,7 +88,6 @@ function Conversa() {
             .catch(() => {});
     }, [temNaoLidas, id, atualizarAviso]);
 
-    // Desce até a última mensagem ao abrir, quando eu envio e quando chega mensagem com a pessoa já lá embaixo.
     useEffect(() => {
         const aoRolar = () => {
             rolarAteOFim.current = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160;
@@ -104,7 +99,6 @@ function Conversa() {
         if (rolarAteOFim.current) fim.current?.scrollIntoView?.({ block: 'end' });
     }, [mensagens.length]);
 
-    /** Se der erro, a CaixaMensagem mostra a mensagem do ApiError e mantém o texto. */
     async function enviar(conteudo: string) {
         const enviada = await enviarMensagem(id, conteudo);
         rolarAteOFim.current = true;
@@ -194,7 +188,6 @@ interface BalaoMensagemProps {
     mensagem: Mensagem;
     nome: string;
     agrupada: boolean;
-    /** Só a minha última mensagem diz se já foi vista: a consulta periódica não atualiza as anteriores. */
     mostrarLeitura: boolean;
 }
 

@@ -2,7 +2,6 @@ import { Eye, HandHeart, MapPinned, ShieldAlert, UserLock, type LucideIcon } fro
 
 export type TopicoSeguranca = { titulo: string; icone: LucideIcon; dicas: string[] };
 
-/** Dicas de segurança do bate-papo (F32), em tópicos curtos para quem tem pouca familiaridade com apps. */
 export const TOPICOS_SEGURANCA: TopicoSeguranca[] = [
   {
     titulo: 'Proteja seus dados',
@@ -49,7 +48,6 @@ export const TOPICOS_SEGURANCA: TopicoSeguranca[] = [
   },
 ];
 
-/** O resumo que aparece no início de toda conversa, antes da primeira mensagem. */
 export const AVISO_PRIMEIRA_MENSAGEM = [
   'Combine a entrega num lugar público e movimentado.',
   'Não passe endereço completo, documentos ou dados de banco.',

@@ -4,13 +4,10 @@ import { useId, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { TAMANHO_MAXIMO_MENSAGEM } from '@/types/conversa';
 
 interface CaixaMensagemProps {
-    /** Envia o texto; se der erro, a mensagem fica na caixa para tentar de novo. */
     enviar: (conteudo: string) => Promise<void>;
-    /** Sugestões para a primeira mensagem, que preenchem a caixa ao tocar. */
     sugestoes?: string[];
 }
 
-/** Campo de mensagem do bate-papo. Enter envia; Shift+Enter quebra a linha. */
 function CaixaMensagem({ enviar, sugestoes = [] }: CaixaMensagemProps) {
     const [texto, setTexto] = useState('');
     const [enviando, setEnviando] = useState(false);
