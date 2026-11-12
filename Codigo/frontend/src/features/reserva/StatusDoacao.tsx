@@ -1,13 +1,12 @@
 import clsx from 'clsx';
-import { CheckCircle2, Clock, Lock, PackageCheck } from 'lucide-react';
 
 import type { SituacaoDoacao } from '@/types/doacao';
 
-const STATUS: Partial<Record<SituacaoDoacao, { rotulo: string; icone: typeof Clock }>> = {
-    DISPONIVEL: { rotulo: 'Disponível', icone: CheckCircle2 },
-    RESERVADA: { rotulo: 'Reservada', icone: Lock },
-    ENTREGUE: { rotulo: 'Entregue', icone: PackageCheck },
-    EXPIRADA: { rotulo: 'Expirada', icone: Clock },
+const STATUS: Partial<Record<SituacaoDoacao, { rotulo: string; fundo: string; ponto: string }>> = {
+    DISPONIVEL: { rotulo: 'Disponível', fundo: 'bg-sage-soft', ponto: 'bg-sage' },
+    RESERVADA: { rotulo: 'Reservada', fundo: 'bg-highlight-soft', ponto: 'bg-highlight' },
+    ENTREGUE: { rotulo: 'Entregue', fundo: 'bg-navy-soft', ponto: 'bg-navy' },
+    EXPIRADA: { rotulo: 'Expirada', fundo: 'bg-surface-soft', ponto: 'bg-faint' },
 };
 
 interface StatusDoacaoProps {
@@ -17,16 +16,10 @@ interface StatusDoacaoProps {
 function StatusDoacao({ situacao }: StatusDoacaoProps) {
     const status = STATUS[situacao];
     if (!status) return null;
-    const Icone = status.icone;
 
     return (
-        <span
-            className={clsx(
-                'inline-flex items-center gap-1.5 self-start rounded-full px-3.5 py-2 text-label font-bold text-foreground',
-                situacao === 'RESERVADA' ? 'bg-highlight' : 'border border-border/20 bg-surface',
-            )}
-        >
-            <Icone className='size-4' strokeWidth={2.5} aria-hidden />
+        <span className={clsx('inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-eyebrow text-foreground', status.fundo)}>
+            <span aria-hidden className={clsx('size-2 rounded-full', status.ponto)} />
             <span>Status: {status.rotulo}</span>
         </span>
     );
