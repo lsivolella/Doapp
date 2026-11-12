@@ -16,6 +16,7 @@ import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import Notificacoes from './pages/Notificacoes';
+import Perfil from './pages/Perfil';
 import RedefinirSenha from './pages/RedefinirSenha';
 import Sugestoes from './pages/Sugestoes';
 import DetalheDoacao from './pages/DetalheDoacao';
@@ -41,7 +42,7 @@ function App() {
           <Route path='/sugestoes' element={<Sugestoes />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/bate-papo' element={<EmConstrucao />} />
-          <Route path='/voce' element={<EmConstrucao />} />
+          <Route path='/voce' element={<Perfil />} />
           <Route path='/localizacao' element={<EmConstrucao />} />
           <Route path='/notificacoes' element={<Notificacoes />} />
         </Route>
