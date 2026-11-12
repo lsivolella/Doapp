@@ -12,10 +12,10 @@ export function fieldDescriptionIds(id: string, { hint, error }: { hint?: string
 /** Classes comuns de inputs e áreas de texto, com destaque quando há erro. */
 export function inputClasses(error?: string, className?: string) {
     return clsx(
-        'w-full rounded-xl border bg-surface px-4 py-3 text-body-l text-foreground placeholder:text-muted',
-        'focus:outline-2 focus:outline-offset-1 focus:outline-accent',
+        'min-h-13 w-full rounded-2xl border-[1.5px] bg-surface px-4 py-3 text-body-l text-foreground placeholder:text-faint',
+        'transition-colors focus:border-foreground focus:outline-2 focus:outline-offset-2 focus:outline-accent',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        error ? 'border-danger' : 'border-border/25',
+        error ? 'border-danger bg-danger-soft/40' : 'border-line hover:border-faint',
         className,
     );
 }
