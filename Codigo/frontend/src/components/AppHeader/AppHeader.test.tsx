@@ -9,10 +9,13 @@ import { usuario } from '@/features/autenticacao/testes/dados';
 import MainLayout from '@/layouts/MainLayout';
 import Busca from '@/pages/Busca';
 import * as autenticacao from '@/services/autenticacao';
+import * as notificacoes from '@/services/notificacoes';
 
 vi.mock('@/services/autenticacao');
+vi.mock('@/services/notificacoes');
 
 const servico = vi.mocked(autenticacao);
+const servicoNotificacoes = vi.mocked(notificacoes);
 
 function abrir(caminho = '/') {
     const router = createMemoryRouter(
@@ -40,6 +43,15 @@ function entrar() {
 describe('AppHeader', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        servicoNotificacoes.contarNaoLidas.mockResolvedValue({ total: 0 });
+    });
+
+    it('o sino mostra quantas notificações não foram lidas', async () => {
+        servicoNotificacoes.contarNaoLidas.mockResolvedValue({ total: 3 });
+        entrar();
+        abrir();
+
+        expect(await screen.findByRole('link', { name: 'Notificações, 3 não lidas' })).toHaveAttribute('href', '/notificacoes');
     });
 
     it('para visitantes, mostra só o logo e a busca', () => {

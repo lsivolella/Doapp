@@ -4,12 +4,13 @@ import { Outlet } from 'react-router';
 import AppHeader from '@/components/AppHeader/AppHeader';
 import NavegacaoInferior from '@/components/AppHeader/NavegacaoInferior';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import NotificacoesProvider from '@/features/notificacoes/NotificacoesProvider';
 
 function MainLayout() {
     const logado = useAutenticacao().situacao === 'logado';
 
     return (
-        <>
+        <NotificacoesProvider>
             <a
                 href='#conteudo'
                 className='sr-only z-50 rounded-md bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2'
@@ -21,7 +22,7 @@ function MainLayout() {
                 <Outlet />
             </main>
             {logado && <NavegacaoInferior />}
-        </>
+        </NotificacoesProvider>
     );
 }
 
