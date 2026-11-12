@@ -10,7 +10,7 @@ import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Urgencia;
 
-public interface SolicitacaoRepository extends MongoRepository<Solicitacao, String> {
+public interface SolicitacaoRepository extends MongoRepository<Solicitacao, String>, SolicitacaoBuscaOperacoes {
 
     List<Solicitacao> findBySituacaoAndUrgenciaOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
             Pageable pageable);

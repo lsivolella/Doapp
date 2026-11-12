@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import br.pucminas.doapp.dto.FotoResposta;
 import br.pucminas.doapp.dto.SolicitacaoRequisicao;
 import br.pucminas.doapp.dto.SolicitacaoResposta;
+import br.pucminas.doapp.repository.SolicitacaoFiltro;
 import br.pucminas.doapp.service.SolicitacaoService;
 
 @RestController
@@ -42,6 +43,13 @@ public class SolicitacaoController {
     @GetMapping
     public List<SolicitacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
         return service.listar(Math.clamp(limite, 1, 100));
+    }
+
+    @GetMapping("/buscar")
+    public List<SolicitacaoResposta> buscar(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "20") int limite) {
+        return service.buscar(SolicitacaoFiltro.porTexto(q), Math.clamp(limite, 1, 100));
     }
 
     @GetMapping("/{id}")

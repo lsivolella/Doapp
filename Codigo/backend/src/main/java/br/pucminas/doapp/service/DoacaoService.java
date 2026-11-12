@@ -27,6 +27,7 @@ import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoDoacao;
 import br.pucminas.doapp.model.SituacaoReserva;
 import br.pucminas.doapp.model.Usuario;
+import br.pucminas.doapp.repository.DoacaoFiltro;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
@@ -158,6 +159,13 @@ public class DoacaoService {
     public List<DoacaoResposta> listar(int limite) {
         return repository.findBySituacaoInOrderByPublicadaEmDesc(
                         Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
+                .stream()
+                .map(this::resposta)
+                .toList();
+    }
+
+    public List<DoacaoResposta> buscar(DoacaoFiltro filtro, int limite) {
+        return repository.buscar(filtro, limite)
                 .stream()
                 .map(this::resposta)
                 .toList();

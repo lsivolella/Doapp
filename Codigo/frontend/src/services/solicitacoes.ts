@@ -7,6 +7,17 @@ export function listarSolicitacoes(limite = 20) {
   return api<Solicitacao[]>(`/solicitacoes?limite=${limite}`);
 }
 
+export type FiltrosBuscaSolicitacao = {
+  q?: string;
+};
+
+export function buscarSolicitacoes(filtros: FiltrosBuscaSolicitacao, limite = 20) {
+  const parametros = new URLSearchParams();
+  if (filtros.q?.trim()) parametros.set('q', filtros.q.trim());
+  parametros.set('limite', String(limite));
+  return api<Solicitacao[]>(`/solicitacoes/buscar?${parametros}`);
+}
+
 export function cadastrarSolicitacao(dados: SolicitacaoRequisicao) {
   return api<Solicitacao>('/solicitacoes', { method: 'POST', body: dados });
 }

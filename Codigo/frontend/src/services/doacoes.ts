@@ -6,6 +6,17 @@ export function listarDoacoes(limite = 20) {
   return api<Doacao[]>(`/doacoes?limite=${limite}`);
 }
 
+export type FiltrosBuscaDoacao = {
+  q?: string;
+};
+
+export function buscarDoacoes(filtros: FiltrosBuscaDoacao, limite = 20) {
+  const parametros = new URLSearchParams();
+  if (filtros.q?.trim()) parametros.set('q', filtros.q.trim());
+  parametros.set('limite', String(limite));
+  return api<Doacao[]>(`/doacoes/buscar?${parametros}`);
+}
+
 export function buscarRascunho() {
   return api<Doacao | undefined>('/doacoes/rascunho');
 }

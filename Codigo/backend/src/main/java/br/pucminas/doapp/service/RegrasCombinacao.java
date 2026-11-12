@@ -1,8 +1,5 @@
 package br.pucminas.doapp.service;
 
-import java.text.Normalizer;
-import java.util.Locale;
-
 import org.springframework.stereotype.Component;
 
 import br.pucminas.doapp.model.Doacao;
@@ -22,13 +19,6 @@ public class RegrasCombinacao {
     }
 
     private static boolean mesmaCidade(Localizacao a, Localizacao b) {
-        return a != null && b != null && a.cidade() != null && b.cidade() != null
-                && normalizar(a.cidade()).equals(normalizar(b.cidade()));
-    }
-
-    private static String normalizar(String cidade) {
-        return Normalizer.normalize(cidade.strip(), Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT);
+        return a != null && b != null && TextoBusca.iguais(a.cidade(), b.cidade());
     }
 }
