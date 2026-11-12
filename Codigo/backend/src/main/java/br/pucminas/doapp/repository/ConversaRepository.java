@@ -9,7 +9,6 @@ import br.pucminas.doapp.model.Conversa;
 
 public interface ConversaRepository extends MongoRepository<Conversa, String> {
 
-    /** Conversas de uma pessoa, da mais recentemente movimentada para a mais antiga. */
     List<Conversa> findByParticipantesOrderByAtualizadaEmDesc(String usuarioId);
 
     Optional<Conversa> findByDoacaoIdAndInteressadoId(String doacaoId, String interessadoId);

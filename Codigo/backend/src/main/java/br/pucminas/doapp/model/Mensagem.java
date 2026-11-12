@@ -6,7 +6,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/** Mensagem de texto de uma conversa (coleção {@code mensagens}). */
 @Document("mensagens")
 @CompoundIndex(name = "conversa_envio", def = "{'conversaId': 1, 'enviadaEm': 1}")
 public class Mensagem {
@@ -20,7 +19,6 @@ public class Mensagem {
     private String conteudo;
     private Instant enviadaEm;
 
-    /** Se o destinatário já viu a mensagem. */
     private boolean lida;
 
     protected Mensagem() {

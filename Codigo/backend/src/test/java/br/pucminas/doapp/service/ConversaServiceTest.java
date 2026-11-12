@@ -115,8 +115,6 @@ class ConversaServiceTest {
         return conversa;
     }
 
-    // --- iniciar ---
-
     @Test
     void interessadoComecaConversaSobreADoacao() {
         var iniciada = service.iniciar(new ConversaRequisicao("d1", null, null));
@@ -237,8 +235,6 @@ class ConversaServiceTest {
         assertThat(iniciada.nova()).isFalse();
         assertThat(iniciada.conversa().id()).isEqualTo("c7");
     }
-
-    // --- mensagens ---
 
     @Test
     void enviaMensagemAparadaEAtualizaAUltimaDaConversa() {

@@ -85,7 +85,6 @@ public class Usuario {
         return senhaAlteradaEm;
     }
 
-    /** O que os outros usuários podem ver: o primeiro nome de uma pessoa ou o nome da instituição. */
     public String nomePublico() {
         return tipo == TipoConta.INSTITUICAO ? nome : nome.strip().split("\\s+")[0];
     }

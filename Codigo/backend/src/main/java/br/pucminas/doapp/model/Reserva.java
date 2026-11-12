@@ -41,7 +41,6 @@ public class Reserva {
         this.atualizadaEm = agora;
     }
 
-    /** Liga o pedido à conversa entre doador e receptor; feito uma vez, quando a conversa começa. */
     public void vincularConversa(String conversaId) {
         this.conversaId = conversaId;
     }

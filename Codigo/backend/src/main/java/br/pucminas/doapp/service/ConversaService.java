@@ -35,19 +35,11 @@ import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
 
-/**
- * Bate-papo entre o dono de um item e quem se interessou por ele. A conversa começa a partir de uma doação, de um
- * pedido (solicitação) ou de um pedido de reserva, e só os dois participantes a enxergam: para os demais, ela não existe.
- *
- * <p>O front-end busca as mensagens novas de tempos em tempos (consulta periódica), sem conexão em tempo real.
- */
 @Service
 public class ConversaService {
 
-    /** Limite de caracteres de uma mensagem. */
     static final int TAMANHO_MAXIMO = 1000;
 
-    /** Quantas mensagens a conversa traz ao abrir: as mais recentes. */
     static final int MENSAGENS_AO_ABRIR = 100;
 
     private final ConversaRepository conversas;
@@ -72,11 +64,9 @@ public class ConversaService {
         this.relogio = relogio;
     }
 
-    /** Resultado de {@link #iniciar}: {@code nova} diz se a conversa foi criada agora ou já existia. */
     public record ConversaIniciada(ConversaResposta conversa, boolean nova) {
     }
 
-    /** Começa a conversa sobre o item, ou devolve a que já existe entre as duas pessoas. */
     public ConversaIniciada iniciar(ConversaRequisicao dados) {
         String usuarioId = acesso.idUsuarioAtual();
         int informados = (dados.doacaoId() != null ? 1 : 0) + (dados.solicitacaoId() != null ? 1 : 0)
@@ -93,7 +83,6 @@ public class ConversaService {
         return iniciarPelaSolicitacao(dados.solicitacaoId(), usuarioId);
     }
 
-    /** Conversas do usuário logado que já têm mensagens, das mais recentes para as mais antigas. */
     public List<ConversaResposta> listar() {
         String usuarioId = acesso.idUsuarioAtual();
         return conversas.findByParticipantesOrderByAtualizadaEmDesc(usuarioId).stream()
@@ -107,10 +96,6 @@ public class ConversaService {
         return resposta(encontrar(id, usuarioId), usuarioId);
     }
 
-    /**
-     * Mensagens da conversa em ordem de envio. Sem {@code desde}, as {@value #MENSAGENS_AO_ABRIR} mais recentes; com
-     * ele, só as enviadas a partir desse instante (a consulta periódica do front-end).
-     */
     public List<MensagemResposta> mensagens(String id, Instant desde) {
         String usuarioId = acesso.idUsuarioAtual();
         Conversa conversa = encontrar(id, usuarioId);
@@ -138,7 +123,6 @@ public class ConversaService {
         return MensagemResposta.de(mensagem, usuarioId);
     }
 
-    /** Marca como lidas as mensagens que a outra pessoa enviou. */
     public void marcarComoLidas(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Conversa conversa = encontrar(id, usuarioId);
@@ -154,7 +138,6 @@ public class ConversaService {
         return new NaoLidasResposta(total);
     }
 
-    /** O interessado conversa com o doador. Uma conversa nova só começa se a doação estiver disponível ou reservada para ele. */
     private ConversaIniciada iniciarPelaDoacao(String doacaoId, String usuarioId) {
         Doacao doacao = doacaoPublicada(doacaoId);
         if (usuarioId.equals(doacao.getDoadorId())) {
@@ -170,7 +153,6 @@ public class ConversaService {
         return criar(Conversa.sobreDoacao(doacaoId, doacao.getDoadorId(), usuarioId, agora()), usuarioId);
     }
 
-    /** Doador ou receptor de um pedido de reserva conversam sobre a doação. Pedido encerrado só reabre a conversa que já existia. */
     private ConversaIniciada iniciarPelaReserva(String reservaId, String usuarioId) {
         Reserva reserva = reservas.findById(reservaId).orElseThrow(ConversaService::pedidoNaoEncontrado);
         Doacao doacao = doacoes.findById(reserva.getDoacaoId()).orElseThrow(ConversaService::pedidoNaoEncontrado);
@@ -188,7 +170,6 @@ public class ConversaService {
         return criar(Conversa.sobreDoacao(doacao.getId(), doacao.getDoadorId(), reserva.getReceptorId(), agora()), usuarioId);
     }
 
-    /** Quem quer ajudar conversa com quem fez o pedido, enquanto ele estiver aberto. */
     private ConversaIniciada iniciarPelaSolicitacao(String solicitacaoId, String usuarioId) {
         Solicitacao solicitacao = solicitacoes.findById(solicitacaoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Pedido não encontrado."));
@@ -205,7 +186,6 @@ public class ConversaService {
         return criar(Conversa.sobreSolicitacao(solicitacaoId, solicitacao.getReceptorId(), usuarioId, agora()), usuarioId);
     }
 
-    /** Grava a conversa nova. Se duas abas começaram ao mesmo tempo, o índice único garante uma só, e as duas a recebem. */
     private ConversaIniciada criar(Conversa nova, String usuarioId) {
         Conversa conversa;
         boolean criada = true;
@@ -222,7 +202,6 @@ public class ConversaService {
         return new ConversaIniciada(resposta(conversa, usuarioId), criada);
     }
 
-    /** Guarda a conversa no pedido de reserva do interessado, para a página do pedido levar direto a ela. */
     private void vincularReserva(Conversa conversa) {
         if (conversa.getDoacaoId() == null) {
             return;
@@ -266,7 +245,6 @@ public class ConversaService {
                 conversa.getAtualizadaEm());
     }
 
-    /** O item da conversa; se ele tiver sido apagado, a conversa continua, só sem o título. */
     private Item item(Conversa conversa) {
         if (conversa.getDoacaoId() != null) {
             return doacoes.findById(conversa.getDoacaoId())

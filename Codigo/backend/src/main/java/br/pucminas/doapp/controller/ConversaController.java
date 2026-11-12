@@ -24,7 +24,6 @@ import br.pucminas.doapp.dto.NaoLidasResposta;
 import br.pucminas.doapp.service.ConversaService;
 import br.pucminas.doapp.service.ConversaService.ConversaIniciada;
 
-/** Bate-papo. Todas as rotas exigem login e só os participantes enxergam a conversa. */
 @RestController
 @RequestMapping("/api/conversas")
 public class ConversaController {
@@ -35,7 +34,6 @@ public class ConversaController {
         this.service = service;
     }
 
-    /** Começa a conversa sobre o item: 201 se for nova, 200 com a que já existia. */
     @PostMapping
     public ResponseEntity<ConversaResposta> iniciar(@RequestBody ConversaRequisicao dados) {
         ConversaIniciada iniciada = service.iniciar(dados);
@@ -60,7 +58,6 @@ public class ConversaController {
         return service.buscar(id);
     }
 
-    /** Mensagens em ordem de envio; com {@code desde} (ISO-8601), só as novas, para a consulta periódica. */
     @GetMapping("/{id}/mensagens")
     public List<MensagemResposta> mensagens(@PathVariable String id,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant desde) {
