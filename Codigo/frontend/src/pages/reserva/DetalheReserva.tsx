@@ -4,7 +4,9 @@ import { Link, useParams } from 'react-router';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
 import IniciarConversa from '@/features/bate-papo/IniciarConversa';
+import RotuloNumerado from '@/components/RotuloNumerado';
 import AcaoComConfirmacao from '@/features/reserva/AcaoComConfirmacao';
+import LinhaDoTempo from '@/features/reserva/LinhaDoTempo';
 import { useReserva } from '@/features/reserva/useReservas';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import { tempoDesde } from '@/features/solicitacao/formatos';
@@ -51,28 +53,40 @@ function DetalheReserva() {
     const podeConversar = situacao === 'PENDENTE' || situacao === 'CONFIRMADA' || situacao === 'ENTREGUE' || !!reserva.conversaId;
 
     return (
-        <div className='mx-auto flex max-w-xl flex-col gap-6 pt-6 pb-16'>
-            <nav aria-label='Você está em' className='flex flex-wrap items-center gap-2 text-body text-muted'>
-                <Link to={`/doacoes/${reserva.doacaoId}`} className='min-w-0 truncate underline-offset-4 hover:underline'>
+        <div className='mx-auto flex max-w-2xl flex-col gap-7 pt-4 pb-16 lg:pt-8'>
+            <nav aria-label='Você está em' className='flex flex-wrap items-center gap-2 text-label text-muted'>
+                <Link to={`/doacoes/${reserva.doacaoId}`} className='min-w-0 truncate underline-offset-4 hover:text-foreground hover:underline'>
                     {reserva.doacaoTitulo ?? 'Doação'}
                 </Link>
-                <span aria-hidden>/</span>
+                <span aria-hidden>›</span>
                 <span aria-current='page' className='text-foreground'>Pedido</span>
             </nav>
 
             <header className='flex flex-col gap-3'>
-                <h1 className='text-title-2 leading-tight break-words'>
+                <RotuloNumerado>{reserva.doacaoTitulo ?? 'Doação'}</RotuloNumerado>
+                <h1 className='text-title-1 font-semibold break-words md:text-[2.75rem]'>
                     {souDoador ? 'Pedido para a sua doação' : 'Seu pedido'}
                 </h1>
-                <span className='self-start rounded-full border border-border/20 bg-surface px-3.5 py-2 text-label font-bold'>
-                    {rotuloSituacaoReserva(situacao)}
-                </span>
-                <p className='text-body text-muted'>Pedido feito {tempoDesde(reserva.criadaEm)}</p>
+                <div className='flex flex-wrap items-center gap-3'>
+                    <span className='inline-flex items-center gap-2 rounded-full bg-highlight-soft px-3 py-1.5 text-eyebrow'>
+                        <span aria-hidden className='size-2 rounded-full bg-highlight' />
+                        {rotuloSituacaoReserva(situacao)}
+                    </span>
+                    <p className='text-body text-muted'>Pedido feito {tempoDesde(reserva.criadaEm)}</p>
+                </div>
             </header>
 
-            <section aria-label='Situação do pedido' className='flex flex-col gap-4 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
-                {souDoador && reserva.receptorNome && <p className='text-subtitle'>{reserva.receptorNome}</p>}
-                <p className='text-body-l leading-snug'>{textoDoPedido(reserva)}</p>
+            <section aria-label='Situação do pedido' className='flex flex-col gap-5 rounded-painel bg-surface p-5 shadow-card md:p-7'>
+                <LinhaDoTempo situacao={situacao} />
+                {souDoador && reserva.receptorNome && (
+                    <p className='flex items-center gap-3 text-title-3'>
+                        <span aria-hidden className='grid size-10 place-items-center rounded-full bg-highlight-soft text-card-title'>
+                            {reserva.receptorNome.charAt(0)}
+                        </span>
+                        {reserva.receptorNome}
+                    </p>
+                )}
+                <p className='text-body-l'>{textoDoPedido(reserva)}</p>
 
                 {souDoador && situacao === 'PENDENTE' && (
                     <AcaoComConfirmacao
@@ -128,7 +142,7 @@ function DetalheReserva() {
                         rotulo={souDoador ? `Conversar com ${reserva.receptorNome ?? 'quem pediu'}` : 'Conversar com o doador'}
                         variant={situacao === 'CONFIRMADA' ? 'primary' : 'secondary'}
                     />
-                    <InfoBanner title='Combinando a entrega' icon={<MessageCircle size={18} />}>
+                    <InfoBanner tone='safe' title='Combinando a entrega' icon={<MessageCircle size={18} className='text-sage' />}>
                         Combinem dia, hora e local pelo bate-papo. Seus contatos não aparecem para a outra pessoa.
                     </InfoBanner>
                 </section>

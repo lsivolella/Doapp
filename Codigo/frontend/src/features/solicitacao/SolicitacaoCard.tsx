@@ -19,26 +19,26 @@ function SolicitacaoCard({ titulo, descricao, nomeCategoria, urgencia, localizac
     const local = textoLocalizacao(localizacao);
 
     return (
-        <article className='overflow-hidden rounded-2xl border border-border/15 bg-surface'>
+        <article className='flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition-shadow hover:shadow-lg'>
             {fotoUrl && (
-                <div className='aspect-[16/10] bg-border/5'>
+                <div className='aspect-[16/10] bg-surface-soft'>
                     <img src={fotoUrl} alt='Foto de referência do pedido' className='size-full object-cover' />
                 </div>
             )}
-            <div className='flex flex-col gap-3 p-4'>
+            <div className='flex flex-1 flex-col gap-3 p-5'>
                 {(urgencia || nomeCategoria) && (
                     <div className='flex flex-wrap gap-2'>
                         {urgencia && <UrgenciaBadge urgencia={urgencia} />}
                         {nomeCategoria && (
-                            <span className='rounded-md bg-background px-2 py-1 text-caption-medium'>{nomeCategoria}</span>
+                            <span className='rounded-full bg-surface-soft px-2.5 py-1 text-caption-medium'>{nomeCategoria}</span>
                         )}
                     </div>
                 )}
-                <h3 className='text-card-title leading-snug break-words'>{titulo.trim() || 'Título do pedido'}</h3>
-                <p className='line-clamp-3 text-body leading-snug break-words text-muted'>
+                <h3 className='text-title-3 break-words'>{titulo.trim() || 'Título do pedido'}</h3>
+                <p className='line-clamp-3 text-body break-words text-muted'>
                     {descricao?.trim() || 'A descrição do pedido aparece aqui.'}
                 </p>
-                <span className='flex items-center gap-1 text-caption text-muted'>
+                <span className='mt-auto flex items-center gap-1 text-caption text-muted'>
                     <MapPin size={16} aria-hidden />
                     {local || 'Seu bairro'}
                 </span>

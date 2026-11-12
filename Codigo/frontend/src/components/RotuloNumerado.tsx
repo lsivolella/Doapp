@@ -10,8 +10,8 @@ interface RotuloNumeradoProps {
 function RotuloNumerado({ numero, children, traco = false, className }: RotuloNumeradoProps) {
     return (
         <p className={clsx('flex items-center gap-3 text-eyebrow text-accent', className)}>
-            <span>{numero ? `${numero} · ${children}` : children}</span>
-            {traco && <span aria-hidden className='h-px w-14 bg-accent' />}
+            <span className='whitespace-nowrap'>{numero ? `${numero} · ${children}` : children}</span>
+            {traco && <span aria-hidden className='h-px w-14 bg-accent max-sm:hidden' />}
         </p>
     );
 }

@@ -39,17 +39,17 @@ function StepCard({
     }
 
     return (
-        <form noValidate onSubmit={aoEnviar} className='flex flex-col gap-8 rounded-2xl border border-border/15 bg-surface p-5 md:p-8'>
+        <form noValidate onSubmit={aoEnviar} className='flex flex-col gap-8 rounded-painel bg-surface p-5 shadow-card md:p-8'>
             <header className='flex flex-col gap-2'>
-                <p className='text-caption text-muted'>Etapa {etapa} de {total}</p>
-                <h2 ref={tituloRef} tabIndex={-1} className='text-title-3 leading-tight outline-none'>{titulo}</h2>
-                <p className='text-body leading-snug text-muted'>{descricao}</p>
+                <p className='text-eyebrow text-accent'>Etapa {etapa} de {total}</p>
+                <h2 ref={tituloRef} tabIndex={-1} className='text-title-2 outline-none'>{titulo}</h2>
+                <p className='text-body-l text-muted'>{descricao}</p>
             </header>
 
             {children}
 
             {erroGeral && (
-                <p role='alert' className='flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-body leading-snug text-danger'>
+                <p role='alert' className='flex items-start gap-2 rounded-card bg-danger-soft p-3 text-body text-danger'>
                     <CircleAlert size={18} className='mt-0.5 shrink-0' aria-hidden />
                     {erroGeral}
                 </p>
@@ -59,7 +59,7 @@ function StepCard({
 
             <footer className='flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between'>
                 <div className='flex items-center gap-3'>
-                    <Button variant='link' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>
+                    <Button variant='secondary' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>
                     <span role='status' className='text-caption text-muted'>{status}</span>
                 </div>
                 <div className='flex flex-col-reverse gap-3 sm:flex-row'>

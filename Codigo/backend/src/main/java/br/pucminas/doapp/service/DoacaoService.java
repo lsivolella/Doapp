@@ -24,8 +24,10 @@ import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.SituacaoDoacao;
 import br.pucminas.doapp.model.SituacaoReserva;
+import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
+import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
 @Service
@@ -40,9 +42,10 @@ public class DoacaoService {
     private final ControleAcessoService acesso;
     private final DoacaoProperties doacoes;
     private final Clock relogio;
+    private final UsuarioRepository usuarios;
 
     public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, GeradorCombinacoes combinacoes,
-            RegrasDoacao regras, CategoriaService categorias, ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
+            RegrasDoacao regras, CategoriaService categorias, ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio, UsuarioRepository usuarios) {
         this.repository = repository;
         this.reservas = reservas;
         this.combinacoes = combinacoes;
@@ -52,6 +55,7 @@ public class DoacaoService {
         this.acesso = acesso;
         this.doacoes = doacoes;
         this.relogio = relogio;
+        this.usuarios = usuarios;
     }
 
     public Optional<DoacaoResposta> buscarRascunho() {
@@ -141,7 +145,8 @@ public class DoacaoService {
         if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
             throw naoEncontrada();
         }
-        return paraUsuario(doacao, resposta(doacao));
+        String doadorNome = usuarios.findById(doacao.getDoadorId()).map(Usuario::nomePublico).orElse(null);
+        return paraUsuario(doacao, resposta(doacao).comDoador(doadorNome));
     }
 
     private DoacaoResposta paraUsuario(Doacao doacao, DoacaoResposta resposta) {

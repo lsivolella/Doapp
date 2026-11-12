@@ -6,6 +6,8 @@ import { Link, useParams } from 'react-router';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import AvisoSeguranca from '@/features/bate-papo/AvisoSeguranca';
 import CaixaMensagem from '@/features/bate-papo/CaixaMensagem';
+import ListaConversas from '@/features/bate-papo/ListaConversas';
+import PainelItem from '@/features/bate-papo/PainelItem';
 import { useNaoLidas } from '@/features/bate-papo/contextoNaoLidas';
 import { hora, mesmoDia, rotuloDoDia } from '@/features/bate-papo/horarios';
 import { caminhoDoItem, rotuloTipoItem } from '@/features/bate-papo/itens';
@@ -122,7 +124,12 @@ function Conversa() {
     const nome = conversa.outraPessoa ?? 'Usuário do Doapp';
 
     return (
-        <div className='mx-auto flex min-h-[calc(100dvh-12rem)] max-w-3xl flex-col'>
+        <div className='mx-auto grid max-w-7xl gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)_17rem]'>
+            <aside aria-label='Suas conversas' className='flex flex-col gap-4 max-lg:hidden lg:sticky lg:top-6 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto'>
+                <p className='text-eyebrow text-accent'>Mensagens</p>
+                <ListaConversas selecionada={id} compacta />
+            </aside>
+        <div className='mx-auto flex min-h-[calc(100dvh-12rem)] w-full max-w-3xl flex-col'>
             <header className='sticky top-0 z-10 -mx-4 flex items-center gap-3 border-b border-line bg-surface/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-card md:border md:px-5 md:shadow-card'>
                 <Link
                     to='/bate-papo'
@@ -180,6 +187,10 @@ function Conversa() {
             >
                 <CaixaMensagem enviar={enviar} sugestoes={sugestoesPara(conversa, mensagens)} />
             </div>
+        </div>
+            <aside className='max-xl:hidden xl:sticky xl:top-6 xl:self-start'>
+                <PainelItem conversa={conversa} />
+            </aside>
         </div>
     );
 }

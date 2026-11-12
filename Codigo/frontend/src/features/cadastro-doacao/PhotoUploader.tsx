@@ -49,8 +49,8 @@ function PhotoUploader() {
                     onDragLeave={() => setArrastando(false)}
                     onDrop={aoSoltar}
                     className={clsx(
-                        'flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition',
-                        arrastando ? 'border-accent bg-accent/10' : erro ? 'border-danger' : 'border-border/25',
+                        'flex flex-col items-center gap-3 rounded-card border-2 border-dashed p-6 text-center transition',
+                        arrastando ? 'border-accent bg-accent-soft' : erro ? 'border-danger' : 'border-line',
                     )}
                 >
                     <Upload size={28} className='text-muted' aria-hidden />
@@ -83,7 +83,7 @@ function PhotoUploader() {
             {(fotos.length > 0 || enviandoFotos > 0) && (
                 <ul className='grid grid-cols-2 gap-3 sm:grid-cols-3' aria-label='Fotos adicionadas'>
                     {fotos.map((foto, indice) => (
-                        <li key={foto.id} className='group relative aspect-square overflow-hidden rounded-xl border border-border/15 bg-background'>
+                        <li key={foto.id} className='group relative aspect-square overflow-hidden rounded-card border border-line bg-background'>
                             <img src={foto.url} alt={`Foto ${indice + 1}${indice === 0 ? ' (capa)' : ''}`} className='size-full object-cover' />
                             {indice === 0 && (
                                 <span className='absolute bottom-2 left-2 rounded-full bg-foreground px-2.5 py-1 text-caption-bold text-surface'>Capa</span>
@@ -114,7 +114,7 @@ function PhotoUploader() {
                         </li>
                     ))}
                     {Array.from({ length: enviandoFotos }, (_, i) => (
-                        <li key={`enviando-${i}`} className='flex aspect-square flex-col items-center justify-center gap-2 rounded-xl border border-border/15 bg-background text-caption text-muted'>
+                        <li key={`enviando-${i}`} className='flex aspect-square flex-col items-center justify-center gap-2 rounded-card border border-line bg-background text-caption text-muted'>
                             <LoaderCircle size={24} className='animate-spin' aria-hidden />
                             Enviando…
                         </li>

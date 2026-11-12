@@ -31,7 +31,8 @@ public record DoacaoResposta(
         Instant entregueEm,
         boolean souDoador,
         ReservaResumo minhaReserva,
-        Integer totalPedidos) {
+        Integer totalPedidos,
+        String doadorNome) {
 
     public static DoacaoResposta de(Doacao doacao, CategoriaResposta categoria) {
         return new DoacaoResposta(
@@ -55,12 +56,19 @@ public record DoacaoResposta(
                 doacao.getEntregueEm(),
                 false,
                 null,
+                null,
                 null);
     }
 
     public DoacaoResposta paraUsuario(boolean souDoador, ReservaResumo minhaReserva, Integer totalPedidos) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
-                entregueEm, souDoador, minhaReserva, totalPedidos);
+                entregueEm, souDoador, minhaReserva, totalPedidos, doadorNome);
+    }
+
+    public DoacaoResposta comDoador(String nome) {
+        return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
+                naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
+                entregueEm, souDoador, minhaReserva, totalPedidos, nome);
     }
 }

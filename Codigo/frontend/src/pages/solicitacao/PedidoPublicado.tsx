@@ -26,14 +26,15 @@ function PedidoPublicado() {
     }
 
     return (
-        <div className='mx-auto grid max-w-5xl items-start gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem]'>
+        <div className='mx-auto grid max-w-5xl items-start gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-14'>
             <section className='flex flex-col gap-6'>
-                <span className='flex size-20 items-center justify-center rounded-full bg-accent/15 text-accent' aria-hidden>
+                <span className='grid size-24 place-items-center rounded-full bg-sage-soft text-sage ring-8 ring-sage-soft/50' aria-hidden>
                     <HandHeart size={40} />
                 </span>
                 <div className='flex flex-col gap-3'>
-                    <h1 className='text-title-1 leading-tight'>Pedido publicado!</h1>
-                    <p className='text-body-l leading-snug'>
+                    <p className='text-eyebrow text-accent'>Tudo certo</p>
+                    <h1 className='text-title-1 font-semibold md:text-display'>Pedido publicado!</h1>
+                    <p className='text-body-l text-muted md:text-subtitle-l md:font-normal'>
                         Pessoas próximas já podem ver do que você precisa. Quando alguém oferecer ajuda, vocês conversam
                         pelo Doapp, sem expor seus contatos.
                     </p>
@@ -55,8 +56,8 @@ function PedidoPublicado() {
                 </InfoBanner>
             </section>
 
-            <aside aria-labelledby='previa-publicada' className='flex flex-col gap-3 rounded-2xl border border-border/15 bg-surface p-5'>
-                <h2 id='previa-publicada' className='text-subtitle'>Pré-visualização</h2>
+            <aside aria-labelledby='previa-publicada' className='flex flex-col gap-3 rounded-painel bg-surface p-5 shadow-card'>
+                <h2 id='previa-publicada' className='text-eyebrow text-muted'>Pré-visualização</h2>
                 <p className='text-caption text-muted'>Assim seu pedido aparece para outras pessoas.</p>
                 <SolicitacaoCard
                     titulo={solicitacao.titulo}

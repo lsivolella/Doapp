@@ -121,6 +121,8 @@ describe('Entrar', () => {
     it('o logo volta para o início', () => {
         abrirApp('/entrar');
 
-        expect(screen.getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
+        const logos = screen.getAllByRole('link', { name: 'Doapp, ir para o início' });
+        expect(logos.length).toBeGreaterThan(0);
+        for (const logo of logos) expect(logo).toHaveAttribute('href', '/');
     });
 });

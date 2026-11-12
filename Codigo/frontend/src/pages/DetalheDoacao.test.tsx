@@ -63,6 +63,7 @@ function abrir() {
 describe('DetalheDoacao', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        servicoDoacoes.listarDoacoes.mockResolvedValue([]);
         entrarComo('logado');
     });
 

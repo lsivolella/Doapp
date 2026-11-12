@@ -1,10 +1,14 @@
 import clsx from 'clsx';
-import { Clock, LoaderCircle, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { Clock, Gift, LoaderCircle, MapPin, ShieldCheck, Star, Truck } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { useEffect, useState } from 'react';
 
 import InfoBanner from '@/components/InfoBanner';
+import RotuloNumerado from '@/components/RotuloNumerado';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import BotaoCompartilhar from '@/features/doacao/BotaoCompartilhar';
+import CardDoador from '@/features/doacao/CardDoador';
+import MaisPerto from '@/features/doacao/MaisPerto';
 import AcoesDoacao from '@/features/reserva/AcoesDoacao';
 import PedidosRecebidos from '@/features/reserva/PedidosRecebidos';
 import StatusDoacao from '@/features/reserva/StatusDoacao';
@@ -64,30 +68,57 @@ function DetalheDoacao() {
     const local = textoLocalizacao(doacao.localizacao);
 
     return (
-        <div className='mx-auto max-w-6xl pt-6 pb-44 lg:pb-16'>
-            <nav aria-label='Você está em' className='mb-6 flex flex-wrap items-center gap-2 text-body text-muted'>
-                <Link to='/' className='underline-offset-4 hover:underline'>Início</Link>
-                <span aria-hidden>/</span>
-                <span aria-current='page' className='min-w-0 truncate text-foreground'>{doacao.titulo}</span>
-            </nav>
+        <div className='mx-auto max-w-6xl pt-4 pb-44 lg:pt-8 lg:pb-16'>
+            <div className='mb-6 flex items-center justify-between gap-4'>
+                <nav aria-label='Você está em' className='flex min-w-0 flex-wrap items-center gap-2 text-label text-muted'>
+                    <Link to='/' className='underline-offset-4 hover:text-foreground hover:underline'>Início</Link>
+                    <span aria-hidden>›</span>
+                    <span aria-current='page' className='min-w-0 truncate text-foreground'>{doacao.titulo}</span>
+                </nav>
+                <BotaoCompartilhar titulo={doacao.titulo ?? 'Doação'} />
+            </div>
 
-            <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]'>
-                <article className='flex min-w-0 flex-col gap-6'>
-                    <header className='flex flex-col gap-3'>
-                        <StatusDoacao situacao={doacao.situacao} />
-                        <div className='flex flex-wrap gap-2'>
-                            {doacao.categoria && (
-                                <span className='rounded-md bg-surface px-3 py-2 text-label ring-1 ring-border/15'>
-                                    {doacao.categoria.nome}
-                                </span>
+            <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12'>
+                <div className='flex flex-col gap-3 lg:col-start-1 lg:row-start-1'>
+                    {doacao.fotos.length > 0 ? (
+                        <>
+                            <figure className='overflow-hidden rounded-[2rem] bg-sage-soft'>
+                                <img
+                                    src={doacao.fotos[0].url}
+                                    alt={`Foto do item: ${doacao.titulo}`}
+                                    className='aspect-[4/3] w-full object-cover'
+                                />
+                            </figure>
+                            {doacao.fotos.length > 1 && (
+                                <ul className='flex gap-3 overflow-x-auto' aria-label='Mais fotos'>
+                                    {doacao.fotos.slice(1).map((foto, i) => (
+                                        <li key={foto.id} className='shrink-0'>
+                                            <img
+                                                src={foto.url}
+                                                alt={`Foto ${i + 2} do item`}
+                                                className='size-24 rounded-2xl object-cover'
+                                            />
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-                            {doacao.tags.map((tag) => (
-                                <span key={tag} className='rounded-md bg-background px-3 py-2 text-label'>
-                                    {tag}
-                                </span>
-                            ))}
+                        </>
+                    ) : (
+                        <div aria-hidden className='grid aspect-[4/3] place-items-center rounded-[2rem] bg-sage-soft text-sage'>
+                            <Gift size={96} strokeWidth={1.5} />
                         </div>
-                        <h1 className='text-title-2 leading-tight break-words md:text-title-1'>{doacao.titulo}</h1>
+                    )}
+                </div>
+
+                <aside className='flex flex-col gap-5 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1'>
+                    <header className='flex flex-col gap-3'>
+                        <div className='flex flex-wrap items-center gap-2'>
+                            <StatusDoacao situacao={doacao.situacao} />
+                            {doacao.categoria && (
+                                <span className='text-eyebrow text-muted'>{doacao.categoria.nome}</span>
+                            )}
+                        </div>
+                        <h1 className='text-title-1 font-semibold break-words md:text-[2.5rem]'>{doacao.titulo}</h1>
                         <div className='flex flex-wrap gap-x-5 gap-y-2 text-body text-muted'>
                             {local && (
                                 <span className='inline-flex items-center gap-1.5'>
@@ -102,87 +133,52 @@ function DetalheDoacao() {
                                 </span>
                             )}
                         </div>
+                        {doacao.tags.length > 0 && (
+                            <ul className='flex flex-wrap gap-1.5' aria-label='Etiquetas'>
+                                {doacao.tags.map((tag) => (
+                                    <li key={tag} className='rounded-full bg-surface-soft px-3 py-1 text-caption-medium'>{tag}</li>
+                                ))}
+                            </ul>
+                        )}
                     </header>
 
-                    {doacao.souDoador && <PedidosRecebidos doacaoId={doacao.id} />}
-
-                    {doacao.fotos.length > 0 && (
-                        <figure className='overflow-hidden rounded-2xl border border-border/15 bg-border/5'>
-                            <img
-                                src={doacao.fotos[0].url}
-                                alt={`Foto do item: ${doacao.titulo}`}
-                                className='max-h-96 w-full object-contain'
-                            />
-                            {doacao.fotos.length > 1 && (
-                                <ul className='flex gap-2 overflow-x-auto p-3' aria-label='Mais fotos'>
-                                    {doacao.fotos.slice(1).map((foto, i) => (
-                                        <li key={foto.id} className='shrink-0'>
-                                            <img
-                                                src={foto.url}
-                                                alt={`Foto ${i + 2} do item`}
-                                                className='h-20 w-20 rounded-lg object-cover'
-                                            />
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </figure>
-                    )}
-
-                    {doacao.descricao && (
-                        <section className='flex flex-col gap-3 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
-                            <h2 className='text-section'>Sobre o item</h2>
-                            <p className='text-body-l leading-relaxed break-words whitespace-pre-line'>{doacao.descricao}</p>
-                        </section>
-                    )}
+                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} />}
 
                     {(doacao.condicao || doacao.formasEntrega.length > 0 || doacao.expiraEm) && (
-                        <section className='flex flex-col gap-4 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
-                            <h2 className='text-section'>Condição e entrega</h2>
-                            <dl className='flex flex-col divide-y divide-border/10'>
+                        <section aria-labelledby='titulo-condicao' className='flex flex-col gap-3'>
+                            <h2 id='titulo-condicao' className='sr-only'>Condição e entrega</h2>
+                            <dl className='grid grid-cols-2 gap-3'>
                                 {doacao.condicao && (
-                                    <div className='flex flex-col gap-1 py-3 first:pt-0 last:pb-0'>
-                                        <dt className='flex items-center gap-2 text-subtitle-s'>
-                                            <Star size={16} aria-hidden />
-                                            Condição
-                                        </dt>
-                                        <dd className='text-body-l text-muted'>{rotuloCondicao(doacao.condicao)}</dd>
+                                    <div className='flex flex-col gap-1.5 rounded-card bg-surface p-4'>
+                                        <Star size={18} className='text-accent' aria-hidden />
+                                        <dt className='text-eyebrow text-muted'>Condição</dt>
+                                        <dd className='text-label'>{rotuloCondicao(doacao.condicao)}</dd>
                                     </div>
                                 )}
-                                {doacao.formasEntrega.map((forma) => (
-                                    <div key={forma} className='flex flex-col gap-1 py-3 first:pt-0 last:pb-0'>
-                                        <dt className='text-subtitle-s'>Entrega</dt>
-                                        <dd className='text-body-l text-muted'>{rotuloFormaEntrega(forma)}</dd>
-                                    </div>
-                                ))}
                                 {doacao.expiraEm && (
-                                    <div className='flex flex-col gap-1 py-3 first:pt-0 last:pb-0'>
-                                        <dt className='flex items-center gap-2 text-subtitle-s'>
-                                            <Clock size={16} aria-hidden />
-                                            Disponível até
-                                        </dt>
-                                        <dd className='text-body-l text-muted'>{formatarData(doacao.expiraEm)}</dd>
+                                    <div className='flex flex-col gap-1.5 rounded-card bg-surface p-4'>
+                                        <Clock size={18} className='text-accent' aria-hidden />
+                                        <dt className='text-eyebrow text-muted'>Disponível até</dt>
+                                        <dd className='text-label'>{formatarData(doacao.expiraEm)}</dd>
+                                    </div>
+                                )}
+                                {doacao.formasEntrega.length > 0 && (
+                                    <div className='col-span-2 flex flex-col gap-1.5 rounded-card bg-surface p-4'>
+                                        <Truck size={18} className='text-accent' aria-hidden />
+                                        <dt className='text-eyebrow text-muted'>Entrega</dt>
+                                        {doacao.formasEntrega.map((forma) => (
+                                            <dd key={forma} className='text-label'>{rotuloFormaEntrega(forma)}</dd>
+                                        ))}
                                     </div>
                                 )}
                             </dl>
                         </section>
                     )}
 
-                    {local && (
-                        <section className='flex flex-col gap-2 rounded-2xl border border-border/15 bg-surface p-5 md:p-7'>
-                            <h2 className='text-section'>Localização</h2>
-                            <p className='text-body-l leading-snug text-muted'>
-                                {local}. A localização exata não é exibida: vocês combinam o local da entrega pela conversa.
-                            </p>
-                        </section>
-                    )}
-                </article>
-
-                <aside className='flex flex-col gap-4 lg:sticky lg:top-6'>
                     <section
                         aria-label='Ações da doação'
                         className={clsx(
-                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-border/15 bg-surface px-4 pt-3 lg:static lg:gap-4 lg:rounded-2xl lg:border lg:p-6',
+                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 lg:static lg:gap-3 lg:rounded-painel lg:border-0 lg:p-6 lg:shadow-card',
                             logado
                                 ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
                                 : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
@@ -191,11 +187,35 @@ function DetalheDoacao() {
                         <AcoesDoacao doacao={doacao} aoPedir={recarregar} />
                     </section>
 
-                    <InfoBanner title='Dicas de segurança' icon={<ShieldCheck size={18} />}>
+                    <InfoBanner tone='safe' title='Dicas de segurança' icon={<ShieldCheck size={18} className='text-sage' />}>
                         Combinem a entrega em um lugar público e movimentado. Não compartilhe seu endereço.
                     </InfoBanner>
                 </aside>
+
+                <article className='flex min-w-0 flex-col gap-8 lg:col-start-1'>
+                    {doacao.souDoador && <PedidosRecebidos doacaoId={doacao.id} />}
+
+                    {doacao.descricao && (
+                        <section className='flex flex-col gap-3'>
+                            <RotuloNumerado numero='01' traco>Sobre o item</RotuloNumerado>
+                            <h2 className='sr-only'>Sobre o item</h2>
+                            <p className='text-body-l break-words whitespace-pre-line text-muted md:text-subtitle-l md:font-normal'>{doacao.descricao}</p>
+                        </section>
+                    )}
+
+                    {local && (
+                        <section className='flex flex-col gap-3'>
+                            <RotuloNumerado numero='02' traco>Localização</RotuloNumerado>
+                            <h2 className='sr-only'>Localização</h2>
+                            <p className='text-body-l text-muted'>
+                                {local}. A localização exata não é exibida: vocês combinam o local da entrega pela conversa.
+                            </p>
+                        </section>
+                    )}
+                </article>
             </div>
+
+            <MaisPerto atualId={doacao.id} />
         </div>
     );
 }

@@ -44,6 +44,7 @@ describe('Conversa', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         servico.buscarConversa.mockResolvedValue(conversa());
+        servico.listarConversas.mockResolvedValue([]);
         servico.listarMensagens.mockResolvedValue([]);
         servico.marcarComoLidas.mockResolvedValue(undefined);
     });

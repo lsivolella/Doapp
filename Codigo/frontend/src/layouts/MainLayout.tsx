@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 
 import AppHeader from '@/components/AppHeader/AppHeader';
 import NavegacaoInferior from '@/components/AppHeader/NavegacaoInferior';
+import Rodape from '@/components/Rodape';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import NaoLidasProvider from '@/features/bate-papo/NaoLidasProvider';
 import NotificacoesProvider from '@/features/notificacoes/NotificacoesProvider';
@@ -22,6 +23,7 @@ function MainLayout() {
             <main id='conteudo' className={clsx('container-pagina py-5', logado && 'max-lg:pb-24')}>
                 <Outlet />
             </main>
+            <Rodape className={clsx(logado && 'max-lg:hidden')} />
             {logado && <NavegacaoInferior />}
         </NotificacoesProvider>
     );
