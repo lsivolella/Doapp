@@ -9,10 +9,21 @@
     --color-accent: var(--theme-accent);
     --color-accent-foreground: var(--theme-accent-foreground);
     --color-highlight: var(--theme-highlight);
+    --color-highlight-soft: var(--theme-highlight-soft);
+    --color-surface-soft: var(--theme-surface-soft);
+    --color-line: var(--theme-line);
+    --color-faint: var(--theme-faint);
+    --color-accent-soft: var(--theme-accent-soft);
+    --color-sage: var(--theme-sage);
+    --color-sage-soft: var(--theme-sage-soft);
+    --color-navy: var(--theme-navy);
+    --color-navy-soft: var(--theme-navy-soft);
     --color-danger: var(--theme-danger);
+    --color-danger-soft: var(--theme-danger-soft);
 
     --font-display: var(--theme-font-display);
     --font-label: var(--theme-font-label);
+    --font-mono: var(--theme-font-mono);
 }
 
 @theme {
