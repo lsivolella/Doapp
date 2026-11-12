@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, ShieldCheck, Sparkles } from 'lucide-react';
+import { ChevronRight, LogOut, Settings, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -31,6 +31,11 @@ function Menu() {
             </section>
             <section aria-labelledby='titulo-conta' className='flex flex-col gap-3'>
                 <h2 id='titulo-conta' className='text-eyebrow text-muted'>Sua conta</h2>
+                <Link to='/conta' className={LINHA}>
+                    <span aria-hidden className='grid size-10 place-items-center rounded-xl bg-navy-soft text-navy'><Settings size={20} /></span>
+                    <span className='flex-1'>Dados da conta</span>
+                    <ChevronRight size={20} className='text-faint' aria-hidden />
+                </Link>
                 <button
                     type='button'
                     onClick={encerrarSessao}
