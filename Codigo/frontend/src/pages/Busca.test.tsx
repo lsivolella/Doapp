@@ -89,11 +89,11 @@ describe('Busca', () => {
         doacoes.buscarDoacoes.mockResolvedValue([]);
         solicitacoes.buscarSolicitacoes.mockResolvedValue([]);
 
-        abrir('/buscar?urgencia=AGORA');
+        abrir('/buscar?q=berco&urgencia=AGORA');
 
         await vi.waitFor(() => expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalled());
         expect(solicitacoes.buscarSolicitacoes).toHaveBeenCalledWith({
-            q: '', categoriaId: '', cidade: '', urgencia: undefined,
+            q: 'berco', categoriaId: '', cidade: '', urgencia: undefined,
         });
     });
 
