@@ -12,14 +12,12 @@ import { campoDaApi, formularioDaDoacao, rascunhoDoFormulario, type Erros, type 
 import { etapaDoCampo, hojeLocal, primeiraEtapaComErro, TOTAL_ETAPAS, validarEtapa } from './validacao';
 
 interface CadastroDoacaoProviderProps {
-    /** Rascunho a continuar; sem ele, o cadastro começa vazio. */
     rascunho?: Doacao;
     children: ReactNode;
 }
 
 const ERRO_INESPERADO = 'Algo deu errado. Tente de novo em instantes.';
 
-/** Converte o erro da API em erros por campo e uma mensagem geral. */
 function errosDaApi(erro: unknown): { erros: Erros; erroGeral: string } {
     if (!(erro instanceof ApiError)) return { erros: {}, erroGeral: ERRO_INESPERADO };
     const erros: Erros = {};
@@ -34,7 +32,6 @@ function ehCategoriaAlimentos(nome: string | undefined) {
     return nome === DOACAO.categoriaAlimentos;
 }
 
-/** Estado inicial de um rascunho retomado: abre na primeira etapa que ainda falta preencher. */
 function estadoDoRascunho(rascunho: Doacao | undefined): EstadoCadastro {
     if (!rascunho) return estadoInicial;
     const contexto = { ehAlimento: ehCategoriaAlimentos(rascunho.categoria?.nome), hoje: hojeLocal() };
@@ -42,18 +39,15 @@ function estadoDoRascunho(rascunho: Doacao | undefined): EstadoCadastro {
     return cadastroReducer(estadoInicial, { tipo: 'carregar', doacao: rascunho, etapa: pendente?.etapa ?? TOTAL_ETAPAS });
 }
 
-/** Mantém o assistente de cadastro e conversa com a API (rascunho, fotos, publicação). */
 function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderProps) {
     const [estado, dispatch] = useReducer(cadastroReducer, rascunho, estadoDoRascunho);
     const { categorias, carregando: carregandoCategorias } = useCategorias();
 
-    // As ações são assíncronas: leem o estado mais recente por esta referência, não pelo da renderização em que foram criadas.
     const atual = useRef(estado);
     useLayoutEffect(() => {
         atual.current = estado;
     }, [estado]);
 
-    // Evita criar dois rascunhos quando a primeira foto e o "Continuar" chegam juntos.
     const criacao = useRef<Promise<Doacao | null> | null>(null);
 
     const categoriaEscolhida = categorias.find((categoria) => categoria.id === estado.formulario.categoriaId);
@@ -76,7 +70,6 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
                 dispatch({ tipo: 'salvo', doacao: salva });
                 return salva;
             } catch (erro) {
-                // Só uma criação que falhou pode ser tentada de novo; a que deu certo segue valendo até o id chegar ao estado.
                 if (!id) criacao.current = null;
                 dispatch({ tipo: 'falhou', ...errosDaApi(erro) });
                 return null;
@@ -98,7 +91,6 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
         ehAlimento,
 
         alterar(campos) {
-            // Validade só existe para alimentos: trocar de categoria limpa os dois campos.
             const trocouCategoria = 'categoriaId' in campos && campos.categoriaId !== atual.current.formulario.categoriaId;
             dispatch({ tipo: 'alterar', campos: trocouCategoria ? { ...campos, validade: '', naoPerecivel: false } : campos });
         },

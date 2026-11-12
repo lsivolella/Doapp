@@ -12,7 +12,6 @@ interface AcoesDoacaoProps {
     aoPedir: () => void;
 }
 
-/** Conteúdo do painel de ações da doação: muda conforme o status e conforme quem está olhando. */
 function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
     if (doacao.souDoador) {
         const pendentes = doacao.totalPedidos ?? 0;

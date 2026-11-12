@@ -9,7 +9,6 @@ interface PedidosRecebidosProps {
     doacaoId: string;
 }
 
-/** Lista de pedidos que o doador recebeu para a doação. Cada um abre na própria página, onde ele decide. */
 function PedidosRecebidos({ doacaoId }: PedidosRecebidosProps) {
     const { pedidos, carregando, erro } = usePedidosDaDoacao(doacaoId, true);
 

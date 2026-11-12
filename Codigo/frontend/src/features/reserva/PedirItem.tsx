@@ -11,11 +11,9 @@ import { pedirItem } from '@/services/reservas';
 
 interface PedirItemProps {
     doacaoId: string;
-    /** Chamado depois que o pedido foi feito, para a página recarregar a doação. */
     aoPedir: () => void;
 }
 
-/** Botão "Pedir item". Quem não entrou na conta vai para o login e volta para esta doação. */
 function PedirItem({ doacaoId, aoPedir }: PedirItemProps) {
     const { situacao } = useAutenticacao();
     const [enviando, setEnviando] = useState(false);

@@ -10,23 +10,19 @@ interface TagInputProps {
     error?: string;
     value: string[];
     onChange: (tags: string[]) => void;
-    /** Quantidade máxima de tags. */
     max: number;
     minLength?: number;
     maxLength?: number;
-    /** Tags sugeridas; as já adicionadas não aparecem. */
     suggestions?: string[];
     placeholder?: string;
 }
 
 const SUGESTOES_VISIVEIS = 4;
 
-/** Normaliza como o back-end: minúsculas, sem espaços nas pontas nem repetidos. */
 function normalizar(tag: string) {
     return tag.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
 }
 
-/** Campo de tags: Enter adiciona, o × remove e as sugestões entram com um clique. */
 function TagInput({
     label, hint, error, value, onChange, max, minLength = 2, maxLength = 30, suggestions = [], placeholder,
 }: TagInputProps) {

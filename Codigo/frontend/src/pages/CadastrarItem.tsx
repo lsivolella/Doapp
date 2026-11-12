@@ -20,20 +20,13 @@ function mensagemDeErro(erro: unknown, padrao: string) {
     return erro instanceof ApiError ? erro.message : padrao;
 }
 
-/**
- * Cadastro de item (`/adicionar/item` e `/adicionar/item/:id`). Com id, continua aquele rascunho; sem id,
- * oferece continuar o rascunho existente ou começar de novo.
- */
 function CadastrarItem() {
     const params = useParams();
     const navigate = useNavigate();
-    // Só o id da primeira visita importa: depois o assistente atualiza a URL sozinho, sem recarregar a página.
     const [idInicial] = useState(params.id);
     const [carregamento, setCarregamento] = useState<Carregamento>({ situacao: 'carregando' });
     const [descartando, setDescartando] = useState(false);
 
-    // Carrega uma vez só: o efeito pode rodar de novo quando a URL muda (o `navigate` muda junto),
-    // e recarregar ali mostraria a pergunta de rascunho no meio do cadastro.
     const carregou = useRef(false);
 
     useEffect(() => {

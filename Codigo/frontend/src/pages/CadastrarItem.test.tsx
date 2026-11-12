@@ -55,7 +55,6 @@ describe('CadastrarItem', () => {
         expect(await screen.findByRole('heading', { name: 'Como se chama o seu item?' })).toBeInTheDocument();
         await waitFor(() => expect(router.state.location.pathname).toBe('/adicionar/item/d1'));
         expect(router.state.location.search).toBe('?etapa=1');
-        // Mudar a URL não recarrega a página nem pergunta de novo sobre o rascunho.
         expect(screen.getByRole('heading', { name: 'Como se chama o seu item?' })).toBeInTheDocument();
         expect(screen.queryByText('Você tem um rascunho em andamento')).not.toBeInTheDocument();
         expect(servico.buscarRascunho).toHaveBeenCalledOnce();
@@ -86,8 +85,6 @@ describe('CadastrarItem', () => {
         async function tentarSair() {
             abrir('/adicionar/item/d1');
             const cancelar = await screen.findByRole('link', { name: 'Cancelar' });
-            // O useBlocker só passa a valer uma renderização depois de montar. Sem esvaziar as renderizações
-            // pendentes, o clique às vezes sai do cadastro antes de o bloqueio existir e o diálogo não abre.
             await act(async () => {});
             await userEvent.click(cancelar);
             return screen.findByRole('dialog', { name: 'Deseja descartar o rascunho?' });

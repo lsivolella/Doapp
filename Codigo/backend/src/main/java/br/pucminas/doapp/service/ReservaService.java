@@ -23,12 +23,6 @@ import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
 
-/**
- * Reserva de doações. O receptor pede o item; o doador vê os pedidos e confirma um, e só um por doação.
- * Quando um é confirmado, os outros pedidos pendentes são encerrados. Depois, o receptor confirma o recebimento.
- *
- * <p>Só quem participa de um pedido (o doador da doação e o receptor que pediu) o enxerga; para os demais, ele não existe.
- */
 @Service
 public class ReservaService {
 
@@ -50,7 +44,6 @@ public class ReservaService {
         this.relogio = relogio;
     }
 
-    /** O receptor logado pede a doação. Quem já pediu e desistiu (ou foi dispensado) pode pedir de novo. */
     public ReservaResposta pedir(String doacaoId) {
         String receptorId = acesso.idUsuarioAtual();
         Doacao doacao = doacaoPublicada(doacaoId);
@@ -79,7 +72,6 @@ public class ReservaService {
         return resposta(reserva, doacao, receptorId);
     }
 
-    /** Pedidos de uma doação, só para o doador: os que ainda valem, do mais antigo ao mais novo. */
     public List<ReservaResposta> listarDaDoacao(String doacaoId) {
         Doacao doacao = doacaoPublicada(doacaoId);
         String usuarioId = acesso.idUsuarioAtual();
@@ -89,7 +81,6 @@ public class ReservaService {
                 .toList();
     }
 
-    /** Pedidos feitos pelo usuário logado, dos mais recentes para os mais antigos. */
     public List<ReservaResposta> listarMinhas() {
         String usuarioId = acesso.idUsuarioAtual();
         return reservas.findByReceptorIdOrderByAtualizadaEmDesc(usuarioId).stream()
@@ -108,7 +99,6 @@ public class ReservaService {
         return resposta(reserva, doacao, usuarioId);
     }
 
-    /** O doador escolhe este pedido: a doação fica reservada e os demais pedidos pendentes são encerrados. */
     public ReservaResposta confirmar(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Reserva reserva = encontrar(id);
@@ -120,7 +110,6 @@ public class ReservaService {
         }
 
         Instant agora = agora();
-        // A condição "só se ainda estiver disponível" é do banco: dois doadores/cliques simultâneos não reservam duas vezes.
         if (!doacoes.reservarSeDisponivel(doacao.getId(), reserva.getId(), reserva.getReceptorId(), agora)) {
             throw new ConflitoException("Esta doação já está reservada ou não está mais disponível.");
         }
@@ -135,7 +124,6 @@ public class ReservaService {
         return resposta(reserva, doacao, usuarioId);
     }
 
-    /** O doador desfaz a confirmação: a doação volta a ficar disponível. */
     public ReservaResposta revogar(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Reserva reserva = encontrar(id);
@@ -153,7 +141,6 @@ public class ReservaService {
         return resposta(reserva, doacao, usuarioId);
     }
 
-    /** O receptor desiste do pedido, ainda pendente ou já confirmado. */
     public ReservaResposta cancelar(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Reserva reserva = encontrar(id);
@@ -174,7 +161,6 @@ public class ReservaService {
         return resposta(reserva, doacao, usuarioId);
     }
 
-    /** O receptor confirma que recebeu o item: o pedido e a doação passam a entregues. */
     public ReservaResposta receber(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Reserva reserva = encontrar(id);
@@ -193,7 +179,6 @@ public class ReservaService {
         return resposta(reserva, doacao, usuarioId);
     }
 
-    /** Encerra os pedidos que sobraram pendentes; o confirmado já foi gravado e não entra na consulta. */
     private void encerrarPendentes(String doacaoId, Instant agora) {
         List<Reserva> pendentes = reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc(
                 doacaoId, EnumSet.of(SituacaoReserva.PENDENTE));
@@ -206,7 +191,6 @@ public class ReservaService {
         doacoes.save(doacao);
     }
 
-    /** Volta a doação a disponível quando a confirmação falhou depois de reservá-la. */
     private void desfazerReserva(String doacaoId, Instant agora) {
         doacoes.findById(doacaoId).ifPresent(doacao -> {
             if (doacao.getSituacao() == SituacaoDoacao.RESERVADA) {
@@ -231,7 +215,6 @@ public class ReservaService {
         return doacao;
     }
 
-    /** Quem não participa do pedido não sabe que ele existe. */
     private static void exigirParticipante(Reserva reserva, Doacao doacao, String usuarioId) {
         boolean participa = usuarioId.equals(doacao.getDoadorId()) || usuarioId.equals(reserva.getReceptorId());
         if (!participa) {
@@ -258,7 +241,6 @@ public class ReservaService {
         return ReservaResposta.de(reserva, doacao.getTitulo(), nome, souDoador, souReceptor);
     }
 
-    /** O que o doador pode ver do receptor: o primeiro nome de uma pessoa ou o nome da instituição. */
     private String nomePublico(String receptorId) {
         Optional<Usuario> receptor = usuarios.findById(receptorId);
         return receptor.map(Usuario::nomePublico).orElse(null);

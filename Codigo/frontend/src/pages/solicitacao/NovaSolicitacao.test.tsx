@@ -36,7 +36,6 @@ async function continuar() {
     await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 }
 
-/** Preenche as duas primeiras etapas e chega à revisão. */
 async function chegarNaRevisao() {
     await userEvent.type(screen.getByLabelText('Título'), 'Roupas de frio para crianças');
     await continuar();
@@ -51,7 +50,6 @@ async function chegarNaRevisao() {
 describe('NovaSolicitacao', () => {
     beforeEach(() => {
         vi.resetAllMocks();
-        // O jsdom não implementa as URLs de prévia de arquivos.
         URL.createObjectURL = vi.fn(() => 'blob:previa');
         URL.revokeObjectURL = vi.fn();
     });
@@ -99,7 +97,6 @@ describe('NovaSolicitacao', () => {
         await chegarNaRevisao();
 
         expect(screen.getByText('Urgente · Preciso o quanto antes')).toBeInTheDocument();
-        // O local aparece no cartão de pré-visualização e no resumo.
         expect(screen.getAllByText('Ipiranga, Belo Horizonte')).toHaveLength(2);
         await userEvent.click(screen.getByRole('button', { name: 'Publicar pedido' }));
 

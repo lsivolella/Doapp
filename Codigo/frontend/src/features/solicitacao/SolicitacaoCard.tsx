@@ -12,14 +12,9 @@ interface SolicitacaoCardProps {
     nomeCategoria?: string;
     urgencia: Urgencia | null;
     localizacao: Localizacao | null;
-    /** Foto de referência; sem ela, o cartão não reserva espaço para imagem. */
     fotoUrl?: string;
 }
 
-/**
- * Cartão de um pedido como aparece para outras pessoas, no estilo do ItemCard. Também serve de pré-visualização
- * no cadastro. Não mostra nada que identifique quem pediu.
- */
 function SolicitacaoCard({ titulo, descricao, nomeCategoria, urgencia, localizacao, fotoUrl }: SolicitacaoCardProps) {
     const local = textoLocalizacao(localizacao);
 

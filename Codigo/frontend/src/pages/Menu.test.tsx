@@ -35,6 +35,12 @@ describe('Menu', () => {
         servico.buscarUsuarioAtual.mockResolvedValue(usuario());
     });
 
+    it('leva às sugestões de doações', async () => {
+        abrir();
+
+        expect(await screen.findByRole('link', { name: 'Sugestões para você' })).toHaveAttribute('href', '/sugestoes');
+    });
+
     it('"Sair" revoga o token, apaga a sessão e leva à Home', async () => {
         servico.sair.mockResolvedValue(undefined);
         const router = abrir();

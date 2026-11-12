@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import br.pucminas.doapp.dto.ReservaResposta;
 import br.pucminas.doapp.service.ReservaService;
 
-/** Pedidos de reserva das doações. Todas as rotas exigem login. */
 @RestController
 @RequestMapping("/api")
 public class ReservaController {
@@ -24,20 +23,17 @@ public class ReservaController {
         this.service = service;
     }
 
-    /** "Pedir item": o usuário logado pede a doação. */
     @PostMapping("/doacoes/{doacaoId}/reservas")
     public ResponseEntity<ReservaResposta> pedir(@PathVariable String doacaoId) {
         ReservaResposta criada = service.pedir(doacaoId);
         return ResponseEntity.created(URI.create("/api/reservas/" + criada.id())).body(criada);
     }
 
-    /** Pedidos de uma doação; só o doador pode ver. */
     @GetMapping("/doacoes/{doacaoId}/reservas")
     public List<ReservaResposta> listarDaDoacao(@PathVariable String doacaoId) {
         return service.listarDaDoacao(doacaoId);
     }
 
-    /** Pedidos feitos pelo usuário logado. */
     @GetMapping("/reservas/minhas")
     public List<ReservaResposta> listarMinhas() {
         return service.listarMinhas();

@@ -1,11 +1,7 @@
-// Cliente HTTP único para falar com a API Spring Boot.
-// Em desenvolvimento as chamadas vão para /api (proxy do Vite); em produção, para VITE_API_URL.
-
 const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 export type CampoInvalido = { campo: string; mensagem: string };
 
-/** Erro no formato padronizado devolvido pela API. */
 export class ApiError extends Error {
   readonly status: number;
   readonly campos: CampoInvalido[];
@@ -17,7 +13,6 @@ export class ApiError extends Error {
     this.campos = campos;
   }
 
-  /** Mensagem do campo informado, para mostrar junto ao input. */
   erroDoCampo(campo: string) {
     return this.campos.find((c) => c.campo === campo)?.mensagem;
   }
@@ -39,10 +34,6 @@ export function aoExpirarSessao(callback: () => void) {
 
 type Opcoes = Omit<RequestInit, 'body'> & { body?: unknown };
 
-/**
- * Chama a API. Um `body` comum vai como JSON; um `FormData` (envio de arquivos) vai como está,
- * e o navegador define o `Content-Type` multipart com o separador correto.
- */
 export async function api<T>(caminho: string, { body, headers, ...opcoes }: Opcoes = {}): Promise<T> {
   const ehJson = body !== undefined && !(body instanceof FormData);
   let resposta: Response;

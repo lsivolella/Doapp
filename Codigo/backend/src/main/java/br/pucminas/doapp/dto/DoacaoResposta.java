@@ -10,13 +10,6 @@ import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
 
-/**
- * Doação devolvida pela API. Não traz o id do doador nem o do receptor, para não expor ninguém (RNF03).
- *
- * <p>Os três últimos campos dependem de quem olha, e só vêm preenchidos ao buscar uma doação: {@code souDoador};
- * {@code minhaReserva}, o pedido do usuário logado para esta doação; e {@code totalPedidos}, quantos pedidos
- * pendentes o doador tem para analisar (nulo para os demais).
- */
 public record DoacaoResposta(
         String id,
         String titulo,
@@ -40,7 +33,6 @@ public record DoacaoResposta(
         ReservaResumo minhaReserva,
         Integer totalPedidos) {
 
-    /** Monta a resposta; a categoria vem à parte porque a doação só guarda o id dela. */
     public static DoacaoResposta de(Doacao doacao, CategoriaResposta categoria) {
         return new DoacaoResposta(
                 doacao.getId(),
@@ -66,7 +58,6 @@ public record DoacaoResposta(
                 null);
     }
 
-    /** Acrescenta o que depende de quem olha a doação. */
     public DoacaoResposta paraUsuario(boolean souDoador, ReservaResumo minhaReserva, Integer totalPedidos) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,

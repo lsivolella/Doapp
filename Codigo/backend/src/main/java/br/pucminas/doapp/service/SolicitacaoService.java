@@ -25,14 +25,11 @@ import br.pucminas.doapp.model.Urgencia;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
-/**
- * Cadastro de solicitações (pedidos): cadastrar, ver, editar, cancelar e a foto de referência opcional.
- * Qualquer pessoa vê um pedido; só quem o criou pode editá-lo ou cancelá-lo, e só enquanto estiver aberto.
- */
 @Service
 public class SolicitacaoService {
 
     private final SolicitacaoRepository repository;
+    private final GeradorCombinacoes combinacoes;
     private final RegrasSolicitacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
@@ -40,10 +37,11 @@ public class SolicitacaoService {
     private final SolicitacaoProperties solicitacoes;
     private final Clock relogio;
 
-    public SolicitacaoService(SolicitacaoRepository repository, RegrasSolicitacao regras, CategoriaService categorias,
+    public SolicitacaoService(SolicitacaoRepository repository, GeradorCombinacoes combinacoes, RegrasSolicitacao regras, CategoriaService categorias,
             ArmazenamentoFotos armazenamento, ControleAcessoService acesso, SolicitacaoProperties solicitacoes,
             Clock relogio) {
         this.repository = repository;
+        this.combinacoes = combinacoes;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
@@ -55,13 +53,9 @@ public class SolicitacaoService {
     public SolicitacaoResposta cadastrar(SolicitacaoRequisicao dados) {
         var solicitacao = new Solicitacao(acesso.idUsuarioAtual(), agora());
         regras.aplicar(solicitacao, dados);
-        return resposta(repository.save(solicitacao));
+        return salvarEGerarCombinacoes(solicitacao);
     }
 
-    /**
-     * Pedidos abertos, urgentes primeiro e, em cada urgência, os mais recentes; máximo de {@code limite} itens.
-     * Uma consulta por urgência porque o Mongo grava o enum como texto e ordenaria em ordem alfabética.
-     */
     public List<SolicitacaoResposta> listar(int limite) {
         List<SolicitacaoResposta> pedidos = new ArrayList<>();
         for (Urgencia urgencia : List.of(Urgencia.ALTA, Urgencia.MEDIA, Urgencia.BAIXA)) {
@@ -76,7 +70,6 @@ public class SolicitacaoService {
         return pedidos;
     }
 
-    /** Pedido de qualquer pessoa, sem login. */
     public SolicitacaoResposta buscar(String id) {
         return resposta(encontrar(id));
     }
@@ -85,7 +78,7 @@ public class SolicitacaoService {
         Solicitacao solicitacao = abertaDoUsuario(id);
         regras.aplicar(solicitacao, dados);
         solicitacao.registrarAlteracao(agora());
-        return resposta(repository.save(solicitacao));
+        return salvarEGerarCombinacoes(solicitacao);
     }
 
     public SolicitacaoResposta cancelar(String id) {
@@ -94,7 +87,6 @@ public class SolicitacaoService {
         return resposta(repository.save(solicitacao));
     }
 
-    /** Grava a foto de referência na pasta do pedido, no mesmo armazenamento das fotos de doação. */
     public FotoResposta adicionarFoto(String id, MultipartFile arquivo) {
         Solicitacao solicitacao = abertaDoUsuario(id);
         int maximo = solicitacoes.fotosMaximo();
@@ -127,6 +119,12 @@ public class SolicitacaoService {
         armazenamento.remover(solicitacao.getId(), foto.arquivo());
     }
 
+    private SolicitacaoResposta salvarEGerarCombinacoes(Solicitacao solicitacao) {
+        Solicitacao salva = repository.save(solicitacao);
+        combinacoes.paraSolicitacao(salva);
+        return resposta(salva);
+    }
+
     private Solicitacao abertaDoUsuario(String id) {
         Solicitacao solicitacao = encontrar(id);
         acesso.garantirDono(solicitacao.getReceptorId());
@@ -148,7 +146,6 @@ public class SolicitacaoService {
         return SolicitacaoResposta.de(solicitacao, categoria, ehDono(solicitacao));
     }
 
-    /** Quem não está logado só vê o pedido; para essa pessoa, {@code souDono} é sempre falso. */
     private boolean ehDono(Solicitacao solicitacao) {
         try {
             return acesso.ehDono(solicitacao.getReceptorId());

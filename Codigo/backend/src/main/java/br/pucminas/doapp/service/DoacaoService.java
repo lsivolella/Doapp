@@ -27,16 +27,12 @@ import br.pucminas.doapp.repository.DoacaoRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
-/**
- * Cadastro de doações: o rascunho (um por usuário), suas fotos e a publicação, além da consulta às doações publicadas.
- * Só quem criou o rascunho pode vê-lo ou alterá-lo; depois de publicada, a doação não muda mais por aqui.
- * Os pedidos de reserva ficam no {@link ReservaService}.
- */
 @Service
 public class DoacaoService {
 
     private final DoacaoRepository repository;
     private final ReservaRepository reservas;
+    private final GeradorCombinacoes combinacoes;
     private final RegrasDoacao regras;
     private final CategoriaService categorias;
     private final ArmazenamentoFotos armazenamento;
@@ -44,10 +40,11 @@ public class DoacaoService {
     private final DoacaoProperties doacoes;
     private final Clock relogio;
 
-    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, RegrasDoacao regras, CategoriaService categorias,
-            ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
+    public DoacaoService(DoacaoRepository repository, ReservaRepository reservas, GeradorCombinacoes combinacoes,
+            RegrasDoacao regras, CategoriaService categorias, ArmazenamentoFotos armazenamento, ControleAcessoService acesso, DoacaoProperties doacoes, Clock relogio) {
         this.repository = repository;
         this.reservas = reservas;
+        this.combinacoes = combinacoes;
         this.regras = regras;
         this.categorias = categorias;
         this.armazenamento = armazenamento;
@@ -56,7 +53,6 @@ public class DoacaoService {
         this.relogio = relogio;
     }
 
-    /** Rascunho do usuário logado, se houver. */
     public Optional<DoacaoResposta> buscarRascunho() {
         return repository.findFirstByDoadorIdAndSituacao(acesso.idUsuarioAtual(), SituacaoDoacao.RASCUNHO)
                 .map(this::resposta);
@@ -79,7 +75,6 @@ public class DoacaoService {
         return resposta(repository.save(doacao));
     }
 
-    /** Apaga o rascunho e as fotos dele. */
     public void descartarRascunho(String id) {
         Doacao doacao = rascunhoDoUsuario(id);
         repository.delete(doacao);
@@ -116,15 +111,15 @@ public class DoacaoService {
         armazenamento.remover(doacao.getId(), foto.arquivo());
     }
 
-    /** Confere o rascunho por inteiro e o torna disponível pelo prazo configurado. */
     public DoacaoResposta publicar(String id) {
         Doacao doacao = rascunhoDoUsuario(id);
         regras.validarPublicacao(doacao);
         doacao.publicar(agora(), doacoes.prazoDisponivel());
-        return resposta(repository.save(doacao));
+        Doacao publicada = repository.save(doacao);
+        combinacoes.paraDoacao(publicada);
+        return resposta(publicada);
     }
 
-    /** Doações disponíveis ou reservadas (as entregues saem da vitrine), da mais recente para a mais antiga. */
     public List<DoacaoResposta> listar(int limite) {
         return repository.findBySituacaoInOrderByPublicadaEmDesc(
                         Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
@@ -133,7 +128,6 @@ public class DoacaoService {
                 .toList();
     }
 
-    /** Doação publicada (qualquer pessoa) ou rascunho (só quem o criou; para os demais, ele não existe). */
     public DoacaoResposta buscar(String id) {
         Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
         if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
@@ -142,7 +136,6 @@ public class DoacaoService {
         return paraUsuario(doacao, resposta(doacao));
     }
 
-    /** Acrescenta à resposta o que depende de quem olha: se é o doador e qual é o pedido dele, se for receptor. */
     private DoacaoResposta paraUsuario(Doacao doacao, DoacaoResposta resposta) {
         return acesso.idUsuarioOuVisitante().map(usuarioId -> {
             if (usuarioId.equals(doacao.getDoadorId())) {

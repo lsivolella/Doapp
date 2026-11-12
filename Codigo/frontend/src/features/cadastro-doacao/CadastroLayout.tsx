@@ -10,11 +10,9 @@ import { ETAPAS } from './validacao';
 
 interface CadastroLayoutProps {
     children: ReactNode;
-    /** Coluna lateral (prévia e dicas); sem ela, o conteúdo ocupa a largura toda. */
     lateral?: ReactNode;
 }
 
-/** Moldura do assistente: cabeçalho com "Cancelar", indicador de etapas e as colunas. */
 function CadastroLayout({ children, lateral }: CadastroLayoutProps) {
     const { estado, irParaEtapa } = useCadastroDoacao();
 

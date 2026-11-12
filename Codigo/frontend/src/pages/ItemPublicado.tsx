@@ -15,7 +15,6 @@ type Carregamento =
     | { situacao: 'pronto'; doacao: Doacao }
     | { situacao: 'erro'; mensagem: string };
 
-/** Confirmação depois de publicar (`/adicionar/item/:id/publicado`). */
 function ItemPublicado() {
     const { id = '' } = useParams();
     const [carregamento, setCarregamento] = useState<Carregamento>({ situacao: 'carregando' });
@@ -53,7 +52,6 @@ function ItemPublicado() {
     }
 
     const { doacao } = carregamento;
-    // Um rascunho ainda não foi publicado: volta para o cadastro.
     if (doacao.situacao === 'RASCUNHO') {
         return <Navigate to={`/adicionar/item/${doacao.id}`} replace />;
     }

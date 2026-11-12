@@ -16,7 +16,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableConfigurationProperties({ DoacaoProperties.class, SolicitacaoProperties.class, RecuperacaoSenhaProperties.class })
 public class AplicacaoConfig {
 
-    /** Relógio no fuso da aplicação; os serviços usam este bean em vez de {@code Instant.now()} para serem testáveis. */
     @Bean
     Clock relogio(@Value("${doapp.fuso-horario}") ZoneId fuso) {
         return Clock.system(fuso);

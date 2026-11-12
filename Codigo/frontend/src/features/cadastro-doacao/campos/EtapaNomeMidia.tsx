@@ -5,7 +5,6 @@ import { DOACAO } from '@/config/doacao';
 import PhotoUploader from '../PhotoUploader';
 import { useCadastroDoacao } from '../useCadastroDoacao';
 
-/** Etapa 1: nome, descrição e fotos do item. */
 function EtapaNomeMidia() {
     const { estado, alterar } = useCadastroDoacao();
     const { formulario, erros } = estado;

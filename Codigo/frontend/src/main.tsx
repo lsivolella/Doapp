@@ -1,4 +1,7 @@
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/league-spartan';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
@@ -8,7 +11,6 @@ import AutenticacaoProvider from './features/autenticacao/AutenticacaoProvider.t
 import './global.css';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
 
-// Roteador de dados: necessário para o useBlocker (aviso ao sair do cadastro). As rotas continuam em JSX no App.
 const router = createBrowserRouter([{ path: '*', element: <App /> }]);
 
 createRoot(document.getElementById('root')!).render(

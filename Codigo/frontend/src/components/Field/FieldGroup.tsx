@@ -5,12 +5,10 @@ interface FieldGroupProps {
     legend: string;
     hint?: string;
     error?: string;
-    /** Classes do contêiner das opções (por exemplo, a grade). */
     className?: string;
     children: ReactNode;
 }
 
-/** Grupo de opções (radio ou checkbox) com legenda, dica e erro, usando `fieldset` para os leitores de tela. */
 function FieldGroup({ legend, hint, error, className, children }: FieldGroupProps) {
     const id = useId();
 

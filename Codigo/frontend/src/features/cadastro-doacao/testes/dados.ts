@@ -11,7 +11,6 @@ export function foto(id: string) {
   return { id, url: `/api/fotos/d1/${id}.jpg`, tipo: 'image/jpeg', tamanho: 100 };
 }
 
-/** Formulário com tudo o que a publicação exige. */
 export function formularioCompleto(campos: Partial<FormularioDoacao> = {}): FormularioDoacao {
   return {
     ...formularioVazio,

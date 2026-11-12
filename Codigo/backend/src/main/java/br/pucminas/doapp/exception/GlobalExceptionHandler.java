@@ -16,7 +16,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
 
-/** Converte as exceções da aplicação no formato padronizado {@link ErroResposta}. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -42,7 +41,6 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.CONTENT_TOO_LARGE, ex.getMessage());
     }
 
-    /** Barrado pelo limite de upload do Spring ({@code spring.servlet.multipart}), antes de chegar ao serviço. */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErroResposta> uploadMuitoGrande(MaxUploadSizeExceededException ex) {
         return responder(HttpStatus.CONTENT_TOO_LARGE, "Esta foto é grande demais. Escolha uma foto menor.");

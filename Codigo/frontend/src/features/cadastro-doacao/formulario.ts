@@ -1,6 +1,5 @@
 import type { Condicao, Doacao, FormaEntrega, Foto, RascunhoDoacao } from '@/types/doacao';
 
-/** Dados do assistente de cadastro, no formato dos campos da tela. */
 export type FormularioDoacao = {
   titulo: string;
   descricao: string;
@@ -9,7 +8,6 @@ export type FormularioDoacao = {
   tags: string[];
   condicao: Condicao | null;
   formasEntrega: FormaEntrega[];
-  /** Data no formato do input (`aaaa-mm-dd`) ou vazia. */
   validade: string;
   naoPerecivel: boolean;
   bairro: string;
@@ -18,7 +16,6 @@ export type FormularioDoacao = {
 
 export type CampoFormulario = keyof FormularioDoacao;
 
-/** Mensagens de erro por campo do formulário. */
 export type Erros = Partial<Record<CampoFormulario, string>>;
 
 export const formularioVazio: FormularioDoacao = {
@@ -51,7 +48,6 @@ export function formularioDaDoacao(doacao: Doacao): FormularioDoacao {
   };
 }
 
-/** Converte para o corpo do PUT/POST; textos vazios vão como `null`. */
 export function rascunhoDoFormulario(formulario: FormularioDoacao): RascunhoDoacao {
   const texto = (valor: string) => valor.trim() || null;
   const bairro = texto(formulario.bairro);
@@ -70,7 +66,6 @@ export function rascunhoDoFormulario(formulario: FormularioDoacao): RascunhoDoac
   };
 }
 
-/** Nome do campo da API (`localizacao.bairro`) para o nome do campo da tela (`bairro`). */
 export function campoDaApi(campo: string): CampoFormulario | null {
   const nome = campo.replace(/^localizacao\./, '');
   return nome in formularioVazio ? (nome as CampoFormulario) : null;

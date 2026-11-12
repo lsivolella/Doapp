@@ -6,7 +6,6 @@ import type { Solicitacao } from '@/types/solicitacao';
 
 type Estado = { solicitacoes: Solicitacao[]; carregando: boolean; erro: string | null };
 
-/** Pedidos abertos, urgentes primeiro, vindos da API (GET /api/solicitacoes). */
 export function useSolicitacoes(limite = 20): Estado {
   const [estado, setEstado] = useState<Estado>({ solicitacoes: [], carregando: true, erro: null });
 

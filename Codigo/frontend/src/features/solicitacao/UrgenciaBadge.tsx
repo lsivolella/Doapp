@@ -8,7 +8,6 @@ interface UrgenciaBadgeProps {
     grande?: boolean;
 }
 
-/** Selo com ícone e texto, para a urgência não depender só da cor. Urgente usa o destaque do tema. */
 function UrgenciaBadge({ urgencia, grande = false }: UrgenciaBadgeProps) {
     const { rotulo, icone: Icone } = textosDaUrgencia(urgencia);
 
