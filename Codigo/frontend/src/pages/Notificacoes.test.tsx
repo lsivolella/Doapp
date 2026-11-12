@@ -9,6 +9,7 @@ import type { Notificacao } from '@/types/notificacao';
 import Notificacoes from './Notificacoes';
 
 vi.mock('@/services/notificacoes');
+vi.mock('@/features/conta/LayoutConta', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 
 const servico = vi.mocked(notificacoes);
 

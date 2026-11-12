@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 
 import Button from '@/components/Button/Button';
 import RotuloNumerado from '@/components/RotuloNumerado';
+import LayoutConta from '@/features/conta/LayoutConta';
 import { agrupar, quando, rotuloDaAcao } from '@/features/notificacoes/formatos';
 import { useNaoLidas } from '@/features/notificacoes/useNaoLidas';
 import { ApiError } from '@/services/api';
@@ -55,48 +56,50 @@ function Notificacoes() {
     }
 
     return (
-        <div className='mx-auto flex max-w-4xl flex-col gap-7 pb-8'>
-            <header className='flex flex-wrap items-end justify-between gap-4'>
-                <div className='flex flex-col gap-3'>
-                    <RotuloNumerado>Novidades</RotuloNumerado>
-                    <h1 className='text-title-1 md:text-display'>Notifica<strong>ções</strong></h1>
-                </div>
-                {temNaoLidas && (
-                    <button type='button' onClick={lerTodas} className='text-label text-accent hover:underline'>
-                        Marcar tudo como lido
-                    </button>
+        <LayoutConta>
+            <div className='flex flex-col gap-7 pb-8'>
+                <header className='flex flex-wrap items-end justify-between gap-4'>
+                    <div className='flex flex-col gap-3'>
+                        <RotuloNumerado>Novidades</RotuloNumerado>
+                        <h1 className='text-title-1 md:text-display'>Notifica<strong>ções</strong></h1>
+                    </div>
+                    {temNaoLidas && (
+                        <button type='button' onClick={lerTodas} className='text-label text-accent hover:underline'>
+                            Marcar tudo como lido
+                        </button>
+                    )}
+                </header>
+    
+                {!notificacoes && !erro && (
+                    <p role='status' className='flex items-center gap-2 py-8 text-body text-muted'>
+                        <LoaderCircle size={18} className='animate-spin' aria-hidden />
+                        Carregando…
+                    </p>
                 )}
-            </header>
-
-            {!notificacoes && !erro && (
-                <p role='status' className='flex items-center gap-2 py-8 text-body text-muted'>
-                    <LoaderCircle size={18} className='animate-spin' aria-hidden />
-                    Carregando…
-                </p>
-            )}
-            {erro && <p role='alert' className='rounded-card bg-danger-soft p-4 text-body text-danger'>{erro}</p>}
-
-            {notificacoes?.length === 0 && (
-                <section className='flex flex-col items-center gap-4 rounded-painel bg-surface px-6 py-12 text-center shadow-card'>
-                    <span aria-hidden className='grid size-20 place-items-center rounded-3xl bg-highlight-soft text-highlight'>
-                        <Bell size={36} />
-                    </span>
-                    <h2 className='text-title-2'>Nada por aqui ainda</h2>
-                    <p className='max-w-sm text-body-l text-muted'>Você ainda não tem notificações.</p>
-                </section>
-            )}
-
-            {notificacoes && notificacoes.length > 0 && agrupar(notificacoes).map(([grupo, lista]) => (
-                <section key={grupo} aria-label={grupo} className='flex flex-col gap-5'>
-                    <h2 className='text-eyebrow text-muted'>{grupo}</h2>
-                    <ul className='flex flex-col gap-5'>
-                        {lista.map((notificacao) => (
-                            <CartaoNotificacao key={notificacao.id} notificacao={notificacao} aoAbrir={() => abrir(notificacao)} />
-                        ))}
-                    </ul>
-                </section>
-            ))}
-        </div>
+                {erro && <p role='alert' className='rounded-card bg-danger-soft p-4 text-body text-danger'>{erro}</p>}
+    
+                {notificacoes?.length === 0 && (
+                    <section className='flex flex-col items-center gap-4 rounded-painel bg-surface px-6 py-12 text-center shadow-card'>
+                        <span aria-hidden className='grid size-20 place-items-center rounded-3xl bg-highlight-soft text-highlight'>
+                            <Bell size={36} />
+                        </span>
+                        <h2 className='text-title-2'>Nada por aqui ainda</h2>
+                        <p className='max-w-sm text-body-l text-muted'>Você ainda não tem notificações.</p>
+                    </section>
+                )}
+    
+                {notificacoes && notificacoes.length > 0 && agrupar(notificacoes).map(([grupo, lista]) => (
+                    <section key={grupo} aria-label={grupo} className='flex flex-col gap-5'>
+                        <h2 className='text-eyebrow text-muted'>{grupo}</h2>
+                        <ul className='flex flex-col gap-5'>
+                            {lista.map((notificacao) => (
+                                <CartaoNotificacao key={notificacao.id} notificacao={notificacao} aoAbrir={() => abrir(notificacao)} />
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+        </LayoutConta>
     );
 }
 
