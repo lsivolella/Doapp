@@ -42,13 +42,16 @@ describe('AppHeader', () => {
         vi.resetAllMocks();
     });
 
-    it('para visitantes, mostra só o logo e a busca', () => {
+    it('para visitantes, mostra o logo, a busca e os links para entrar e criar conta', () => {
         abrir();
 
         expect(screen.getByRole('link', { name: 'Doapp, ir para o início' })).toHaveAttribute('href', '/');
         expect(screen.getByRole('search', { name: 'Doações e pedidos' })).toBeInTheDocument();
         expect(screen.queryByRole('navigation', { name: 'Principal' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Notificações' })).not.toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
+        expect(screen.getByRole('link', { name: 'Criar conta grátis' })).toHaveAttribute('href', '/criar-conta');
+        expect(screen.getByRole('link', { name: 'Dicas de segurança' })).toHaveAttribute('href', '/dicas-de-seguranca');
     });
 
     it('para quem entrou, mostra a navegação e os atalhos, marcando a página atual', async () => {
