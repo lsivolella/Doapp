@@ -75,7 +75,7 @@ public class AutenticacaoService {
         }
         Optional<Usuario> usuario = usuarios.findByEmail(dados.email());
         boolean senhaConfere = senhas.matches(dados.senha(), usuario.map(Usuario::getSenhaHash).orElse(hashFalso));
-        if (usuario.isEmpty() || !senhaConfere) {
+        if (usuario.isEmpty() || !senhaConfere || usuario.get().getDeletadoEm() != null) {
             throw new NaoAutenticadoException(CREDENCIAIS_INVALIDAS);
         }
         return sessao(usuario.get(), dados.manterConectado());
