@@ -64,7 +64,7 @@ function AppHeader() {
                             <Atalho para='/notificacoes' rotulo={rotuloNotificacoes}>
                                 <Bell size={26} aria-hidden />
                                 {naoLidas > 0 && (
-                                    <span aria-hidden className='absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-danger px-1 text-caption-bold text-surface'>
+                                    <span aria-hidden className='absolute -top-0.5 -right-0.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-caption-bold text-accent-foreground'>
                                         {naoLidas > 9 ? '9+' : naoLidas}
                                     </span>
                                 )}
