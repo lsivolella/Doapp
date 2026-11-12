@@ -25,7 +25,7 @@ import {
 import { useFocoNoErro } from '@/hooks/useFocoNoErro';
 import { useLocalizacaoAtual } from '@/hooks/useLocalizacaoAtual';
 import { ApiError } from '@/services/api';
-import { TIPOS_CONTA, type TipoConta } from '@/types/autenticacao';
+import { TIPOS_CONTA, TIPOS_INSTITUICAO, type TipoConta, type TipoInstituicao } from '@/types/autenticacao';
 
 const VAZIO: FormularioCadastro = {
     tipo: 'PESSOA_FISICA', nome: '', email: '', telefone: '', local: null, senha: '',
@@ -128,20 +128,16 @@ function CriarConta() {
                             error={erros.responsavel}
                             required
                         />
-                        <label className='flex flex-col gap-1 text-label'>
-                            Tipo de instituição
-                            <select
-                                name='tipoInstituicao'
-                                            value={formulario.tipoInstituicao ?? 'AMBAS'}
-                                onChange={(evento) => alterar('tipoInstituicao', evento.target.value as FormularioCadastro['tipoInstituicao'])}
-                            >
-                                <option value='DOADORA'>Doadora</option>
-                                <option value='RECEPTORA'>Receptora</option>
-                                <option value='AMBAS'>Ambas</option>
-                            </select>
-                        </label>
+                        <ChipGroup
+                            legend='A instituição'
+                            name='tipoInstituicao'
+                            options={TIPOS_INSTITUICAO}
+                            value={formulario.tipoInstituicao}
+                            onChange={(valor) => alterar('tipoInstituicao', valor as TipoInstituicao)}
+                        />
                         <TextField
-                            label='CNPJ (opcional)'
+                            label='CNPJ'
+                            optional
                             name='cnpj'
                             value={formulario.cnpj}
                             onChange={(evento) => alterar('cnpj', evento.target.value)}
