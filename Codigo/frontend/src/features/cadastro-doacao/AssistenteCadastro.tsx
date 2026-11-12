@@ -6,7 +6,7 @@ import InfoBanner from '@/components/InfoBanner';
 
 import CadastroLayout from './CadastroLayout';
 import ConfirmarSaidaDialog from './ConfirmarSaidaDialog';
-import { CONTEUDO_ETAPAS } from './etapas';
+import { CONTEUDO_ETAPAS, destaqueDaEtapa } from './etapas';
 import PreviaAnuncio from './PreviaAnuncio';
 import StepCard from './StepCard';
 import { useCadastroDoacao } from './useCadastroDoacao';
@@ -84,11 +84,8 @@ function AssistenteCadastro() {
 
     return (
         <>
-            <CadastroLayout lateral={lateral}>
+            <CadastroLayout titulo={etapa.titulo} destaque={destaqueDaEtapa(etapa, estado.formulario.titulo)} lateral={lateral}>
                 <StepCard
-                    etapa={estado.etapa}
-                    total={TOTAL_ETAPAS}
-                    titulo={etapa.titulo}
                     descricao={etapa.descricao}
                     rotuloAvancar={ultima ? 'Publicar' : 'Continuar'}
                     onAvancar={avancar}

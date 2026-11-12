@@ -6,7 +6,7 @@ import CadastroDoacaoProvider from '../CadastroDoacaoProvider';
 import PreviaAnuncio from '../PreviaAnuncio';
 import { ALIMENTOS, doacao, foto, ROUPAS } from '../testes/dados';
 import { useCadastroDoacao } from '../useCadastroDoacao';
-import EtapaCategorias from './EtapaCategorias';
+import EtapaDetalhes from './EtapaDetalhes';
 
 vi.mock('@/services/doacoes');
 vi.mock('@/hooks/useCategorias', () => ({
@@ -18,19 +18,41 @@ function Avancar() {
     return <button type='button' onClick={() => void continuar()}>Continuar</button>;
 }
 
-function montar() {
+function montar(rascunho = doacao({ titulo: 'Cesta básica', descricao: 'Arroz e feijão', fotos: [foto('f1')] })) {
     render(
-        <CadastroDoacaoProvider rascunho={doacao({ titulo: 'Cesta básica', descricao: 'Arroz e feijão', fotos: [foto('f1')] })}>
-            <EtapaCategorias />
+        <CadastroDoacaoProvider rascunho={rascunho}>
+            <EtapaDetalhes />
             <PreviaAnuncio />
             <Avancar />
         </CadastroDoacaoProvider>,
     );
 }
 
-describe('EtapaCategorias', () => {
+describe('EtapaDetalhes', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+    });
+
+    it('nome e descrição aparecem na prévia, com contador', async () => {
+        montar(doacao({ fotos: [foto('f1')] }));
+
+        await userEvent.type(screen.getByLabelText('Nome do item'), 'Cachecol vermelho');
+        await userEvent.type(screen.getByLabelText('Descrição'), 'De lã');
+
+        const previa = screen.getByRole('region', { name: 'Pré-visualização do anúncio' });
+        expect(within(previa).getByRole('heading', { name: 'Cachecol vermelho' })).toBeInTheDocument();
+        expect(within(previa).getByText('De lã')).toBeInTheDocument();
+        expect(screen.getByText('17/90')).toBeInTheDocument();
+    });
+
+    it('exige nome e descrição ao avançar', async () => {
+        montar(doacao({ fotos: [foto('f1')] }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+        expect(screen.getByLabelText('Nome do item')).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByLabelText('Nome do item')).toHaveAccessibleDescription('Dê um nome ao item com pelo menos 3 letras.');
+        expect(screen.getByLabelText('Descrição')).toHaveAccessibleDescription('Conte um pouco sobre o item.');
     });
 
     it('mostra a validade só para alimentos', async () => {

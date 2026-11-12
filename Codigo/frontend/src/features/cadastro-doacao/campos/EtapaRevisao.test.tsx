@@ -49,8 +49,8 @@ describe('EtapaRevisao', () => {
     it('resume tudo o que foi preenchido', () => {
         montar(completo());
 
-        expect(screen.getByText('Cachecol vermelho · 2 fotos')).toBeInTheDocument();
-        expect(screen.getByText('Roupas · Usado - Excelente · Tags: inverno, lã')).toBeInTheDocument();
+        expect(screen.getByText('2 fotos')).toBeInTheDocument();
+        expect(screen.getByText('Cachecol vermelho · Roupas · Usado - Excelente · Tags: inverno, lã')).toBeInTheDocument();
         expect(screen.getByText('30 dias a partir da publicação (até 26/11/2026)')).toBeInTheDocument();
         expect(screen.getByText('Savassi · Belo Horizonte · A combinar, Ponto de encontro')).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Como seu anúncio vai aparecer' })).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('EtapaRevisao', () => {
     it('mostra a validade de alimentos', () => {
         montar(completo({ categoria: ALIMENTOS, tags: [], validade: '2026-11-10', naoPerecivel: false }));
 
-        expect(screen.getByText('Alimentos · Usado - Excelente · Validade: 10/11/2026')).toBeInTheDocument();
+        expect(screen.getByText('Cachecol vermelho · Alimentos · Usado - Excelente · Validade: 10/11/2026')).toBeInTheDocument();
     });
 
     it('"Editar" leva à etapa daquela parte', async () => {

@@ -1,12 +1,13 @@
 import type { ComponentType } from 'react';
 
-import EtapaCategorias from './campos/EtapaCategorias';
+import EtapaDetalhes from './campos/EtapaDetalhes';
+import EtapaFotos from './campos/EtapaFotos';
 import EtapaLocalizacao from './campos/EtapaLocalizacao';
-import EtapaNomeMidia from './campos/EtapaNomeMidia';
 import EtapaRevisao from './campos/EtapaRevisao';
 
 type Etapa = {
   titulo: string;
+  destaque?: string;
   descricao: string;
   dicas?: string[];
   Conteudo?: ComponentType;
@@ -14,19 +15,20 @@ type Etapa = {
 
 export const CONTEUDO_ETAPAS: Etapa[] = [
   {
-    titulo: 'Como se chama o seu item?',
-    descricao: 'Dê um nome claro, conte como ele é e adicione fotos.',
-    dicas: ['Use boa iluminação e um fundo neutro.', 'Mostre detalhes e possíveis defeitos.'],
-    Conteudo: EtapaNomeMidia,
+    titulo: 'Mostre o item com',
+    destaque: 'boas fotos',
+    descricao: 'Fotos claras ajudam quem precisa a decidir. A primeira vira a capa do anúncio.',
+    dicas: ['Use luz natural, perto de uma janela.', 'Mostre detalhes e possíveis defeitos.'],
+    Conteudo: EtapaFotos,
   },
   {
-    titulo: 'Categoria e condição',
-    descricao: 'Categorias e tags ajudam o item a aparecer nas buscas. Conte também em que estado ele está.',
+    titulo: 'Conte sobre',
+    descricao: 'Dê um nome claro, escolha a categoria e conte em que estado o item está.',
     dicas: ['Escolha a categoria mais específica possível.', 'Ser honesto sobre a condição gera confiança.'],
-    Conteudo: EtapaCategorias,
+    Conteudo: EtapaDetalhes,
   },
   {
-    titulo: 'Localização e entrega',
+    titulo: 'Como entregar',
     descricao: 'Informe só o bairro, usado para mostrar a distância aproximada, e como prefere fazer a entrega.',
     dicas: ['A distância é sempre aproximada para quem vê o anúncio.', 'Ponto de encontro em local público é a opção mais segura.'],
     Conteudo: EtapaLocalizacao,
@@ -37,3 +39,7 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
     Conteudo: EtapaRevisao,
   },
 ];
+
+export function destaqueDaEtapa(etapa: Etapa, nomeDoItem: string) {
+  return etapa.destaque ?? (nomeDoItem.trim() || 'o seu item');
+}
