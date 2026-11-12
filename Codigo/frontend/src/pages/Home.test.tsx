@@ -10,6 +10,9 @@ import * as autenticacao from '@/services/autenticacao';
 import Home from './Home';
 
 vi.mock('@/services/autenticacao');
+vi.mock('@/hooks/useCategorias', () => ({
+    useCategorias: () => ({ categorias: [], carregando: false, erro: null }),
+}));
 vi.mock('@/hooks/useDoacoes', () => ({
     useDoacoes: () => ({ doacoes: [], carregando: false, erro: null }),
 }));

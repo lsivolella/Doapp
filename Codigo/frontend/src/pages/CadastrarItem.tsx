@@ -78,7 +78,7 @@ function CadastrarItem() {
             )}
 
             {carregamento.situacao === 'retomar' && (
-                <section className='flex w-full flex-col items-center gap-5 rounded-2xl border border-border/15 bg-surface p-8'>
+                <section className='flex w-full flex-col items-center gap-5 rounded-2xl border border-line bg-surface p-8'>
                     <FileClock size={40} className='text-accent' aria-hidden />
                     <h1 className='text-title-3 leading-tight'>Você tem um rascunho em andamento</h1>
                     <p className='text-body-l leading-snug text-muted'>

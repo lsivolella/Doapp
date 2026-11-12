@@ -139,7 +139,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
     );
 
     const cartao = (
-        <form noValidate onSubmit={enviar} className='flex flex-col gap-8 rounded-2xl border border-border/15 bg-surface p-5 md:p-8'>
+        <form noValidate onSubmit={enviar} className='flex flex-col gap-8 rounded-2xl border border-line bg-surface p-5 md:p-8'>
             <header className='flex flex-col gap-2'>
                 <p className='text-caption text-muted'>Etapa {etapa + 1} de {nomesEtapas.length}</p>
                 <h2 ref={tituloEtapa} tabIndex={-1} className='text-title-3 leading-tight outline-none'>
@@ -164,7 +164,7 @@ function FormularioSolicitacao({ modo, inicial, saidaPara, aoEnviar }: Formulari
             )}
 
             {aviso && (
-                <p role='alert' className='flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-body leading-snug text-danger'>
+                <p role='alert' className='flex items-start gap-2 rounded-card bg-danger-soft p-3 text-body leading-snug text-danger'>
                     <CircleAlert size={18} className='mt-0.5 shrink-0' aria-hidden />
                     {aviso}
                 </p>

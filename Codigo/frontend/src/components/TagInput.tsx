@@ -104,7 +104,7 @@ function TagInput({
                                 type='button'
                                 onClick={() => adicionar(tag)}
                                 aria-label={`Adicionar a tag ${tag}`}
-                                className='rounded-full border border-border/40 bg-surface px-3 py-1.5 text-label hover:border-border focus-visible:outline-2 focus-visible:outline-accent'
+                                className='rounded-full border border-faint bg-surface px-3 py-1.5 text-label hover:border-faint focus-visible:outline-2 focus-visible:outline-accent'
                             >
                                 + {tag}
                             </button>

@@ -37,7 +37,7 @@ function EtapaCategorias() {
             )}
 
             {ehAlimento && (
-                <section aria-label='Validade' className='flex flex-col gap-4 rounded-xl bg-highlight/15 p-4'>
+                <section aria-label='Validade' className='flex flex-col gap-4 rounded-card bg-highlight-soft p-4'>
                     <Toggle
                         label='Não perecível'
                         description='Ligue para itens que não estragam, como grãos e enlatados lacrados.'

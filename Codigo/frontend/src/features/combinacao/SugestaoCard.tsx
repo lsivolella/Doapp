@@ -1,4 +1,4 @@
-import { ImageOff, MapPin } from 'lucide-react';
+import { ImageOff, MapPin, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -50,34 +50,38 @@ function SugestaoCard({ sugestao, aoRecusar }: SugestaoCardProps) {
     }
 
     return (
-        <article className='flex flex-col overflow-hidden rounded-2xl border border-border/15 bg-surface'>
-            <div className='flex aspect-[16/10] items-center justify-center overflow-hidden bg-border/5'>
+        <article className='flex flex-col overflow-hidden rounded-painel bg-surface shadow-card'>
+            <div className='relative flex aspect-[16/10] items-center justify-center overflow-hidden bg-sage-soft'>
                 {foto
-                    ? <img src={foto} alt='' className='size-full object-contain' />
-                    : <ImageOff size={32} className='text-muted' aria-label='Sem foto' />}
+                    ? <img src={foto} alt='' className='size-full object-cover' />
+                    : <ImageOff size={36} className='text-sage' aria-label='Sem foto' />}
+                <span className='absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-eyebrow text-background'>
+                    <Sparkles size={12} className='text-highlight' aria-hidden />
+                    Combina com você
+                </span>
             </div>
-            <div className='flex flex-1 flex-col gap-3 p-4'>
+            <div className='flex flex-1 flex-col gap-3 p-5'>
                 <div className='flex flex-col gap-2'>
                     <div><UrgenciaBadge urgencia={pedido.urgencia} /></div>
-                    <p className='text-caption leading-snug text-muted'>
+                    <p className='text-caption text-muted'>
                         Para o seu pedido{' '}
                         <Link to={`/pedidos/${pedido.id}`} className='underline underline-offset-4'>{pedido.titulo}</Link>
                     </p>
                 </div>
-                <h3 className='text-card-title leading-snug break-words'>
+                <h3 className='text-title-3 break-words'>
                     <Link to={`/doacoes/${doacao.id}`} className='underline-offset-4 hover:underline'>{titulo}</Link>
                 </h3>
-                {doacao.descricao && <p className='line-clamp-3 text-body leading-snug break-words text-muted'>{doacao.descricao}</p>}
+                {doacao.descricao && <p className='line-clamp-3 text-body break-words text-muted'>{doacao.descricao}</p>}
                 <span className='flex items-center gap-1 text-caption text-muted'>
                     <MapPin size={16} aria-hidden />
                     {textoLocalizacao(doacao.localizacao)}
                 </span>
-                {erro && <p role='alert' className='text-caption leading-snug text-danger'>{erro}</p>}
+                {erro && <p role='alert' className='rounded-card bg-danger-soft p-3 text-caption text-danger'>{erro}</p>}
                 <div className='mt-auto flex flex-wrap gap-2 pt-1'>
                     <Button onClick={aceitar} loading={enviando === 'aceitar'} disabled={enviando !== null} className='flex-1'>
                         Aceitar e pedir
                     </Button>
-                    <Button variant='outline' onClick={() => setConfirmando(true)} disabled={enviando !== null} className='flex-1'>
+                    <Button variant='secondary' onClick={() => setConfirmando(true)} disabled={enviando !== null} className='flex-1'>
                         Recusar
                     </Button>
                 </div>

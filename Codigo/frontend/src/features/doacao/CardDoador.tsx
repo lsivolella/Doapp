@@ -1,0 +1,18 @@
+import { MessageCircle } from 'lucide-react';
+
+function CardDoador({ nome }: { nome: string }) {
+    return (
+        <section aria-label='Quem doa' className='flex items-center gap-4 rounded-card bg-surface p-4'>
+            <span aria-hidden className='grid size-12 shrink-0 place-items-center rounded-full bg-highlight-soft font-display text-title-3'>
+                {nome.charAt(0).toUpperCase()}
+            </span>
+            <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
+                <p className='text-eyebrow text-muted'>Quem doa</p>
+                <p className='truncate text-title-3'>{nome}</p>
+            </div>
+            <MessageCircle size={20} className='shrink-0 text-faint' aria-hidden />
+        </section>
+    );
+}
+
+export default CardDoador;

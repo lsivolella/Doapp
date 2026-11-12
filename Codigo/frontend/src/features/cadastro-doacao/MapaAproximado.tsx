@@ -26,7 +26,7 @@ function MapaAproximado({ centro, bairro }: MapaAproximadoProps) {
     const { tokens } = useTheme();
 
     return (
-        <div className='overflow-hidden rounded-xl border border-border/15' role='img' aria-label={`Mapa com a área aproximada do bairro ${bairro}`}>
+        <div className='overflow-hidden rounded-card border border-line' role='img' aria-label={`Mapa com a área aproximada do bairro ${bairro}`}>
             <MapContainer
                 center={[centro.lat, centro.lon]}
                 zoom={ZOOM}
