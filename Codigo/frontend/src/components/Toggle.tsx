@@ -27,7 +27,7 @@ function Toggle({ label, description, checked, onChange }: ToggleProps) {
                 className={clsx(
                     'relative h-7 w-12 shrink-0 rounded-full transition',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                    checked ? 'bg-accent' : 'bg-border/30',
+                    checked ? 'bg-accent' : 'bg-line',
                 )}
             >
                 <span
