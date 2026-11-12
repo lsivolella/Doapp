@@ -61,7 +61,7 @@ function Notificacoes() {
                 <header className='flex flex-wrap items-end justify-between gap-4'>
                     <div className='flex flex-col gap-3'>
                         <RotuloNumerado>Novidades</RotuloNumerado>
-                        <h1 className='text-title-1 md:text-display'>Notifica<strong>ções</strong></h1>
+                        <h1 className='text-title-1 md:text-display'>Notificações</h1>
                     </div>
                     {temNaoLidas && (
                         <button type='button' onClick={lerTodas} className='text-label text-accent hover:underline'>
