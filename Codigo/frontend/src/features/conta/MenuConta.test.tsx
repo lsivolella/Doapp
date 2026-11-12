@@ -36,7 +36,7 @@ describe('MenuConta', () => {
         expect(screen.getByText('Maria Souza')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Notificações/ })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('link', { name: /Notificações/ })).toHaveTextContent('3');
-        expect(screen.getByRole('link', { name: 'Minhas doações' })).toHaveAttribute('href', '/voce?aba=doando');
+        expect(screen.getByRole('link', { name: 'Minhas doações' })).toHaveAttribute('href', '/minhas-doacoes');
         expect(screen.queryByText('Favoritos')).not.toBeInTheDocument();
     });
 

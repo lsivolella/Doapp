@@ -18,6 +18,7 @@ import EsqueciSenha from './pages/EsqueciSenha';
 import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
+import MinhasDoacoes from './pages/MinhasDoacoes';
 import NaoEncontrada from './pages/NaoEncontrada';
 import Notificacoes from './pages/Notificacoes';
 import Perfil from './pages/Perfil';
@@ -26,6 +27,7 @@ import Sugestoes from './pages/Sugestoes';
 import DetalheDoacao from './pages/DetalheDoacao';
 import DetalheReserva from './pages/reserva/DetalheReserva';
 import DetalheSolicitacao from './pages/solicitacao/DetalheSolicitacao';
+import EditarDoacao from './pages/EditarDoacao';
 import EditarSolicitacao from './pages/solicitacao/EditarSolicitacao';
 import NovaSolicitacao from './pages/solicitacao/NovaSolicitacao';
 import PedidoPublicado from './pages/solicitacao/PedidoPublicado';
@@ -44,6 +46,8 @@ function App() {
           <Route path='/pedidos/:id/editar' element={<EditarSolicitacao />} />
           <Route path='/reservas/:id' element={<DetalheReserva />} />
           <Route path='/sugestoes' element={<Sugestoes />} />
+          <Route path='/minhas-doacoes' element={<MinhasDoacoes />} />
+          <Route path='/doacoes/:id/editar' element={<EditarDoacao />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/bate-papo' element={<Conversas />} />
           <Route path='/bate-papo/:id' element={<Conversa />} />
