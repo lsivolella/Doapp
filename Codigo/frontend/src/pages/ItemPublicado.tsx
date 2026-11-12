@@ -1,14 +1,22 @@
-import { Bell, HandHeart, LoaderCircle } from 'lucide-react';
+import { CalendarCheck, Check, Inbox, LoaderCircle, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 
+import BlocoIcone from '@/components/BlocoIcone';
 import { buttonClasses } from '@/components/Button/buttonStyles';
-import InfoBanner from '@/components/InfoBanner';
 import ItemCard from '@/components/ItemCard';
+import RotuloNumerado from '@/components/RotuloNumerado';
+import BotaoCompartilhar from '@/features/doacao/BotaoCompartilhar';
 import { ApiError } from '@/services/api';
 import { buscarDoacao } from '@/services/doacoes';
 import { rotuloCondicao, rotuloFormaEntrega, type Doacao } from '@/types/doacao';
 import { formatarData } from '@/utils/datas';
+
+const PROXIMOS_PASSOS = [
+    { icone: Inbox, texto: 'Quem precisar faz um pedido pelo anúncio' },
+    { icone: MessageCircle, texto: 'Você conversa com quem pediu e escolhe quem recebe' },
+    { icone: CalendarCheck, texto: 'Vocês combinam o dia e o lugar da entrega' },
+];
 
 type Carregamento =
     | { situacao: 'carregando' }
@@ -56,7 +64,6 @@ function ItemPublicado() {
         return <Navigate to={`/adicionar/item/${doacao.id}`} replace />;
     }
 
-    const nome = doacao.titulo?.toLocaleLowerCase('pt-BR') ?? 'item';
     const chips = [
         doacao.categoria?.nome,
         rotuloCondicao(doacao.condicao),
@@ -64,41 +71,51 @@ function ItemPublicado() {
     ].filter((chip): chip is string => Boolean(chip));
 
     return (
-        <div className='mx-auto grid max-w-5xl items-start gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-14'>
-            <section className='flex flex-col gap-6'>
-                <span className='grid size-24 place-items-center rounded-full bg-sage-soft text-sage ring-8 ring-sage-soft/50' aria-hidden>
-                    <HandHeart size={40} />
+        <div className='mx-auto flex max-w-5xl flex-col items-center gap-10 py-10 md:py-16'>
+            <header className='flex flex-col items-center gap-4 text-center'>
+                <span className='mb-2 grid size-32 place-items-center rounded-full bg-sage-soft md:size-40' aria-hidden>
+                    <span className='grid size-22 place-items-center rounded-full bg-sage text-surface md:size-26'>
+                        <Check size={44} strokeWidth={2.5} />
+                    </span>
                 </span>
-                <div className='flex flex-col gap-3'>
-                    <p className='text-eyebrow text-accent'>Tudo certo</p>
-                    <h1 className='text-title-1 font-semibold md:text-display'>Item publicado!</h1>
-                    <p className='text-body-l text-muted md:text-subtitle-l md:font-normal'>
-                        Seu {nome} já está visível para pessoas próximas
-                        {doacao.expiraEm && <> e fica disponível até <strong>{formatarData(doacao.expiraEm)}</strong></>}.
-                    </p>
-                </div>
+                <RotuloNumerado>Doação publicada</RotuloNumerado>
+                <h1 className='font-display text-title-1 font-light text-balance md:text-[3.5rem] md:leading-tight'>
+                    {doacao.titulo ?? 'Sua doação'} já está <strong className='font-extrabold'>no ar!</strong>
+                </h1>
+                <p className='max-w-xl text-body-l text-muted md:text-subtitle-l md:font-normal'>
+                    Ela já aparece para pessoas próximas
+                    {doacao.expiraEm && <> e fica disponível até <strong className='text-foreground'>{formatarData(doacao.expiraEm)}</strong></>}.
+                    {' '}Perto do fim do prazo, você vai poder estender o anúncio.
+                </p>
+            </header>
 
-                <div className='flex flex-col gap-3 sm:flex-row'>
-                    <Link to={`/doacoes/${doacao.id}`} className={buttonClasses('outline')}>Ver meu item</Link>
-                    <Link to='/adicionar/item' className={buttonClasses('primary')}>Cadastrar outro item</Link>
-                </div>
+            <div className='mx-auto grid w-full max-w-sm gap-6 md:max-w-[56rem] md:grid-cols-2 md:items-center'>
+                <section aria-label='Prévia do anúncio'>
+                    <ItemCard
+                        title={doacao.titulo ?? undefined}
+                        description={doacao.descricao ?? undefined}
+                        photoUrl={doacao.fotos[0]?.url}
+                        chips={chips}
+                        location={doacao.localizacao?.bairro ?? undefined}
+                    />
+                </section>
 
-                <InfoBanner title='Vamos te avisar antes do prazo' icon={<Bell size={18} />}>
-                    Perto do fim do prazo, você vai poder estender o anúncio por mais 30 dias.
-                </InfoBanner>
-            </section>
-
-            <aside aria-labelledby='previa-publicada' className='flex flex-col gap-3 rounded-painel bg-surface p-5 shadow-card'>
-                <h2 id='previa-publicada' className='text-eyebrow text-muted'>Pré-visualização</h2>
-                <p className='text-caption text-muted'>Assim seu item aparece para outras pessoas.</p>
-                <ItemCard
-                    title={doacao.titulo ?? undefined}
-                    description={doacao.descricao ?? undefined}
-                    photoUrl={doacao.fotos[0]?.url}
-                    chips={chips}
-                    location={doacao.localizacao?.bairro ?? undefined}
-                />
-            </aside>
+                <section aria-labelledby='proximos-passos' className='flex flex-col gap-5 rounded-painel bg-surface p-6 shadow-card'>
+                    <h2 id='proximos-passos' className='text-eyebrow text-accent'>E agora?</h2>
+                    <ul className='flex flex-col gap-4'>
+                        {PROXIMOS_PASSOS.map(({ icone: Icone, texto }) => (
+                            <li key={texto} className='flex items-center gap-3 text-body-l'>
+                                <BlocoIcone tom='neutro' tamanho='sm'><Icone size={18} /></BlocoIcone>
+                                {texto}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap'>
+                        <Link to={`/doacoes/${doacao.id}`} className={buttonClasses('primary')}>Ver minha doação</Link>
+                        <BotaoCompartilhar titulo={doacao.titulo ?? 'Doação'} caminho={`/doacoes/${doacao.id}`} variante='botao' />
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }

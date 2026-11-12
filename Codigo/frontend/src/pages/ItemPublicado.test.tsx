@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,12 +38,40 @@ describe('ItemPublicado', () => {
         }));
         abrir();
 
-        expect(await screen.findByRole('heading', { level: 1, name: 'Item publicado!' })).toBeInTheDocument();
-        expect(screen.getByText(/Seu cachecol já está visível para pessoas próximas/)).toHaveTextContent('até 26/11/2026');
-        expect(screen.getByRole('link', { name: 'Ver meu item' })).toHaveAttribute('href', '/doacoes/d1');
-        expect(screen.getByRole('link', { name: 'Cadastrar outro item' })).toHaveAttribute('href', '/adicionar/item');
+        expect(await screen.findByRole('heading', { level: 1, name: 'Cachecol já está no ar!' })).toBeInTheDocument();
+        expect(screen.getByText('Doação publicada')).toBeInTheDocument();
+        expect(screen.getByText(/Ela já aparece para pessoas próximas/)).toHaveTextContent('até 26/11/2026');
+        expect(screen.getByRole('link', { name: 'Ver minha doação' })).toHaveAttribute('href', '/doacoes/d1');
         expect(screen.getByText('Savassi')).toBeInTheDocument();
         expect(screen.getByText('Usado - Excelente')).toBeInTheDocument();
+
+        const proximos = screen.getByRole('region', { name: 'E agora?' });
+        expect(within(proximos).getAllByRole('listitem')).toHaveLength(3);
+        expect(within(proximos).getByRole('button', { name: 'Compartilhar' })).toBeInTheDocument();
+    });
+
+    it('compartilha o link da página da doação', async () => {
+        const share = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+        servico.buscarDoacao.mockResolvedValue(doacao({ situacao: 'DISPONIVEL', titulo: 'Cachecol' }));
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar' }));
+
+        expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cachecol', url: `${window.location.origin}/doacoes/d1` }));
+        Reflect.deleteProperty(navigator, 'share');
+    });
+
+    it('sem compartilhamento nativo, copia o link', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        servico.buscarDoacao.mockResolvedValue(doacao({ situacao: 'DISPONIVEL', titulo: 'Cachecol' }));
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar' }));
+
+        expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/doacoes/d1`);
+        expect(await screen.findByText('Link copiado')).toBeInTheDocument();
     });
 
     it('rascunho ainda não publicado volta para o cadastro', async () => {

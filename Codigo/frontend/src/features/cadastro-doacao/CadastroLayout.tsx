@@ -1,27 +1,45 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useRef, type ReactNode } from 'react';
 
-import { buttonClasses } from '@/components/Button/buttonStyles';
 import PageHeader from '@/components/PageHeader';
 import ProgressStepper from '@/components/ProgressStepper/ProgressStepper';
+import { useAgora } from '@/hooks/useAgora';
+import { tempoDesde } from '@/utils/datas';
 
 import { useCadastroDoacao } from './useCadastroDoacao';
 import { ETAPAS } from './validacao';
 
 interface CadastroLayoutProps {
+    titulo: string;
+    destaque: string;
     children: ReactNode;
     lateral?: ReactNode;
 }
 
-function CadastroLayout({ children, lateral }: CadastroLayoutProps) {
+function CadastroLayout({ titulo, destaque, children, lateral }: CadastroLayoutProps) {
     const { estado, irParaEtapa } = useCadastroDoacao();
+    const agora = useAgora();
+    const tituloRef = useRef<HTMLHeadingElement>(null);
+    const primeiraEtapaExibida = useRef(estado.etapa);
+
+    useEffect(() => {
+        if (estado.etapa !== primeiraEtapaExibida.current) {
+            tituloRef.current?.focus();
+            primeiraEtapaExibida.current = -1;
+        }
+    }, [estado.etapa]);
 
     return (
         <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>
             <PageHeader
-                title='Cadastrar item para doação'
+                eyebrow='Doar um item'
+                title={<>{titulo} <strong>{destaque}</strong></>}
+                titleRef={tituloRef}
                 backTo='/adicionar'
-                actions={<Link to='/adicionar' className={buttonClasses('link')}>Cancelar</Link>}
+                actions={
+                    <p className='text-caption text-muted'>
+                        {estado.salvoEm ? `Rascunho salvo ${tempoDesde(estado.salvoEm, agora)}` : 'Rascunho ainda não salvo'}
+                    </p>
+                }
             />
             <ProgressStepper
                 steps={[...ETAPAS]}

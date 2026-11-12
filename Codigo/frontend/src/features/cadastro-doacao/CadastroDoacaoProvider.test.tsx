@@ -41,7 +41,7 @@ describe('CadastroDoacaoProvider', () => {
         await act(() => cadastro.current.continuar());
 
         expect(cadastro.current.estado.etapa).toBe(1);
-        expect(cadastro.current.estado.erros).toHaveProperty('titulo');
+        expect(cadastro.current.estado.erros).toHaveProperty('fotos');
         expect(servico.criarRascunho).not.toHaveBeenCalled();
     });
 
@@ -51,7 +51,7 @@ describe('CadastroDoacaoProvider', () => {
 
         await act(() => cadastro.current.continuar());
         expect(servico.criarRascunho).toHaveBeenCalledOnce();
-        expect(cadastro.current.estado).toMatchObject({ id: 'd1', etapa: 2, sujo: false });
+        expect(cadastro.current.estado).toMatchObject({ id: 'd1', etapa: 2, sujo: false, salvoEm: doacao().atualizadaEm });
 
         act(() => cadastro.current.alterar({ categoriaId: ROUPAS.id, condicao: 'NOVO' }));
         await act(() => cadastro.current.continuar());

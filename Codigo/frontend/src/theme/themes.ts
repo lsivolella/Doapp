@@ -44,7 +44,7 @@ const palette = {
     sand: '#EFEBE3',
 
     sage: '#7C9A89',
-    orange: '#D96B43',
+    orange: '#BB4D26',
     navy: '#244360',
     amber: '#F2A539',
 
@@ -73,7 +73,7 @@ export const themes = {
             foreground: palette.forest,
             muted: palette.graphite,
             accent: palette.orange,
-            accentForeground: palette.forest,
+            accentForeground: palette.white,
             highlight: palette.amber,
             surfaceSoft: palette.sand,
             line: palette.mist,

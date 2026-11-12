@@ -1,13 +1,10 @@
 import { CircleAlert } from 'lucide-react';
-import { useEffect, useRef, type FormEvent, type ReactNode } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 
 import Button from '@/components/Button/Button';
 import CamposPendentes from '@/components/CamposPendentes';
 
 interface StepCardProps {
-    etapa: number;
-    total: number;
-    titulo: string;
     descricao: string;
     children?: ReactNode;
     rotuloAvancar: string;
@@ -21,18 +18,8 @@ interface StepCardProps {
 }
 
 function StepCard({
-    etapa, total, titulo, descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral, pendentes = [],
+    descricao, children, rotuloAvancar, onAvancar, onVoltar, onSalvarRascunho, ocupado, status, erroGeral, pendentes = [],
 }: StepCardProps) {
-    const tituloRef = useRef<HTMLHeadingElement>(null);
-    const primeiraEtapaExibida = useRef(etapa);
-
-    useEffect(() => {
-        if (etapa !== primeiraEtapaExibida.current) {
-            tituloRef.current?.focus();
-            primeiraEtapaExibida.current = -1;
-        }
-    }, [etapa]);
-
     function aoEnviar(evento: FormEvent) {
         evento.preventDefault();
         onAvancar();
@@ -40,11 +27,7 @@ function StepCard({
 
     return (
         <form noValidate onSubmit={aoEnviar} className='flex flex-col gap-8 rounded-painel bg-surface p-5 shadow-card md:p-8'>
-            <header className='flex flex-col gap-2'>
-                <p className='text-eyebrow text-accent'>Etapa {etapa} de {total}</p>
-                <h2 ref={tituloRef} tabIndex={-1} className='text-title-2 outline-none'>{titulo}</h2>
-                <p className='text-body-l text-muted'>{descricao}</p>
-            </header>
+            <p className='text-body-l text-muted'>{descricao}</p>
 
             {children}
 

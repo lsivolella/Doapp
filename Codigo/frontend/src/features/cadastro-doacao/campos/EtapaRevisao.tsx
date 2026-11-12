@@ -42,17 +42,17 @@ function EtapaRevisao() {
 
     return (
         <div className='flex flex-col gap-8'>
-            <div className='max-w-sm'>
+            <div className='mx-auto w-full max-w-sm'>
                 <PreviaAnuncio titulo='Como seu anúncio vai aparecer' legenda='Assim outras pessoas vão ver o seu item.' />
             </div>
 
             <section aria-labelledby='resumo' className='flex flex-col gap-2'>
                 <h3 id='resumo' className='text-subtitle'>Resumo</h3>
                 <dl className='flex flex-col'>
-                    <Linha campo='Nome e fotos' valor={juntar(f.titulo.trim(), fotos)} etapa={1} onEditar={irParaEtapa} />
+                    <Linha campo='Fotos' valor={fotos} etapa={1} onEditar={irParaEtapa} />
                     <Linha
-                        campo='Categoria e condição'
-                        valor={juntar(categoriaEscolhida?.nome, rotuloCondicao(f.condicao), validade, tags)}
+                        campo='Detalhes'
+                        valor={juntar(f.titulo.trim(), categoriaEscolhida?.nome, rotuloCondicao(f.condicao), validade, tags)}
                         etapa={2}
                         onEditar={irParaEtapa}
                     />

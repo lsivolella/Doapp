@@ -47,10 +47,10 @@ src/
 
 | Rota | Tela |
 |---|---|
-| `/adicionar` | Escolha entre cadastrar um item ou um pedido |
-| `/adicionar/item` | Cadastro de item em 5 etapas; oferece continuar o rascunho existente |
+| `/adicionar` | Escolha entre cadastrar um item ou um pedido; com um rascunho de doação, mostra a faixa "Continuar rascunho" |
+| `/adicionar/item` | Cadastro de item em 4 etapas (Fotos, Detalhes, Entrega e Revisar); oferece continuar o rascunho existente |
 | `/adicionar/item/:id?etapa=N` | Cadastro do rascunho `id`, na etapa `N` |
-| `/adicionar/item/:id/publicado` | Confirmação depois de publicar |
+| `/adicionar/item/:id/publicado` | Confirmação depois de publicar, com os próximos passos e o botão de compartilhar |
 | `/doacoes/:id` | Provisória, até a página da doação existir |
 | `/adicionar/pedido` | Cadastro de pedido em 3 etapas (só título, categoria e urgência são obrigatórios) |
 | `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
@@ -73,7 +73,7 @@ O `AppHeader` segue o "Header desktop" do Figma, com os ícones do [Lucide](http
 - **Itens da navegação:** ficam em `components/AppHeader/navegacao.ts`.
 - **"Pular para o conteúdo":** o link aparece ao apertar Tab no começo da página.
 
-Sair do cadastro com um rascunho (Cancelar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
+O rascunho é salvo ao avançar de etapa e no botão "Salvar rascunho"; o cabeçalho mostra há quanto tempo foi salvo. Sair do cadastro com um rascunho (botão de voltar, menu, voltar do navegador) pergunta se ele deve ser descartado. Isso usa o `useBlocker`, que só funciona com o roteador de dados criado em `main.tsx`.
 
 ## Serviços externos
 

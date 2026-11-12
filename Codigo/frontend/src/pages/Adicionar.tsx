@@ -1,81 +1,53 @@
-import clsx from 'clsx';
-import { ArrowRight, Check, HandHeart, PackageOpen, ShieldCheck } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Gift, HandHeart, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { buttonClasses } from '@/components/Button/buttonStyles';
+import CartaoAcao from '@/components/CartaoAcao';
+import FaixaRascunho from '@/components/FaixaRascunho';
 import InfoBanner from '@/components/InfoBanner';
 import RotuloNumerado from '@/components/RotuloNumerado';
+import { buscarRascunho } from '@/services/doacoes';
+import type { Doacao } from '@/types/doacao';
 
-interface OpcaoProps {
-    icone: ReactNode;
-    titulo: string;
-    descricao: string;
-    pontos: string[];
-    acao: string;
-    destino: string;
-    escura?: boolean;
-}
+function useRascunhoDoacao() {
+    const [rascunho, setRascunho] = useState<Doacao | null>(null);
 
-function Opcao({ icone, titulo, descricao, pontos, acao, destino, escura = false }: OpcaoProps) {
-    return (
-        <article
-            className={clsx(
-                'flex flex-col gap-5 rounded-[2rem] p-7 md:p-10',
-                escura ? 'bg-foreground text-background' : 'bg-surface shadow-card',
-            )}
-        >
-            <span
-                aria-hidden
-                className={clsx(
-                    'grid size-16 place-items-center rounded-2xl',
-                    escura ? 'bg-accent text-accent-foreground' : 'bg-sage-soft text-sage',
-                )}
-            >
-                {icone}
-            </span>
-            <div className='flex flex-1 flex-col gap-3'>
-                <h2 className='font-display text-title-1 font-light md:text-[2.5rem]'>{titulo}</h2>
-                <p className={clsx('text-body-l', escura ? 'text-faint' : 'text-muted')}>{descricao}</p>
-                <ul className='mt-1 flex flex-col gap-2'>
-                    {pontos.map((ponto) => (
-                        <li key={ponto} className='flex items-center gap-2.5 text-body-l'>
-                            <Check size={18} className={escura ? 'text-highlight' : 'text-sage'} aria-hidden />
-                            {ponto}
-                        </li>
-                    ))}
-                </ul>
-            </div>
-            <Link to={destino} className={buttonClasses(escura ? 'primary' : 'dark', 'w-full sm:w-auto sm:self-start')}>
-                {acao}
-                <ArrowRight size={18} aria-hidden />
-            </Link>
-        </article>
-    );
+    useEffect(() => {
+        let ativo = true;
+        buscarRascunho()
+            .then((doacao) => ativo && setRascunho(doacao ?? null))
+            .catch(() => ativo && setRascunho(null));
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
+    return rascunho;
 }
 
 function Adicionar() {
+    const rascunho = useRascunhoDoacao();
+
     return (
         <div className='mx-auto flex max-w-6xl flex-col gap-8 py-6 md:py-10'>
-            <header className='flex flex-col gap-3'>
+            <header className='flex flex-col gap-3 md:items-center md:py-6 md:text-center'>
                 <RotuloNumerado>Adicionar</RotuloNumerado>
-                <h1 className='text-title-1 md:text-display'>O que você quer fazer?</h1>
-                <p className='max-w-2xl text-body-l text-muted'>
-                    Doe o que você não usa mais ou peça o que está precisando. Leva só alguns minutos.
-                </p>
+                <h1 className='font-display text-title-1 font-light text-balance md:text-[3.5rem] md:leading-tight'>
+                    O que você quer fazer <strong className='font-extrabold'>hoje?</strong>
+                </h1>
             </header>
 
             <div className='grid gap-5 md:grid-cols-2'>
-                <Opcao
-                    escura
-                    icone={<PackageOpen size={30} />}
+                <CartaoAcao
+                    escuro
+                    icone={<Gift size={30} />}
                     titulo='Doar um item'
                     descricao='Tem algo em bom estado parado em casa? Anuncie para alguém do seu bairro.'
                     pontos={['Leva uns 2 minutos', 'Você escolhe quem recebe']}
                     acao='Cadastrar item'
                     destino='/adicionar/item'
                 />
-                <Opcao
+                <CartaoAcao
                     icone={<HandHeart size={30} />}
                     titulo='Pedir ajuda'
                     descricao='Precisa de algo? Conte o que é e quem pode ajudar vai te encontrar.'
@@ -84,6 +56,10 @@ function Adicionar() {
                     destino='/adicionar/pedido'
                 />
             </div>
+
+            {rascunho && (
+                <FaixaRascunho titulo={rascunho.titulo} salvoEm={rascunho.atualizadaEm} destino={`/adicionar/item/${rascunho.id}`} />
+            )}
 
             <InfoBanner tone='safe' title='Dicas de segurança' icon={<ShieldCheck size={18} className='text-sage' />}>
                 Combine a entrega em locais públicos e nunca compartilhe seu endereço completo no chat.{' '}

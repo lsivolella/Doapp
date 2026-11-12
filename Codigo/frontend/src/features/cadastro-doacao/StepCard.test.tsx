@@ -6,9 +6,6 @@ import StepCard from './StepCard';
 function montar(pendentes?: string[]) {
     render(
         <StepCard
-            etapa={3}
-            total={4}
-            titulo='Localização e entrega'
             descricao='Conte onde o item está.'
             rotuloAvancar='Continuar'
             onAvancar={vi.fn()}

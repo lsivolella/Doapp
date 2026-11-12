@@ -14,19 +14,24 @@ describe('validarEtapa', () => {
     }
   });
 
-  it('etapa 1 exige nome com 3 letras, descrição e foto', () => {
-    const erros = validarEtapa(1, { ...formularioVazio, titulo: ' ab ' }, comum);
-
-    expect(Object.keys(erros)).toEqual(['titulo', 'descricao', 'fotos']);
-    expect(erros.titulo).toBe('Dê um nome ao item com pelo menos 3 letras.');
+  it('etapa 1 exige só a foto', () => {
+    expect(validarEtapa(1, formularioVazio, comum)).toEqual({ fotos: 'Adicione pelo menos uma foto do item.' });
   });
 
-  it('etapa 1 limita a 10 fotos e 300 caracteres de descrição', () => {
+  it('etapa 1 limita a 10 fotos', () => {
     const fotos = Array.from({ length: 11 }, (_, i) => foto(`f${i}`));
-    const erros = validarEtapa(1, formularioCompleto({ fotos, descricao: 'x'.repeat(301) }), comum);
 
-    expect(erros.fotos).toBe('Use no máximo 10 fotos.');
-    expect(erros.descricao).toBe('A descrição pode ter até 300 caracteres.');
+    expect(validarEtapa(1, formularioCompleto({ fotos }), comum)).toEqual({ fotos: 'Use no máximo 10 fotos.' });
+  });
+
+  it('etapa 2 exige nome com 3 letras e descrição de até 300 caracteres', () => {
+    const erros = validarEtapa(2, formularioCompleto({ titulo: ' ab ', descricao: 'x'.repeat(301) }), comum);
+
+    expect(erros).toEqual({
+      titulo: 'Dê um nome ao item com pelo menos 3 letras.',
+      descricao: 'A descrição pode ter até 300 caracteres.',
+    });
+    expect(validarEtapa(2, formularioCompleto({ descricao: ' ' }), comum)).toEqual({ descricao: 'Conte um pouco sobre o item.' });
   });
 
   it('etapa 2 exige categoria', () => {
@@ -63,8 +68,8 @@ describe('camposPendentes', () => {
   it('lista, na ordem da tela, só os campos com erro da etapa pedida', () => {
     const erros = { titulo: 'x', fotos: 'y', bairro: 'z', formasEntrega: 'w', condicao: 'v' };
 
-    expect(camposPendentes(erros, 1)).toEqual(['Nome do item', 'Fotos']);
-    expect(camposPendentes(erros, 2)).toEqual(['Condição']);
+    expect(camposPendentes(erros, 1)).toEqual(['Fotos']);
+    expect(camposPendentes(erros, 2)).toEqual(['Nome do item', 'Condição']);
     expect(camposPendentes(erros, 3)).toEqual(['Bairro', 'Tipo de entrega']);
     expect(camposPendentes({}, 1)).toEqual([]);
   });

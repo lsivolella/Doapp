@@ -9,6 +9,7 @@ export type EstadoCadastro = {
   etapa: number;
   etapaMaxima: number;
   sujo: boolean;
+  salvoEm: string | null;
   salvando: boolean;
   enviandoFotos: number;
   erros: Erros;
@@ -32,6 +33,7 @@ export const estadoInicial: EstadoCadastro = {
   etapa: 1,
   etapaMaxima: 1,
   sujo: false,
+  salvoEm: null,
   salvando: false,
   enviandoFotos: 0,
   erros: {},
@@ -56,6 +58,7 @@ export function cadastroReducer(estado: EstadoCadastro, acao: AcaoCadastro): Est
         ...estadoInicial,
         id: acao.doacao.id,
         formulario: formularioDaDoacao(acao.doacao),
+        salvoEm: acao.doacao.atualizadaEm,
         etapa,
         etapaMaxima: etapa,
       };
@@ -80,6 +83,7 @@ export function cadastroReducer(estado: EstadoCadastro, acao: AcaoCadastro): Est
         formulario: { ...estado.formulario, fotos: acao.doacao.fotos },
         salvando: false,
         sujo: false,
+        salvoEm: acao.doacao.atualizadaEm,
       };
     case 'falhou':
       return { ...estado, salvando: false, erros: acao.erros ?? estado.erros, erroGeral: acao.erroGeral ?? null };

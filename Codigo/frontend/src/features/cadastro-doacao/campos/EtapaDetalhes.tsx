@@ -1,6 +1,7 @@
 import { LoaderCircle } from 'lucide-react';
 
 import ChipGroup from '@/components/ChipGroup';
+import TextArea from '@/components/Field/TextArea';
 import TextField from '@/components/Field/TextField';
 import FieldGroup from '@/components/Field/FieldGroup';
 import OptionCard from '@/components/OptionCard';
@@ -13,12 +14,23 @@ import { sugestoesDeTags } from '../sugestoesTags';
 import { useCadastroDoacao } from '../useCadastroDoacao';
 import { hojeLocal } from '../validacao';
 
-function EtapaCategorias() {
+function EtapaDetalhes() {
     const { estado, alterar, categorias, carregandoCategorias, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
     const { formulario, erros } = estado;
 
     return (
         <div className='flex flex-col gap-8'>
+            <TextField
+                label='Nome do item'
+                placeholder='Ex.: Cachecol vermelho'
+                value={formulario.titulo}
+                onChange={(evento) => alterar({ titulo: evento.target.value })}
+                maxLength={DOACAO.tituloMaximo}
+                showCounter
+                autoComplete='off'
+                error={erros.titulo}
+            />
+
             {carregandoCategorias ? (
                 <p role='status' className='flex items-center gap-2 text-body text-muted'>
                     <LoaderCircle size={18} className='animate-spin' aria-hidden />
@@ -57,19 +69,6 @@ function EtapaCategorias() {
                 </section>
             )}
 
-            <TagInput
-                label='Tags'
-                hint='Palavras que descrevem o item. Aperte Enter para adicionar.'
-                placeholder='Digite uma tag…'
-                value={formulario.tags}
-                onChange={(tags) => alterar({ tags })}
-                max={DOACAO.tagsMaximo}
-                minLength={DOACAO.tagMinimo}
-                maxLength={DOACAO.tagMaximo}
-                suggestions={sugestoesDeTags(categoriaEscolhida?.nome)}
-                error={erros.tags}
-            />
-
             <FieldGroup legend='Condição' error={erros.condicao} className='grid gap-3 sm:grid-cols-2'>
                 {CONDICOES.map((opcao) => (
                     <OptionCard
@@ -84,8 +83,31 @@ function EtapaCategorias() {
                     />
                 ))}
             </FieldGroup>
+
+            <TextArea
+                label='Descrição'
+                placeholder='Conte como ele é, o tamanho e se tem algum detalhe ou defeito.'
+                value={formulario.descricao}
+                onChange={(evento) => alterar({ descricao: evento.target.value })}
+                maxLength={DOACAO.descricaoMaximo}
+                showCounter
+                error={erros.descricao}
+            />
+
+            <TagInput
+                label='Tags'
+                hint='Palavras que descrevem o item. Aperte Enter para adicionar.'
+                placeholder='Digite uma tag…'
+                value={formulario.tags}
+                onChange={(tags) => alterar({ tags })}
+                max={DOACAO.tagsMaximo}
+                minLength={DOACAO.tagMinimo}
+                maxLength={DOACAO.tagMaximo}
+                suggestions={sugestoesDeTags(categoriaEscolhida?.nome)}
+                error={erros.tags}
+            />
         </div>
     );
 }
 
-export default EtapaCategorias;
+export default EtapaDetalhes;

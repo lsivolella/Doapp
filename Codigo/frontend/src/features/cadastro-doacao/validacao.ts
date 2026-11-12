@@ -2,14 +2,14 @@ import { DOACAO } from '@/config/doacao';
 
 import type { CampoFormulario, Erros, FormularioDoacao } from './formulario';
 
-export const ETAPAS = ['Nome e fotos', 'Categorias', 'Localização', 'Revisar e publicar'] as const;
+export const ETAPAS = ['Fotos', 'Detalhes', 'Entrega', 'Revisar'] as const;
 
 export const TOTAL_ETAPAS = ETAPAS.length;
 
 const ETAPA_DO_CAMPO: Record<CampoFormulario, number> = {
-  titulo: 1,
-  descricao: 1,
   fotos: 1,
+  titulo: 2,
+  descricao: 2,
   categoriaId: 2,
   tags: 2,
   validade: 2,
@@ -25,14 +25,14 @@ export function etapaDoCampo(campo: CampoFormulario) {
 }
 
 const ROTULOS: Record<CampoFormulario, string> = {
-  titulo: 'Nome do item',
-  descricao: 'Descrição',
   fotos: 'Fotos',
+  titulo: 'Nome do item',
   categoriaId: 'Categoria',
   validade: 'Data de validade',
   naoPerecivel: 'Não perecível',
-  tags: 'Tags',
   condicao: 'Condição',
+  descricao: 'Descrição',
+  tags: 'Tags',
   bairro: 'Bairro',
   cidade: 'Cidade',
   formasEntrega: 'Tipo de entrega',
@@ -54,16 +54,6 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
   const tamanho = (valor: string) => valor.trim().length;
 
   if (etapa === 1) {
-    if (tamanho(f.titulo) < DOACAO.tituloMinimo) {
-      erros.titulo = `Dê um nome ao item com pelo menos ${DOACAO.tituloMinimo} letras.`;
-    } else if (tamanho(f.titulo) > DOACAO.tituloMaximo) {
-      erros.titulo = `O nome pode ter até ${DOACAO.tituloMaximo} caracteres.`;
-    }
-    if (tamanho(f.descricao) === 0) {
-      erros.descricao = 'Conte um pouco sobre o item.';
-    } else if (tamanho(f.descricao) > DOACAO.descricaoMaximo) {
-      erros.descricao = `A descrição pode ter até ${DOACAO.descricaoMaximo} caracteres.`;
-    }
     if (f.fotos.length < DOACAO.fotos.minimo) {
       erros.fotos = 'Adicione pelo menos uma foto do item.';
     } else if (f.fotos.length > DOACAO.fotos.maximo) {
@@ -72,6 +62,11 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
   }
 
   if (etapa === 2) {
+    if (tamanho(f.titulo) < DOACAO.tituloMinimo) {
+      erros.titulo = `Dê um nome ao item com pelo menos ${DOACAO.tituloMinimo} letras.`;
+    } else if (tamanho(f.titulo) > DOACAO.tituloMaximo) {
+      erros.titulo = `O nome pode ter até ${DOACAO.tituloMaximo} caracteres.`;
+    }
     if (!f.categoriaId) {
       erros.categoriaId = 'Escolha uma categoria.';
     }
@@ -87,6 +82,11 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
     }
     if (!f.condicao) {
       erros.condicao = 'Conte em que estado o item está.';
+    }
+    if (tamanho(f.descricao) === 0) {
+      erros.descricao = 'Conte um pouco sobre o item.';
+    } else if (tamanho(f.descricao) > DOACAO.descricaoMaximo) {
+      erros.descricao = `A descrição pode ter até ${DOACAO.descricaoMaximo} caracteres.`;
     }
   }
 
