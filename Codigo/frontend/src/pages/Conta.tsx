@@ -1,10 +1,9 @@
 import { CircleCheck, TriangleAlert } from 'lucide-react';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 import Button from '@/components/Button/Button';
-import Field from '@/components/Field/Field';
-import { inputClasses } from '@/components/Field/fieldIds';
+import ChipGroup from '@/components/ChipGroup';
 import PasswordField from '@/components/Field/PasswordField';
 import TextField from '@/components/Field/TextField';
 import PageHeader from '@/components/PageHeader';
@@ -52,7 +51,6 @@ function Secao({ id, titulo, descricao, children, perigo = false }: {
 
 function DadosConta({ usuario }: { usuario: Usuario }) {
     const { atualizarUsuario } = useAutenticacao();
-    const idTipo = useId();
     const instituicao = usuario.tipo === 'INSTITUICAO';
     const [nome, setNome] = useState(usuario.nome);
     const [telefone, setTelefone] = useState(usuario.telefone);
@@ -91,11 +89,14 @@ function DadosConta({ usuario }: { usuario: Usuario }) {
                 {instituicao && (
                     <>
                         <TextField label='Responsável' value={responsavel} onChange={(e) => setResponsavel(e.target.value)} error={erro('responsavel') ?? erro('dadosDaInstituicaoValidos')} required />
-                        <Field id={idTipo} label='Tipo de instituição' error={erro('tipoInstituicao')}>
-                            <select id={idTipo} value={tipoInstituicao} onChange={(e) => setTipoInstituicao(e.target.value as TipoInstituicao)} className={inputClasses(erro('tipoInstituicao'))}>
-                                {TIPOS_INSTITUICAO.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                            </select>
-                        </Field>
+                        <ChipGroup
+                            legend='A instituição'
+                            name='tipoInstituicao'
+                            options={TIPOS_INSTITUICAO}
+                            value={tipoInstituicao}
+                            onChange={(valor) => setTipoInstituicao(valor as TipoInstituicao)}
+                            error={erro('tipoInstituicao')}
+                        />
                         <TextField label='CNPJ' optional value={cnpj} onChange={(e) => setCnpj(e.target.value)} inputMode='numeric' />
                     </>
                 )}
