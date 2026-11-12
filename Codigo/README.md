@@ -59,7 +59,6 @@ docker compose up --build
 | Front-end | http://localhost:5173 |
 | API | http://localhost:8080 |
 | MongoDB | localhost:27017 |
-| E-mails (Mailpit) | http://localhost:8025 |
 
 Sem `MONGODB_URI` no `.env`, a API usa o MongoDB que o próprio Compose sobe.
 
@@ -147,14 +146,14 @@ Um login certo zera os erros da conta. Os contadores ficam na memória da API, o
 
 O "Esqueci minha senha" envia um link por e-mail, que vale 30 minutos e uma vez só.
 
-- **Docker Compose:** os e-mails vão para o **Mailpit**, uma caixa de entrada falsa que não entrega nada a ninguém. Veja as mensagens em http://localhost:8025.
-- **API fora do Docker:** o perfil `dev` também escreve o link no log da API.
-- **Produção:** configure um servidor SMTP com as variáveis abaixo. Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails.
+O e-mail vai para a caixa de entrada real da pessoa, por um servidor SMTP configurado com as variáveis abaixo. No Docker Compose, preencha-as no `.env` (veja o `.env.example`).
+
+Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails. No perfil `dev`, o link também aparece no log da API, o que ajuda a testar sem SMTP.
 
 | Variável | Uso |
 |---|---|
-| `MAIL_HOST`, `MAIL_PORT` | Servidor SMTP (por exemplo, `smtp-relay.brevo.com` e `587`) |
-| `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do SMTP |
+| `MAIL_HOST`, `MAIL_PORT` | Servidor SMTP: `smtp.gmail.com` ou `smtp-relay.brevo.com`, porta `587` |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Login do SMTP. No Gmail, a senha é uma [senha de app](https://myaccount.google.com/apppasswords), não a da conta |
 | `APP_URL` | Endereço do front-end, usado no link do e-mail (por exemplo, `https://doapp.com.br`) |
 | `DOAPP_EMAIL_REMETENTE` | Remetente (o padrão é `Doapp <nao-responda@doapp.com.br>`) |
 
