@@ -1,6 +1,6 @@
 import type { ApiError } from '@/services/api';
 import type { LocalSugerido } from '@/services/localizacao';
-import type { TipoConta } from '@/types/autenticacao';
+import type { TipoConta, TipoInstituicao } from '@/types/autenticacao';
 
 export const LIMITES = {
   nome: { minimo: 2, maximo: 100 },
@@ -15,7 +15,7 @@ export type FormularioCadastro = {
   telefone: string;
   local: LocalSugerido | null;
   senha: string;
-  tipoInstituicao?: 'DOADORA' | 'RECEPTORA' | 'AMBAS';
+  tipoInstituicao?: TipoInstituicao;
   responsavel?: string;
   cnpj?: string;
 };

@@ -1,4 +1,4 @@
-import type { Usuario } from '@/types/autenticacao';
+import type { TipoInstituicao, Usuario } from '@/types/autenticacao';
 
 import { api } from './api';
 
@@ -8,7 +8,7 @@ export type ContaAtualizacao = {
   bairro: string;
   cidade: string;
   uf: string;
-  tipoInstituicao?: 'DOADORA' | 'RECEPTORA' | 'AMBAS';
+  tipoInstituicao?: TipoInstituicao;
   responsavel?: string;
   cnpj?: string;
 };
