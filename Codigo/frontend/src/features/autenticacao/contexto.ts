@@ -11,6 +11,7 @@ export type Autenticacao = {
   entrar: (dados: DadosLogin) => Promise<void>;
   cadastrar: (dados: DadosCadastro) => Promise<void>;
   sair: () => Promise<void>;
+  atualizarUsuario: (usuario: Usuario) => void;
 };
 
 export const AutenticacaoContext = createContext<Autenticacao | null>(null);
