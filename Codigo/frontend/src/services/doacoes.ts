@@ -36,6 +36,18 @@ export function publicarDoacao(id: string) {
   return api<Doacao>(`/doacoes/${id}/publicar`, { method: 'POST' });
 }
 
+export function listarMinhasDoacoes() {
+  return api<Doacao[]>('/doacoes/minhas');
+}
+
+export function editarDoacao(id: string, dados: RascunhoDoacao) {
+  return api<Doacao>(`/doacoes/${id}`, { method: 'PUT', body: dados });
+}
+
+export function cancelarDoacao(id: string) {
+  return api<Doacao>(`/doacoes/${id}/cancelar`, { method: 'POST' });
+}
+
 export function buscarDoacao(id: string) {
   return api<Doacao>(`/doacoes/${id}`);
 }

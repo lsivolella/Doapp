@@ -12,6 +12,7 @@ export type CadastroDoacao = {
   carregandoCategorias: boolean;
   categoriaEscolhida: Categoria | undefined;
   ehAlimento: boolean;
+  edicao: boolean;
 
   alterar: (campos: Partial<FormularioDoacao>) => void;
   irParaEtapa: (etapa: number) => void;

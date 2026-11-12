@@ -31,7 +31,7 @@ function Linha({ campo, valor, etapa, onEditar }: LinhaProps) {
 }
 
 function EtapaRevisao() {
-    const { estado, irParaEtapa, categoriaEscolhida, ehAlimento } = useCadastroDoacao();
+    const { estado, irParaEtapa, categoriaEscolhida, ehAlimento, edicao } = useCadastroDoacao();
     const f = estado.formulario;
     const juntar = (...partes: (string | false | null | undefined)[]) => partes.filter(Boolean).join(' · ') || '—';
 
@@ -62,17 +62,21 @@ function EtapaRevisao() {
                         etapa={3}
                         onEditar={irParaEtapa}
                     />
-                    <Linha
-                        campo='Disponibilidade'
-                        valor={`${DOACAO.diasDisponivel} dias a partir da publicação (até ${prazo})`}
-                        etapa={3}
-                        onEditar={irParaEtapa}
-                    />
+                    {!edicao && (
+                        <Linha
+                            campo='Disponibilidade'
+                            valor={`${DOACAO.diasDisponivel} dias a partir da publicação (até ${prazo})`}
+                            etapa={3}
+                            onEditar={irParaEtapa}
+                        />
+                    )}
                 </dl>
             </section>
 
-            <InfoBanner title='Revise antes de publicar' icon={<ClipboardCheck size={18} />}>
-                Depois de publicado, o item fica visível para pessoas próximas. Confira as fotos e a descrição.
+            <InfoBanner title={edicao ? 'Revise antes de salvar' : 'Revise antes de publicar'} icon={<ClipboardCheck size={18} />}>
+                {edicao
+                    ? 'As alterações só aparecem no anúncio depois que você salvar. O prazo da doação continua o mesmo.'
+                    : 'Depois de publicado, o item fica visível para pessoas próximas. Confira as fotos e a descrição.'}
             </InfoBanner>
         </div>
     );
