@@ -1,98 +1,207 @@
-import { useState, type FormEvent } from 'react';
+import { CircleCheck, TriangleAlert } from 'lucide-react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 
 import Button from '@/components/Button/Button';
+import Field from '@/components/Field/Field';
+import { inputClasses } from '@/components/Field/fieldIds';
+import PasswordField from '@/components/Field/PasswordField';
+import TextField from '@/components/Field/TextField';
+import PageHeader from '@/components/PageHeader';
 import ErroGeral from '@/features/autenticacao/ErroGeral';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import LayoutConta from '@/features/conta/LayoutConta';
 import { ApiError } from '@/services/api';
 import * as contaService from '@/services/conta';
+import { TIPOS_INSTITUICAO, type TipoInstituicao, type Usuario } from '@/types/autenticacao';
 
-function Conta() {
-    const { usuario, sair } = useAutenticacao();
-    const [mensagem, setMensagem] = useState<string | null>(null);
-    const [nome, setNome] = useState(usuario?.nome ?? '');
-    const [telefone, setTelefone] = useState(usuario?.telefone ?? '');
-    const [bairro, setBairro] = useState(usuario?.localizacao.bairro ?? '');
-    const [cidade, setCidade] = useState(usuario?.localizacao.cidade ?? '');
-    const [uf, setUf] = useState(usuario?.localizacao.uf ?? '');
-    const [responsavel, setResponsavel] = useState(usuario?.instituicao?.responsavel ?? '');
-    const [tipoInstituicao, setTipoInstituicao] = useState(usuario?.instituicao?.tipoInstituicao ?? 'AMBAS');
-    const [cnpj, setCnpj] = useState(usuario?.instituicao?.cnpj ?? '');
-    const [senhaAtual, setSenhaAtual] = useState('');
-    const [novaSenha, setNovaSenha] = useState('');
-    const [confirmacao, setConfirmacao] = useState('');
+type Retorno = { tipo: 'sucesso' | 'erro'; mensagem: string; erro?: ApiError } | null;
 
-    if (!usuario) return null;
-    const usuarioAtual = usuario;
+function falha(erro: unknown, padrao: string): Retorno {
+    if (erro instanceof ApiError) return { tipo: 'erro', mensagem: erro.message, erro };
+    return { tipo: 'erro', mensagem: padrao };
+}
+
+function Aviso({ retorno }: { retorno: Retorno }) {
+    if (!retorno) return null;
+    if (retorno.tipo === 'erro') return <ErroGeral mensagem={retorno.mensagem} />;
+    return (
+        <p role='status' className='flex items-center gap-3 rounded-card bg-sage-soft p-4 text-body text-foreground'>
+            <CircleCheck size={18} className='shrink-0 text-sage' aria-hidden />
+            {retorno.mensagem}
+        </p>
+    );
+}
+
+function Secao({ id, titulo, descricao, children, perigo = false }: {
+    id: string; titulo: string; descricao?: string; children: ReactNode; perigo?: boolean;
+}) {
+    return (
+        <section
+            aria-labelledby={id}
+            className={`flex flex-col gap-5 rounded-painel bg-surface p-6 shadow-card md:p-8 ${perigo ? 'border-[1.5px] border-danger/40' : ''}`}
+        >
+            <div className='flex flex-col gap-1'>
+                <h2 id={id} className={`font-display text-title-3 font-semibold ${perigo ? 'text-danger' : ''}`}>{titulo}</h2>
+                {descricao && <p className='text-body text-muted'>{descricao}</p>}
+            </div>
+            {children}
+        </section>
+    );
+}
+
+function DadosConta({ usuario }: { usuario: Usuario }) {
+    const { atualizarUsuario } = useAutenticacao();
+    const idTipo = useId();
+    const instituicao = usuario.tipo === 'INSTITUICAO';
+    const [nome, setNome] = useState(usuario.nome);
+    const [telefone, setTelefone] = useState(usuario.telefone);
+    const [bairro, setBairro] = useState(usuario.localizacao.bairro);
+    const [cidade, setCidade] = useState(usuario.localizacao.cidade);
+    const [uf, setUf] = useState(usuario.localizacao.uf ?? '');
+    const [responsavel, setResponsavel] = useState(usuario.instituicao?.responsavel ?? '');
+    const [tipoInstituicao, setTipoInstituicao] = useState<TipoInstituicao>(usuario.instituicao?.tipoInstituicao ?? 'RECEPTORA');
+    const [cnpj, setCnpj] = useState(usuario.instituicao?.cnpj ?? '');
+    const [salvando, setSalvando] = useState(false);
+    const [retorno, setRetorno] = useState<Retorno>(null);
+    const erro = (campo: string) => retorno?.erro?.erroDoCampo(campo);
 
     async function salvar(evento: FormEvent) {
         evento.preventDefault();
-        setMensagem(null);
+        setSalvando(true);
+        setRetorno(null);
         try {
-            await contaService.atualizar({
+            const atualizado = await contaService.atualizar({
                 nome, telefone, bairro, cidade, uf,
-                ...(usuarioAtual.tipo === 'INSTITUICAO' ? { responsavel, tipoInstituicao, cnpj } : {}),
+                ...(instituicao && { tipoInstituicao, responsavel, cnpj: cnpj.trim() || undefined }),
             });
-            setMensagem('Dados atualizados com sucesso.');
-        } catch (erro) {
-            setMensagem(erro instanceof ApiError ? erro.message : 'Não foi possível atualizar sua conta.');
-        }
-    }
-
-    async function trocarSenha(evento: FormEvent) {
-        evento.preventDefault();
-        try {
-            await contaService.alterarSenha(senhaAtual, novaSenha);
-            setSenhaAtual('');
-            setNovaSenha('');
-            setMensagem('Senha alterada. As outras sessões foram encerradas.');
-        } catch (erro) {
-            setMensagem(erro instanceof ApiError ? erro.message : 'Não foi possível alterar sua senha.');
-        }
-    }
-
-    async function excluir() {
-        if (confirmacao !== 'EXCLUIR') return;
-        try {
-            await contaService.excluir();
-            await sair();
-        } catch (erro) {
-            setMensagem(erro instanceof ApiError ? erro.message : 'Não foi possível excluir sua conta.');
+            atualizarUsuario(atualizado);
+            setRetorno({ tipo: 'sucesso', mensagem: 'Seus dados foram atualizados.' });
+        } catch (e) {
+            setRetorno(falha(e, 'Não foi possível salvar seus dados. Tente de novo.'));
+        } finally {
+            setSalvando(false);
         }
     }
 
     return (
-        <main className='container-pagina mx-auto max-w-2xl space-y-8 py-8'>
-            <h1 className='text-title-1'>Minha conta</h1>
-            {mensagem && <ErroGeral mensagem={mensagem} />}
-            <form onSubmit={salvar} className='flex flex-col gap-4 rounded-2xl bg-surface p-6'>
-                <h2 className='text-section'>Dados da conta</h2>
-                <label>Nome<input value={nome} onChange={(e) => setNome(e.target.value)} required /></label>
-                <label>Telefone<input value={telefone} onChange={(e) => setTelefone(e.target.value)} required /></label>
-                <label>Bairro<input value={bairro} onChange={(e) => setBairro(e.target.value)} required /></label>
-                <label>Cidade<input value={cidade} onChange={(e) => setCidade(e.target.value)} required /></label>
-                <label>UF<input value={uf} onChange={(e) => setUf(e.target.value)} required /></label>
-                {usuarioAtual.tipo === 'INSTITUICAO' && <>
-                    <label>Responsável<input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} required /></label>
-                    <label>Tipo de instituição<select value={tipoInstituicao} onChange={(e) => setTipoInstituicao(e.target.value as typeof tipoInstituicao)}>
-                        <option value='DOADORA'>Doadora</option><option value='RECEPTORA'>Receptora</option><option value='AMBAS'>Ambas</option>
-                    </select></label>
-                    <label>CNPJ (opcional)<input value={cnpj} onChange={(e) => setCnpj(e.target.value)} /></label>
-                </>}
-                <Button type='submit'>Salvar alterações</Button>
+        <Secao id='titulo-dados' titulo='Seus dados' descricao='Seu e-mail não pode ser alterado por aqui.'>
+            <form noValidate onSubmit={salvar} className='flex flex-col gap-5'>
+                <TextField label={instituicao ? 'Nome da instituição' : 'Nome'} value={nome} onChange={(e) => setNome(e.target.value)} error={erro('nome')} autoComplete='name' required />
+                {instituicao && (
+                    <>
+                        <TextField label='Responsável' value={responsavel} onChange={(e) => setResponsavel(e.target.value)} error={erro('responsavel') ?? erro('dadosDaInstituicaoValidos')} required />
+                        <Field id={idTipo} label='Tipo de instituição' error={erro('tipoInstituicao')}>
+                            <select id={idTipo} value={tipoInstituicao} onChange={(e) => setTipoInstituicao(e.target.value as TipoInstituicao)} className={inputClasses(erro('tipoInstituicao'))}>
+                                {TIPOS_INSTITUICAO.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                            </select>
+                        </Field>
+                        <TextField label='CNPJ' optional value={cnpj} onChange={(e) => setCnpj(e.target.value)} inputMode='numeric' />
+                    </>
+                )}
+                <TextField label='Telefone com DDD' type='tel' value={telefone} onChange={(e) => setTelefone(e.target.value)} error={erro('telefone')} autoComplete='tel' required />
+                <div className='grid gap-5 md:grid-cols-[1fr_1fr_6rem]'>
+                    <TextField label='Bairro' value={bairro} onChange={(e) => setBairro(e.target.value)} error={erro('bairro')} required />
+                    <TextField label='Cidade' value={cidade} onChange={(e) => setCidade(e.target.value)} error={erro('cidade')} required />
+                    <TextField label='UF' value={uf} onChange={(e) => setUf(e.target.value.toUpperCase())} error={erro('uf')} maxLength={2} required />
+                </div>
+                <Aviso retorno={retorno} />
+                <Button type='submit' variant='dark' loading={salvando} className='self-start'>Salvar alterações</Button>
             </form>
-            <form onSubmit={trocarSenha} className='flex flex-col gap-4 rounded-2xl bg-surface p-6'>
-                <h2 className='text-section'>Alterar senha</h2>
-                <input type='password' placeholder='Senha atual' value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} required />
-                <input type='password' placeholder='Nova senha' value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} minLength={8} required />
-                <Button type='submit'>Alterar senha</Button>
+        </Secao>
+    );
+}
+
+function TrocaSenha() {
+    const [senhaAtual, setSenhaAtual] = useState('');
+    const [novaSenha, setNovaSenha] = useState('');
+    const [salvando, setSalvando] = useState(false);
+    const [retorno, setRetorno] = useState<Retorno>(null);
+    const erro = (campo: string) => retorno?.erro?.erroDoCampo(campo);
+
+    async function trocar(evento: FormEvent) {
+        evento.preventDefault();
+        setSalvando(true);
+        setRetorno(null);
+        try {
+            await contaService.alterarSenha(senhaAtual, novaSenha);
+            setSenhaAtual('');
+            setNovaSenha('');
+            setRetorno({ tipo: 'sucesso', mensagem: 'Senha alterada. As sessões em outros aparelhos foram encerradas.' });
+        } catch (e) {
+            setRetorno(falha(e, 'Não foi possível alterar sua senha. Tente de novo.'));
+        } finally {
+            setSalvando(false);
+        }
+    }
+
+    return (
+        <Secao id='titulo-senha' titulo='Alterar senha'>
+            <form noValidate onSubmit={trocar} className='flex flex-col gap-5'>
+                <PasswordField label='Senha atual' value={senhaAtual} onChange={(e) => setSenhaAtual(e.target.value)} error={erro('senhaAtual')} autoComplete='current-password' required />
+                <PasswordField label='Nova senha' hint='Pelo menos 8 caracteres.' value={novaSenha} onChange={(e) => setNovaSenha(e.target.value)} error={erro('novaSenha')} autoComplete='new-password' required />
+                <Aviso retorno={retorno} />
+                <Button type='submit' variant='outline' loading={salvando} className='self-start'>Alterar senha</Button>
             </form>
-            <section className='flex flex-col gap-4 rounded-2xl border border-red-300 bg-surface p-6'>
-                <h2 className='text-section text-red-700'>Excluir conta</h2>
-                <p>Essa ação desativa sua conta. Para confirmar, digite EXCLUIR.</p>
-                <input value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} placeholder='EXCLUIR' />
-                <Button type='button' onClick={excluir} disabled={confirmacao !== 'EXCLUIR'}>Excluir minha conta</Button>
-            </section>
-        </main>
+        </Secao>
+    );
+}
+
+function ExclusaoConta() {
+    const { sair } = useAutenticacao();
+    const navigate = useNavigate();
+    const [confirmacao, setConfirmacao] = useState('');
+    const [excluindo, setExcluindo] = useState(false);
+    const [retorno, setRetorno] = useState<Retorno>(null);
+    const confirmado = confirmacao.trim() === 'EXCLUIR';
+
+    async function excluir(evento: FormEvent) {
+        evento.preventDefault();
+        if (!confirmado) return;
+        setExcluindo(true);
+        setRetorno(null);
+        try {
+            await contaService.excluir();
+            await sair();
+            navigate('/', { replace: true });
+        } catch (e) {
+            setRetorno(falha(e, 'Não foi possível excluir sua conta. Tente de novo.'));
+            setExcluindo(false);
+        }
+    }
+
+    return (
+        <Secao id='titulo-excluir' titulo='Excluir conta' perigo
+            descricao='Sua conta é desativada e você sai do Doapp. Suas doações e pedidos deixam de aparecer para os outros.'>
+            <form noValidate onSubmit={excluir} className='flex flex-col gap-5'>
+                <TextField label='Para confirmar, digite EXCLUIR' value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} autoComplete='off' />
+                <Aviso retorno={retorno} />
+                <button
+                    type='submit'
+                    disabled={!confirmado || excluindo}
+                    className='inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-danger px-6 text-label font-semibold text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40'
+                >
+                    <TriangleAlert size={18} aria-hidden />
+                    {excluindo ? 'Excluindo…' : 'Excluir minha conta'}
+                </button>
+            </form>
+        </Secao>
+    );
+}
+
+function Conta() {
+    const { usuario } = useAutenticacao();
+    if (!usuario) return null;
+
+    return (
+        <LayoutConta>
+            <div className='flex max-w-3xl flex-col gap-8 pb-8'>
+                <PageHeader eyebrow='Sua conta' title={<>Dados da <strong>conta</strong></>} subtitle='Atualize seus dados, troque a senha ou exclua sua conta.' />
+                <DadosConta usuario={usuario} />
+                <TrocaSenha />
+                <ExclusaoConta />
+            </div>
+        </LayoutConta>
     );
 }
 
