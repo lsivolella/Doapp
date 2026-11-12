@@ -55,6 +55,20 @@ class DoacaoTest {
         assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.EXPIRADA);
     }
 
+    @Test
+    void cancelaSoQuandoDisponivel() {
+        var rascunho = new Doacao("usuario-1", AGORA);
+        assertThatThrownBy(() -> rascunho.cancelar(AGORA)).isInstanceOf(IllegalStateException.class);
+
+        var doacao = disponivel();
+        Instant depois = AGORA.plusSeconds(60);
+        doacao.cancelar(depois);
+
+        assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.CANCELADA);
+        assertThat(doacao.getAtualizadaEm()).isEqualTo(depois);
+        assertThatThrownBy(() -> doacao.cancelar(depois)).isInstanceOf(IllegalStateException.class);
+    }
+
     private static Doacao disponivel() {
         var doacao = new Doacao("usuario-1", AGORA);
         doacao.publicar(AGORA, Duration.ofDays(30));

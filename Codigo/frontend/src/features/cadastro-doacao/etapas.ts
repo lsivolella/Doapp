@@ -9,6 +9,7 @@ type Etapa = {
   titulo: string;
   destaque?: string;
   descricao: string;
+  edicao?: { titulo: string; descricao: string };
   dicas?: string[];
   Conteudo?: ComponentType;
 };
@@ -36,9 +37,14 @@ export const CONTEUDO_ETAPAS: Etapa[] = [
   {
     titulo: 'Revise e publique',
     descricao: 'Confira como o anúncio vai aparecer. Você pode editar qualquer parte antes de publicar.',
+    edicao: { titulo: 'Revise e salve', descricao: 'Confira como o anúncio vai ficar. Você pode mudar qualquer parte antes de salvar.' },
     Conteudo: EtapaRevisao,
   },
 ];
+
+export function textosDaEtapa(etapa: Etapa, edicao: boolean) {
+  return edicao && etapa.edicao ? etapa.edicao : { titulo: etapa.titulo, descricao: etapa.descricao };
+}
 
 export function destaqueDaEtapa(etapa: Etapa, nomeDoItem: string) {
   return etapa.destaque ?? (nomeDoItem.trim() || 'o seu item');

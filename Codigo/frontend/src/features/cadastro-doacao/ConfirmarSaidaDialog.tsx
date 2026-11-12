@@ -3,6 +3,7 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface ConfirmarSaidaDialogProps {
     open: boolean;
+    edicao?: boolean;
     ocupado: 'descartar' | 'manter' | null;
     erro?: string | null;
     onCancelar: () => void;
@@ -10,7 +11,21 @@ interface ConfirmarSaidaDialogProps {
     onManter: () => void;
 }
 
-function ConfirmarSaidaDialog({ open, ocupado, erro, onCancelar, onDescartar, onManter }: ConfirmarSaidaDialogProps) {
+function ConfirmarSaidaDialog({ open, edicao = false, ocupado, erro, onCancelar, onDescartar, onManter }: ConfirmarSaidaDialogProps) {
+    if (edicao) {
+        return (
+            <ConfirmDialog
+                open={open}
+                title='Descartar as alterações?'
+                description='O anúncio continua como estava antes de você começar a editar.'
+                onCancel={onCancelar}
+            >
+                <Button variant='outline' onClick={onCancelar}>Continuar editando</Button>
+                <Button onClick={onDescartar}>Sim, descartar</Button>
+            </ConfirmDialog>
+        );
+    }
+
     return (
         <ConfirmDialog
             open={open}

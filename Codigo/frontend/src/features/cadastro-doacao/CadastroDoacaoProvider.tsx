@@ -13,6 +13,7 @@ import { etapaDoCampo, hojeLocal, primeiraEtapaComErro, TOTAL_ETAPAS, validarEta
 
 interface CadastroDoacaoProviderProps {
     rascunho?: Doacao;
+    edicao?: boolean;
     children: ReactNode;
 }
 
@@ -32,6 +33,10 @@ function ehCategoriaAlimentos(nome: string | undefined) {
     return nome === DOACAO.categoriaAlimentos;
 }
 
+function estadoDaEdicao(doacao: Doacao): EstadoCadastro {
+    return cadastroReducer(estadoInicial, { tipo: 'carregar', doacao, etapa: TOTAL_ETAPAS });
+}
+
 function estadoDoRascunho(rascunho: Doacao | undefined): EstadoCadastro {
     if (!rascunho) return estadoInicial;
     const contexto = { ehAlimento: ehCategoriaAlimentos(rascunho.categoria?.nome), hoje: hojeLocal() };
@@ -39,8 +44,13 @@ function estadoDoRascunho(rascunho: Doacao | undefined): EstadoCadastro {
     return cadastroReducer(estadoInicial, { tipo: 'carregar', doacao: rascunho, etapa: pendente?.etapa ?? TOTAL_ETAPAS });
 }
 
-function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderProps) {
-    const [estado, dispatch] = useReducer(cadastroReducer, rascunho, estadoDoRascunho);
+function CadastroDoacaoProvider({ rascunho, edicao = false, children }: CadastroDoacaoProviderProps) {
+    const [estado, dispatch] = useReducer(
+        cadastroReducer,
+        rascunho,
+        (doacao) => (edicao && doacao ? estadoDaEdicao(doacao) : estadoDoRascunho(doacao)),
+    );
+    const fotosRemovidas = useRef<string[]>([]);
     const { categorias, carregando: carregandoCategorias } = useCategorias();
 
     const atual = useRef(estado);
@@ -79,6 +89,27 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
         return operacao;
     }
 
+    async function salvarEdicao(): Promise<Doacao | null> {
+        const { id, formulario } = atual.current;
+        if (!id) return null;
+        dispatch({ tipo: 'salvando' });
+        try {
+            const editada = await doacoes.editarDoacao(id, rascunhoDoFormulario(formulario));
+            for (const fotoId of fotosRemovidas.current) {
+                await doacoes.removerFoto(id, fotoId);
+            }
+            fotosRemovidas.current = [];
+            dispatch({ tipo: 'salvo', doacao: { ...editada, fotos: formulario.fotos } });
+            return editada;
+        } catch (erro) {
+            const { erros, erroGeral } = errosDaApi(erro);
+            const [primeiro] = Object.keys(erros) as (keyof Erros)[];
+            if (primeiro) dispatch({ tipo: 'irPara', etapa: etapaDoCampo(primeiro) });
+            dispatch({ tipo: 'falhou', erros, erroGeral });
+            return null;
+        }
+    }
+
     async function garantirRascunho(): Promise<string | null> {
         return atual.current.id ?? (await salvar())?.id ?? null;
     }
@@ -89,6 +120,7 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
         carregandoCategorias,
         categoriaEscolhida,
         ehAlimento,
+        edicao,
 
         alterar(campos) {
             const trocouCategoria = 'categoriaId' in campos && campos.categoriaId !== atual.current.formulario.categoriaId;
@@ -110,7 +142,7 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
                 dispatch({ tipo: 'falhou', erros });
                 return false;
             }
-            if (!(await salvar())) return false;
+            if (!edicao && !(await salvar())) return false;
             dispatch({ tipo: 'irPara', etapa: etapa + 1 });
             return true;
         },
@@ -158,6 +190,11 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
         },
 
         async removerFoto(fotoId) {
+            if (edicao) {
+                fotosRemovidas.current.push(fotoId);
+                dispatch({ tipo: 'alterar', campos: { fotos: atual.current.formulario.fotos.filter((foto) => foto.id !== fotoId) } });
+                return;
+            }
             const { id } = atual.current;
             try {
                 if (id) await doacoes.removerFoto(id, fotoId);
@@ -182,6 +219,8 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
                 return null;
             }
 
+            if (edicao) return salvarEdicao();
+
             const id = sujo || !atual.current.id ? (await salvar())?.id : atual.current.id;
             if (!id) return null;
 
@@ -201,7 +240,7 @@ function CadastroDoacaoProvider({ rascunho, children }: CadastroDoacaoProviderPr
 
         async descartar() {
             const { id } = atual.current;
-            if (!id) return true;
+            if (edicao || !id) return true;
             try {
                 await doacoes.descartarRascunho(id);
                 return true;

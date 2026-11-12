@@ -10,7 +10,7 @@ interface StepCardProps {
     rotuloAvancar: string;
     onAvancar: () => void;
     onVoltar?: () => void;
-    onSalvarRascunho: () => void;
+    onSalvarRascunho?: () => void;
     ocupado: boolean;
     status?: string | null;
     erroGeral?: string | null;
@@ -42,7 +42,7 @@ function StepCard({
 
             <footer className='flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between'>
                 <div className='flex items-center gap-3'>
-                    <Button variant='secondary' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>
+                    {onSalvarRascunho && <Button variant='secondary' onClick={onSalvarRascunho} disabled={ocupado}>Salvar rascunho</Button>}
                     <span role='status' className='text-caption text-muted'>{status}</span>
                 </div>
                 <div className='flex flex-col-reverse gap-3 sm:flex-row'>

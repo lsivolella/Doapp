@@ -177,13 +177,15 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/auth/redefinir-senha` | público | Troca a senha com o token do link e encerra todas as sessões da conta |
 | GET | `/api/categorias` | público | Lista as categorias em ordem alfabética |
 | GET | `/api/doacoes/rascunho` | logado | Rascunho de doação do usuário (204 se não houver) |
+| GET | `/api/doacoes/minhas` | logado | Todas as doações do usuário, de qualquer situação, das mais recentes para as mais antigas; as disponíveis trazem `totalPedidos` |
 | POST | `/api/doacoes` | logado | Cria o rascunho (409 se já existir um) |
 | GET | `/api/doacoes/{id}` | público* | Doação publicada; um rascunho só para quem o criou |
-| PUT | `/api/doacoes/{id}` | dono | Atualiza o rascunho |
+| PUT | `/api/doacoes/{id}` | dono | Atualiza o rascunho ou edita uma doação disponível; na disponível, confere tudo como na publicação (409 se estiver reservada ou encerrada) |
 | DELETE | `/api/doacoes/{id}` | dono | Descarta o rascunho e as fotos dele |
-| POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) |
-| DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto |
+| POST | `/api/doacoes/{id}/fotos` | dono | Envia uma foto (multipart, campo `arquivo`) a um rascunho ou doação disponível |
+| DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto; a doação disponível não pode ficar sem nenhuma |
 | POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
+| POST | `/api/doacoes/{id}/cancelar` | dono | Cancela uma doação disponível e encerra os pedidos pendentes (409 se estiver reservada ou encerrada) |
 | POST | `/api/doacoes/{id}/reservas` | logado | "Pedir item": o usuário pede uma doação disponível (409 se for a própria, se não estiver disponível ou se já pediu) |
 | GET | `/api/doacoes/{id}/reservas` | doador | Pedidos da doação (pendentes, confirmado e entregue), com o primeiro nome de quem pediu |
 | GET | `/api/reservas/minhas` | logado | Pedidos feitos pelo usuário |
@@ -216,7 +218,7 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/combinacoes/{id}/recusar` | receptor | Recusa a sugestão; ela não volta a aparecer |
 | GET | `/actuator/health` | público | Saúde da API (usado no deploy) |
 
-A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho`, as reservas, as combinações, as conversas, o perfil e as notificações, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
+A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho`, `/api/doacoes/minhas`, as reservas, as combinações, as conversas, o perfil e as notificações, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
 
@@ -253,6 +255,7 @@ Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STA
 | O receptor cancela | doador | `/doacoes/{id}` |
 | O receptor confirma o recebimento | doador | `/doacoes/{id}` |
 | A doação expira | doador e quem tinha pedido | `/doacoes/{id}` ou `/reservas/{id}` |
+| O doador cancela a doação | quem tinha pedido | `/reservas/{id}` |
 
 Um par doação e pedido já sugerido não gera aviso de novo. O tipo `MENSAGEM` existe, mas as mensagens do bate-papo ainda não geram notificação: elas têm o próprio contador de não lidas. Se gravar a notificação falhar, o erro vai para o log e a ação que a gerou continua normalmente.
 

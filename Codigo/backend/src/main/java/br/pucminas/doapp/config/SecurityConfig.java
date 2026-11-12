@@ -60,7 +60,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/login",
                                 "/api/auth/esqueci-senha", "/api/auth/redefinir-senha").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/doacoes/rascunho", "/api/doacoes/*/reservas",
+                        .requestMatchers(HttpMethod.GET, "/api/doacoes/rascunho", "/api/doacoes/minhas", "/api/doacoes/*/reservas",
                                 "/api/reservas/**", "/api/combinacoes/**", "/api/conversas/**", "/api/notificacoes/**",
                                 "/api/perfil").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()

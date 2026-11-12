@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 
-export type TomSelo = 'disponivel' | 'reservada' | 'urgente' | 'entregue' | 'instituicao';
+export type TomSelo = 'disponivel' | 'reservada' | 'urgente' | 'entregue' | 'instituicao' | 'neutro';
 
 const TONS: Record<TomSelo, { fundo: string; ponto: string }> = {
     disponivel: { fundo: 'bg-sage-soft', ponto: 'bg-sage' },
@@ -8,6 +8,7 @@ const TONS: Record<TomSelo, { fundo: string; ponto: string }> = {
     urgente: { fundo: 'bg-accent-soft', ponto: 'bg-accent' },
     entregue: { fundo: 'bg-navy-soft', ponto: 'bg-navy' },
     instituicao: { fundo: 'bg-navy-soft', ponto: 'bg-navy' },
+    neutro: { fundo: 'bg-surface-soft', ponto: 'bg-faint' },
 };
 
 interface SeloProps {

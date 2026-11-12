@@ -15,8 +15,16 @@ interface CadastroLayoutProps {
     lateral?: ReactNode;
 }
 
+function statusDoRascunho(salvoEm: string | null, agora: Date) {
+    return salvoEm ? `Rascunho salvo ${tempoDesde(salvoEm, agora)}` : 'Rascunho ainda não salvo';
+}
+
+function statusDaEdicao(sujo: boolean) {
+    return sujo ? 'Alterações ainda não salvas' : 'Sem alterações';
+}
+
 function CadastroLayout({ titulo, destaque, children, lateral }: CadastroLayoutProps) {
-    const { estado, irParaEtapa } = useCadastroDoacao();
+    const { estado, irParaEtapa, edicao } = useCadastroDoacao();
     const agora = useAgora();
     const tituloRef = useRef<HTMLHeadingElement>(null);
     const primeiraEtapaExibida = useRef(estado.etapa);
@@ -31,13 +39,13 @@ function CadastroLayout({ titulo, destaque, children, lateral }: CadastroLayoutP
     return (
         <div className='mx-auto flex max-w-6xl flex-col gap-8 py-8'>
             <PageHeader
-                eyebrow='Doar um item'
+                eyebrow={edicao ? 'Editar doação' : 'Doar um item'}
                 title={<>{titulo} <strong>{destaque}</strong></>}
                 titleRef={tituloRef}
-                backTo='/adicionar'
+                backTo={edicao ? `/doacoes/${estado.id}` : '/adicionar'}
                 actions={
                     <p className='text-caption text-muted'>
-                        {estado.salvoEm ? `Rascunho salvo ${tempoDesde(estado.salvoEm, agora)}` : 'Rascunho ainda não salvo'}
+                        {edicao ? statusDaEdicao(estado.sujo) : statusDoRascunho(estado.salvoEm, agora)}
                     </p>
                 }
             />

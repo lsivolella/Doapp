@@ -45,6 +45,11 @@ public class DoacaoController {
         return service.listar(Math.clamp(limite, 1, 100));
     }
 
+    @GetMapping("/minhas")
+    public List<DoacaoResposta> listarMinhas() {
+        return service.listarMinhas();
+    }
+
     @PostMapping
     public ResponseEntity<DoacaoResposta> criarRascunho(@RequestBody DoacaoRascunhoRequisicao dados) {
         DoacaoResposta criada = service.criarRascunho(dados);
@@ -57,8 +62,8 @@ public class DoacaoController {
     }
 
     @PutMapping("/{id}")
-    public DoacaoResposta atualizarRascunho(@PathVariable String id, @RequestBody DoacaoRascunhoRequisicao dados) {
-        return service.atualizarRascunho(id, dados);
+    public DoacaoResposta atualizar(@PathVariable String id, @RequestBody DoacaoRascunhoRequisicao dados) {
+        return service.atualizar(id, dados);
     }
 
     @DeleteMapping("/{id}")
@@ -77,6 +82,11 @@ public class DoacaoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removerFoto(@PathVariable String id, @PathVariable String fotoId) {
         service.removerFoto(id, fotoId);
+    }
+
+    @PostMapping("/{id}/cancelar")
+    public DoacaoResposta cancelar(@PathVariable String id) {
+        return service.cancelar(id);
     }
 
     @PostMapping("/{id}/publicar")
