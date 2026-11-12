@@ -41,6 +41,7 @@ import br.pucminas.doapp.model.Condicao;
 import br.pucminas.doapp.model.FormaEntrega;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
+import br.pucminas.doapp.repository.DoacaoFiltro;
 import br.pucminas.doapp.repository.TokenRevogadoRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.DoacaoService;
@@ -149,6 +150,40 @@ class DoacaoControllerTest {
     void escritaSemLoginDevolve401() throws Exception {
         mvc.perform(post("/api/doacoes").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void buscarPorTextoDevolveAsDoacoes() throws Exception {
+        when(service.buscar(new DoacaoFiltro("cadeira", null, null), 20))
+                .thenReturn(List.of(resposta("d1")));
+
+        mvc.perform(get("/api/doacoes/buscar").param("q", "cadeira"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("d1"));
+
+        verify(service).buscar(new DoacaoFiltro("cadeira", null, null), 20);
+    }
+
+    @Test
+    void buscarCombinaTextoCategoriaECidade() throws Exception {
+        when(service.buscar(new DoacaoFiltro("cadeira", "cat-moveis", "Belo Horizonte"), 20))
+                .thenReturn(List.of(resposta("d1")));
+
+        mvc.perform(get("/api/doacoes/buscar")
+                        .param("q", "cadeira")
+                        .param("categoriaId", "cat-moveis")
+                        .param("cidade", "Belo Horizonte"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("d1"));
+
+        verify(service).buscar(new DoacaoFiltro("cadeira", "cat-moveis", "Belo Horizonte"), 20);
+    }
+
+    @Test
+    void buscarSemLoginEhPermitido() throws Exception {
+        when(service.buscar(any(), eq(20))).thenReturn(List.of());
+
+        mvc.perform(get("/api/doacoes/buscar")).andExpect(status().isOk());
     }
 
     @Test

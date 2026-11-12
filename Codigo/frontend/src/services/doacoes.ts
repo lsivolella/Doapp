@@ -6,6 +6,21 @@ export function listarDoacoes(limite = 20) {
   return api<Doacao[]>(`/doacoes?limite=${limite}`);
 }
 
+export type FiltrosBuscaDoacao = {
+  q?: string;
+  categoriaId?: string;
+  cidade?: string;
+};
+
+export function buscarDoacoes(filtros: FiltrosBuscaDoacao, limite = 20) {
+  const parametros = new URLSearchParams();
+  if (filtros.q?.trim()) parametros.set('q', filtros.q.trim());
+  if (filtros.categoriaId) parametros.set('categoriaId', filtros.categoriaId);
+  if (filtros.cidade?.trim()) parametros.set('cidade', filtros.cidade.trim());
+  parametros.set('limite', String(limite));
+  return api<Doacao[]>(`/doacoes/buscar?${parametros}`);
+}
+
 export function buscarRascunho() {
   return api<Doacao | undefined>('/doacoes/rascunho');
 }

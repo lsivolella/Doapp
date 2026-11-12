@@ -38,6 +38,7 @@ import br.pucminas.doapp.exception.ErroResposta.CampoInvalido;
 import br.pucminas.doapp.model.Localizacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Urgencia;
+import br.pucminas.doapp.repository.SolicitacaoFiltro;
 import br.pucminas.doapp.repository.TokenRevogadoRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.SolicitacaoService;
@@ -174,6 +175,47 @@ class SolicitacaoControllerTest {
         mvc.perform(post("/api/solicitacoes").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/solicitacoes/s1/cancelar")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void buscarPorTextoDevolveOsPedidos() throws Exception {
+        when(service.buscar(new SolicitacaoFiltro("fraldas", null, null, null), 20))
+                .thenReturn(List.of(resposta("s1", SituacaoSolicitacao.ABERTA)));
+
+        mvc.perform(get("/api/solicitacoes/buscar").param("q", "fraldas"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("s1"));
+
+        verify(service).buscar(new SolicitacaoFiltro("fraldas", null, null, null), 20);
+    }
+
+    @Test
+    void buscarCombinaTextoCategoriaCidadeEUrgencia() throws Exception {
+        var filtro = new SolicitacaoFiltro("fraldas", "cat-bebe", "Belo Horizonte", Urgencia.ALTA);
+        when(service.buscar(filtro, 20)).thenReturn(List.of(resposta("s1", SituacaoSolicitacao.ABERTA)));
+
+        mvc.perform(get("/api/solicitacoes/buscar")
+                        .param("q", "fraldas")
+                        .param("categoriaId", "cat-bebe")
+                        .param("cidade", "Belo Horizonte")
+                        .param("urgencia", "ALTA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("s1"));
+
+        verify(service).buscar(filtro, 20);
+    }
+
+    @Test
+    void buscarComUrgenciaInvalidaDevolve400() throws Exception {
+        mvc.perform(get("/api/solicitacoes/buscar").param("urgencia", "AGORA"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void buscarSemLoginEhPermitido() throws Exception {
+        when(service.buscar(any(), eq(20))).thenReturn(List.of());
+
+        mvc.perform(get("/api/solicitacoes/buscar")).andExpect(status().isOk());
     }
 
     private static SolicitacaoResposta resposta(String id, SituacaoSolicitacao situacao) {

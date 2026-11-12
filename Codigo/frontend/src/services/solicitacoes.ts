@@ -1,10 +1,27 @@
 import type { Foto } from '@/types/doacao';
-import type { Solicitacao, SolicitacaoRequisicao } from '@/types/solicitacao';
+import type { Solicitacao, SolicitacaoRequisicao, Urgencia } from '@/types/solicitacao';
 
 import { api } from './api';
 
 export function listarSolicitacoes(limite = 20) {
   return api<Solicitacao[]>(`/solicitacoes?limite=${limite}`);
+}
+
+export type FiltrosBuscaSolicitacao = {
+  q?: string;
+  categoriaId?: string;
+  cidade?: string;
+  urgencia?: Urgencia;
+};
+
+export function buscarSolicitacoes(filtros: FiltrosBuscaSolicitacao, limite = 20) {
+  const parametros = new URLSearchParams();
+  if (filtros.q?.trim()) parametros.set('q', filtros.q.trim());
+  if (filtros.categoriaId) parametros.set('categoriaId', filtros.categoriaId);
+  if (filtros.cidade?.trim()) parametros.set('cidade', filtros.cidade.trim());
+  if (filtros.urgencia) parametros.set('urgencia', filtros.urgencia);
+  parametros.set('limite', String(limite));
+  return api<Solicitacao[]>(`/solicitacoes/buscar?${parametros}`);
 }
 
 export function cadastrarSolicitacao(dados: SolicitacaoRequisicao) {

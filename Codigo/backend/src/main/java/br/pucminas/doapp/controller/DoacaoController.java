@@ -21,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import br.pucminas.doapp.dto.DoacaoRascunhoRequisicao;
 import br.pucminas.doapp.dto.DoacaoResposta;
 import br.pucminas.doapp.dto.FotoResposta;
+import br.pucminas.doapp.repository.DoacaoFiltro;
 import br.pucminas.doapp.service.DoacaoService;
 
 @RestController
@@ -43,6 +44,15 @@ public class DoacaoController {
     @GetMapping
     public List<DoacaoResposta> listar(@RequestParam(defaultValue = "20") int limite) {
         return service.listar(Math.clamp(limite, 1, 100));
+    }
+
+    @GetMapping("/buscar")
+    public List<DoacaoResposta> buscar(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String categoriaId,
+            @RequestParam(required = false) String cidade,
+            @RequestParam(defaultValue = "20") int limite) {
+        return service.buscar(new DoacaoFiltro(q, categoriaId, cidade), Math.clamp(limite, 1, 100));
     }
 
     @GetMapping("/minhas")

@@ -11,7 +11,7 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.SituacaoDoacao;
 
-public interface DoacaoRepository extends MongoRepository<Doacao, String>, DoacaoReservaOperacoes {
+public interface DoacaoRepository extends MongoRepository<Doacao, String>, DoacaoReservaOperacoes, DoacaoBuscaOperacoes {
 
     Optional<Doacao> findFirstByDoadorIdAndSituacao(String doadorId, SituacaoDoacao situacao);
 

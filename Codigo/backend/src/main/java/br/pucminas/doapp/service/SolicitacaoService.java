@@ -23,6 +23,7 @@ import br.pucminas.doapp.model.Foto;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.SituacaoSolicitacao;
 import br.pucminas.doapp.model.Urgencia;
+import br.pucminas.doapp.repository.SolicitacaoFiltro;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
@@ -69,6 +70,13 @@ public class SolicitacaoService {
                     .forEach(solicitacao -> pedidos.add(resposta(solicitacao)));
         }
         return pedidos;
+    }
+
+    public List<SolicitacaoResposta> buscar(SolicitacaoFiltro filtro, int limite) {
+        return repository.buscar(filtro, limite)
+                .stream()
+                .map(this::resposta)
+                .toList();
     }
 
     public SolicitacaoResposta buscar(String id) {
