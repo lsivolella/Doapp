@@ -89,7 +89,7 @@ const palette = {
 
 /** Famílias de fonte disponíveis para os tokens. */
 const fonts = {
-    display: '"Plus Jakarta Sans Variable", "Inter Variable", system-ui, Arial, sans-serif',
+    display: '"League Spartan Variable", "Inter Variable", system-ui, Arial, sans-serif',
     label: '"Inter Variable", system-ui, Arial, sans-serif',
     mono: '"DM Mono", ui-monospace, monospace',
 } as const;
