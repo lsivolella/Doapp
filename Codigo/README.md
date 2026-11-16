@@ -265,7 +265,9 @@ Doador e receptor combinam a entrega pelo bate-papo, sem trocar contatos. Cada c
 
 - Quem começa: o interessado, pela doação (se ela estiver disponível ou reservada para ele) ou pelo pedido aberto; e doador ou receptor, pelo pedido de reserva (`reservaId`), que passa a guardar o `conversaId`. Pedido de reserva encerrado só reabre a conversa que já existia.
 - Só os dois participantes enxergam a conversa; para os demais, ela não existe (404). Da outra pessoa vai só o nome público (primeiro nome ou nome da instituição), nunca o id nem os contatos (RNF03).
-- A primeira versão não usa conexão em tempo real: o front-end consulta as mensagens novas a cada 4 s com a conversa aberta, a lista a cada 10 s e o total de não lidas a cada 20 s, só com a aba visível.
+- **Tempo real:** o front-end abre um WebSocket com STOMP em `/api/ws` (o proxy do Vite já repassa) e se identifica no `CONNECT` com o mesmo JWT da API (`Authorization: Bearer ...`). Sem token válido, a conexão é recusada. Cada pessoa só pode assinar a própria fila, `/user/queue/bate-papo`, e o cliente não envia nada pelo socket: as mensagens continuam indo por `POST /api/conversas/{id}/mensagens`.
+- Eventos da fila: `MENSAGEM` (mensagem nova, já no ponto de vista de quem recebe) e `LEITURA` (a outra pessoa leu as suas mensagens, para o "Vista" aparecer na hora). A conversa junta as mensagens pelo `id`, então nada se repete depois de uma reconexão.
+- A consulta periódica continua como reserva: com o socket conectado, a cada 30 s na conversa aberta e 60 s na lista e nas não lidas; sem ele, volta a 4 s, 10 s e 20 s. A reconexão é automática a cada 5 s.
 - As mensagens ficam na coleção `mensagens`; a conversa guarda uma cópia da última (`ultimaMensagem`) para a lista não precisar ler todas. Uma mensagem fica `lida` quando o destinatário abre a conversa.
 - Toda conversa começa com um aviso de segurança, e as dicas completas ficam em `/dicas-de-seguranca` (link no menu).
 
