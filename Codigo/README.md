@@ -259,6 +259,16 @@ Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STA
 
 Um par doação e pedido já sugerido não gera aviso de novo. O tipo `MENSAGEM` existe, mas as mensagens do bate-papo ainda não geram notificação: elas têm o próprio contador de não lidas. Se gravar a notificação falhar, o erro vai para o log e a ação que a gerou continua normalmente.
 
+### Compartilhar no WhatsApp
+
+O botão "Compartilhar" (detalhe da doação e do pedido, telas de publicado) usa o compartilhamento nativo do celular; no computador, oferece "Enviar no WhatsApp" (`wa.me`) e "Copiar link". O texto tem tom acolhedor e leva só o título, o bairro e a cidade.
+
+O link compartilhado é `/api/compartilhar/doacoes/{id}` ou `/api/compartilhar/pedidos/{id}`: uma página HTML pública com as tags Open Graph (título, descrição e primeira foto), que é o que o WhatsApp lê para montar a prévia. Quem abre o link é levado na hora para `/doacoes/{id}` ou `/pedidos/{id}` no front-end.
+
+- A prévia nunca mostra quem doa nem quem pediu (RNF03).
+- Doação que não está disponível nem reservada, rascunho, pedido encerrado ou id inexistente recebem uma prévia neutra, sem título nem foto.
+- Os endereços absolutos usam `APP_URL` (`doapp.url-app`). Em produção, o front-end e a API precisam responder no mesmo domínio para `/api/...`, como já acontece com o proxy do Vite.
+
 ### Bate-papo
 
 Doador e receptor combinam a entrega pelo bate-papo, sem trocar contatos. Cada conversa é sobre um item (uma doação ou um pedido) e tem duas pessoas: o **autor**, dono do item, e o **interessado**. Há uma conversa por item e interessado (índice único), então tocar em "conversar" de novo abre a mesma.
