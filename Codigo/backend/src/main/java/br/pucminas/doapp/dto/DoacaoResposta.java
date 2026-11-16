@@ -32,7 +32,8 @@ public record DoacaoResposta(
         boolean souDoador,
         ReservaResumo minhaReserva,
         Integer totalPedidos,
-        String doadorNome) {
+        String doadorNome,
+        boolean doadorVerificado) {
 
     public static DoacaoResposta de(Doacao doacao, CategoriaResposta categoria) {
         return new DoacaoResposta(
@@ -57,18 +58,23 @@ public record DoacaoResposta(
                 false,
                 null,
                 null,
-                null);
+                null,
+                false);
     }
 
     public DoacaoResposta paraUsuario(boolean souDoador, ReservaResumo minhaReserva, Integer totalPedidos) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
-                entregueEm, souDoador, minhaReserva, totalPedidos, doadorNome);
+                entregueEm, souDoador, minhaReserva, totalPedidos, doadorNome, doadorVerificado);
     }
 
-    public DoacaoResposta comDoador(String nome) {
+    public DoacaoResposta comDoador(String nome, boolean verificado) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
-                entregueEm, souDoador, minhaReserva, totalPedidos, nome);
+                entregueEm, souDoador, minhaReserva, totalPedidos, nome, verificado);
+    }
+
+    public DoacaoResposta comSelo(boolean verificado) {
+        return comDoador(doadorNome, verificado);
     }
 }
