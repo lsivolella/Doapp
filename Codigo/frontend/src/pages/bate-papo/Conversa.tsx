@@ -12,6 +12,7 @@ import { useNaoLidas } from '@/features/bate-papo/contextoNaoLidas';
 import { hora, mesmoDia, rotuloDoDia } from '@/features/bate-papo/horarios';
 import { caminhoDoItem, rotuloTipoItem } from '@/features/bate-papo/itens';
 import MiniaturaItem from '@/features/bate-papo/MiniaturaItem';
+import { useEventosBatePapo, useTempoReal } from '@/features/bate-papo/contextoTempoReal';
 import { useConsultaPeriodica } from '@/features/bate-papo/useConsultaPeriodica';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import { ApiError } from '@/services/api';
@@ -19,6 +20,7 @@ import { buscarConversa, enviarMensagem, listarMensagens, marcarComoLidas } from
 import type { Conversa as ConversaTipo, Mensagem } from '@/types/conversa';
 
 const INTERVALO = 4_000;
+const INTERVALO_CONECTADO = 30_000;
 
 type Estado = { id: string; conversa: ConversaTipo | null; mensagens: Mensagem[]; erro: string | null };
 
@@ -74,7 +76,15 @@ function Conversa() {
             .catch(() => {});
     }, [atual?.conversa, id, ultima]);
 
-    useConsultaPeriodica(buscarNovas, INTERVALO, !!atual?.conversa);
+    useEventosBatePapo((evento) => {
+        if (evento.conversaId !== id) return;
+        setEstado((anterior) => {
+            if (anterior?.id !== id) return anterior;
+            if (evento.tipo === 'MENSAGEM') return { ...anterior, mensagens: juntar(anterior.mensagens, [evento.mensagem]) };
+            return { ...anterior, mensagens: anterior.mensagens.map((m) => (m.minha ? { ...m, lida: true } : m)) };
+        });
+    });
+    useConsultaPeriodica(buscarNovas, useTempoReal().conectado ? INTERVALO_CONECTADO : INTERVALO, !!atual?.conversa);
 
     const temNaoLidas = mensagens.some((mensagem) => !mensagem.minha && !mensagem.lida);
     const atualizarAviso = naoLidas.atualizar;
