@@ -2,6 +2,7 @@ import { House } from 'lucide-react';
 
 import Button from '@/components/Button/Button';
 import ChipGroup from '@/components/ChipGroup';
+import CepField from '@/components/Field/CepField';
 import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import OptionCard from '@/components/OptionCard';
@@ -85,6 +86,14 @@ function EtapaCategoriaUrgencia({
                         </Button>
                     </div>
                 )}
+                <div className='sm:col-span-2'>
+                    <CepField
+                        onEncontrar={({ bairro, cidade }) => {
+                            if (bairro) alterar('bairro', bairro);
+                            alterar('cidade', cidade);
+                        }}
+                    />
+                </div>
                 <TextField
                     label='Bairro'
                     value={formulario.bairro}
