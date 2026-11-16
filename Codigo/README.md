@@ -259,6 +259,24 @@ Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STA
 
 Um par doação e pedido já sugerido não gera aviso de novo. O tipo `MENSAGEM` existe, mas as mensagens do bate-papo ainda não geram notificação: elas têm o próprio contador de não lidas. Se gravar a notificação falhar, o erro vai para o log e a ação que a gerou continua normalmente.
 
+### App instalável e avisos no celular (push)
+
+O front-end é um PWA: tem manifesto (`public/manifest.webmanifest`), ícones (`public/icons/`) e um service worker (`public/sw.js`), então dá para instalar o Doapp na tela inicial do celular. Na tela da conta, a seção "Avisos no celular" liga e desliga as notificações neste aparelho (e mostra "Instalar o Doapp na tela inicial" quando o navegador permite).
+
+As notificações usam **Web Push com chaves VAPID**, sem serviço pago. A API cifra cada aviso (RFC 8291, `aes128gcm`) e assina o pedido (RFC 8292) só com a biblioteca padrão do Java; o teste `CriptografiaPushTest` confere a cifra contra o exemplo da própria RFC.
+
+- Toda notificação que já existe (pedido do item, reserva confirmada, doação compatível, prazo, entrega) também vai para o celular, e cada mensagem nova do bate-papo também. Se a pessoa já está com aquela tela aberta, o service worker não mostra o aviso.
+- `GET /api/push/chave` (público) devolve a chave pública; `POST /api/push/inscricoes` recebe o `PushSubscription` do navegador; `DELETE /api/push/inscricoes?endpoint=...` remove. Só são aceitos endereços `https` dos serviços de push conhecidos (Google, Mozilla, Microsoft e Apple).
+- Inscrições que o serviço de push dá como vencidas (`404`/`410`) são apagadas sozinhas. Ao sair da conta, o aparelho deixa de receber os avisos dela.
+- O pedido de permissão só aparece depois do toque na chave. Em navegadores sem suporte, a seção explica o que fazer e nada mais muda.
+
+| Variável | Uso |
+|---|---|
+| `PUSH_CHAVE_PUBLICA`, `PUSH_CHAVE_PRIVADA` | Par de chaves VAPID (P-256, base64url). Sem elas, o push fica desligado. Gere com `npx web-push generate-vapid-keys`. O perfil `dev` já traz um par só para desenvolvimento |
+| `PUSH_ASSUNTO` | Contato do servidor para os serviços de push (o padrão é `mailto:contato@doapp.com.br`) |
+
+As notificações push exigem `https` (ou `localhost`).
+
 ### Bate-papo
 
 Doador e receptor combinam a entrega pelo bate-papo, sem trocar contatos. Cada conversa é sobre um item (uma doação ou um pedido) e tem duas pessoas: o **autor**, dono do item, e o **interessado**. Há uma conversa por item e interessado (índice único), então tocar em "conversar" de novo abre a mesma.
