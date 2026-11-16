@@ -142,7 +142,7 @@ function DetalheDoacao() {
                         )}
                     </header>
 
-                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} />}
+                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} verificado={doacao.doadorVerificado} />}
 
                     {(doacao.condicao || doacao.formasEntrega.length > 0 || doacao.expiraEm) && (
                         <section aria-labelledby='titulo-condicao' className='flex flex-col gap-3'>

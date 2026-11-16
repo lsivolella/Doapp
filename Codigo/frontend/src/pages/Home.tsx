@@ -197,6 +197,7 @@ function Home() {
                                         description={doacao.descricao ?? undefined}
                                         photoUrl={doacao.fotos[0]?.url}
                                         status={doacao.situacao === 'RESERVADA' ? 'Reservada' : undefined}
+                                        verified={doacao.doadorVerificado}
                                         chips={[
                                             doacao.categoria?.nome,
                                             rotuloCondicao(doacao.condicao),

@@ -35,6 +35,7 @@ export type Doacao = {
   minhaReserva: ReservaResumo | null;
   totalPedidos: number | null;
   doadorNome?: string | null;
+  doadorVerificado?: boolean;
 };
 
 export type RascunhoDoacao = {
