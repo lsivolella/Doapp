@@ -6,6 +6,7 @@ import NavegacaoInferior from '@/components/AppHeader/NavegacaoInferior';
 import Rodape from '@/components/Rodape';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import NaoLidasProvider from '@/features/bate-papo/NaoLidasProvider';
+import TempoRealProvider from '@/features/bate-papo/TempoRealProvider';
 import NotificacoesProvider from '@/features/notificacoes/NotificacoesProvider';
 
 function MainLayout() {
@@ -28,7 +29,7 @@ function MainLayout() {
         </NotificacoesProvider>
     );
 
-    return logado ? <NaoLidasProvider>{pagina}</NaoLidasProvider> : pagina;
+    return logado ? <TempoRealProvider><NaoLidasProvider>{pagina}</NaoLidasProvider></TempoRealProvider> : pagina;
 }
 
 export default MainLayout;
