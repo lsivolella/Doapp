@@ -2,6 +2,7 @@ import { CalendarClock, House, LoaderCircle, LocateFixed, MapPinned, ShieldCheck
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import Button from '@/components/Button/Button';
+import CepField from '@/components/Field/CepField';
 import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import InfoBanner from '@/components/InfoBanner';
@@ -95,6 +96,12 @@ function EtapaLocalizacao() {
 
     return (
         <div className='flex flex-col gap-6'>
+            <CepField
+                onEncontrar={({ bairro: bairroDoCep, cidade: cidadeDoCep }) => alterar({
+                    ...(bairroDoCep && { bairro: bairroDoCep }),
+                    cidade: cidadeDoCep,
+                })}
+            />
             <div className='grid gap-4 sm:grid-cols-2'>
                 <TextField
                     label='Bairro'
