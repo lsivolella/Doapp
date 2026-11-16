@@ -157,6 +157,20 @@ Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails. No perfil `d
 | `APP_URL` | Endereço do front-end, usado no link do e-mail (por exemplo, `https://doapp.com.br`) |
 | `DOAPP_EMAIL_REMETENTE` | Remetente (o padrão é `Doapp <nao-responda@doapp.com.br>`) |
 
+### Verificação de instituições (CNPJ)
+
+O CNPJ informado por uma instituição, no cadastro ou na tela da conta, é conferido na [BrasilAPI](https://brasilapi.com.br/docs#tag/CNPJ), que é gratuita e não pede chave. O front-end consulta a mesma API enquanto a pessoa digita, só para mostrar a razão social; quem decide o selo é a API do Doapp.
+
+| Resultado | `instituicao.verificacao` | O que acontece |
+|---|---|---|
+| Dígitos verificadores errados | — | Erro `400` no campo `cnpj`, sem consultar a BrasilAPI |
+| A Receita não conhece o CNPJ | — | Erro `400` no campo `cnpj` |
+| CNPJ ativo | `VERIFICADO` | Ganha o selo "Instituição verificada" e guarda a `razaoSocial` |
+| CNPJ baixado, suspenso ou inapto | `NAO_ATIVO` | A conta funciona, sem o selo |
+| BrasilAPI fora do ar | `PENDENTE` | O cadastro segue; um job tenta de novo de hora em hora (`doapp.brasilapi.reverificacao-cron`) |
+
+O mesmo CNPJ já conferido não é consultado de novo ao salvar a conta. As doações trazem `doadorVerificado` (na vitrine, na busca e no detalhe) para o front-end mostrar o selo. Para usar outro endereço da API, defina `BRASILAPI_URL`.
+
 ### Fotos das doações
 
 As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a pasta, defina `DOAPP_FOTOS_DIRETORIO`. No Docker Compose elas ficam no volume `fotos-doacoes`. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
