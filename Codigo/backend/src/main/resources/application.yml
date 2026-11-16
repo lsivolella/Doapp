@@ -70,6 +70,12 @@ doapp:
         - image/png
         - image/webp
 
+  # Consulta de CNPJ (verificação de instituições). Gratuita e sem chave.
+  brasilapi:
+    url: ${BRASILAPI_URL:https://brasilapi.com.br/api}
+    tempo-limite: 5s
+    reverificacao-cron: "0 15 * * * *" # de hora em hora, tenta de novo os CNPJs que ficaram pendentes
+
   jwt:
     segredo: ${JWT_SEGREDO:}
     emissor: doapp
