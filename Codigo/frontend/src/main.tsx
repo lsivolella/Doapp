@@ -8,8 +8,11 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 
 import App from './App.tsx';
 import AutenticacaoProvider from './features/autenticacao/AutenticacaoProvider.tsx';
+import { registrarServiceWorker } from './features/push/notificacoesNoCelular.ts';
 import './global.css';
 import { ThemeProvider } from './theme/ThemeProvider.tsx';
+
+registrarServiceWorker();
 
 const router = createBrowserRouter([{ path: '*', element: <App /> }]);
 
