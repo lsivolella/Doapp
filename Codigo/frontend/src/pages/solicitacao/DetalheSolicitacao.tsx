@@ -7,6 +7,7 @@ import InfoBanner from '@/components/InfoBanner';
 import RotuloNumerado from '@/components/RotuloNumerado';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import IniciarConversa from '@/features/bate-papo/IniciarConversa';
+import BotaoCompartilhar from '@/features/compartilhar/BotaoCompartilhar';
 import ListaSugestoes from '@/features/combinacao/ListaSugestoes';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
@@ -71,11 +72,18 @@ function DetalheSolicitacao() {
 
     return (
         <div className='mx-auto max-w-6xl pt-4 pb-44 lg:pt-8 lg:pb-16'>
-            <nav aria-label='Você está em' className='mb-6 flex flex-wrap items-center gap-2 text-label text-muted'>
-                <Link to='/' className='underline-offset-4 hover:text-foreground hover:underline'>Início</Link>
-                <span aria-hidden>›</span>
-                <span aria-current='page' className='min-w-0 truncate text-foreground'>{solicitacao.titulo}</span>
-            </nav>
+            <div className='mb-6 flex items-center justify-between gap-4'>
+                <nav aria-label='Você está em' className='flex min-w-0 flex-wrap items-center gap-2 text-label text-muted'>
+                    <Link to='/' className='underline-offset-4 hover:text-foreground hover:underline'>Início</Link>
+                    <span aria-hidden>›</span>
+                    <span aria-current='page' className='min-w-0 truncate text-foreground'>{solicitacao.titulo}</span>
+                </nav>
+                {solicitacao.situacao === 'ABERTA' && (
+                    <BotaoCompartilhar
+                        item={{ tipo: 'pedido', id: solicitacao.id, titulo: solicitacao.titulo, localizacao: solicitacao.localizacao }}
+                    />
+                )}
+            </div>
 
             {aviso && <InfoBanner className='mb-6' tone='highlight'>{aviso}</InfoBanner>}
 
