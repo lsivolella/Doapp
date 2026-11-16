@@ -67,6 +67,31 @@ describe('Conta', () => {
         }));
     });
 
+    it('instituição verificada vê o selo com a razão social', async () => {
+        abrir(usuario({
+            tipo: 'INSTITUICAO',
+            nome: 'Bazar da Paróquia',
+            instituicao: {
+                tipoInstituicao: 'RECEPTORA', responsavel: 'Aparecida', cnpj: '11222333000181',
+                razaoSocial: 'BAZAR SAO JOSE', verificacao: 'VERIFICADO', verificadoEm: '2026-11-16T12:00:00Z',
+            },
+        }));
+
+        expect(await screen.findByText('Instituição verificada.')).toBeInTheDocument();
+        expect(screen.getByText(/Razão social: BAZAR SAO JOSE/)).toBeInTheDocument();
+        expect(screen.getByLabelText(/CNPJ/)).toHaveValue('11.222.333/0001-81');
+    });
+
+    it('CNPJ pendente avisa que o selo vem sozinho depois', async () => {
+        abrir(usuario({
+            tipo: 'INSTITUICAO',
+            nome: 'Bazar da Paróquia',
+            instituicao: { tipoInstituicao: 'RECEPTORA', responsavel: 'Aparecida', cnpj: '11222333000181', verificacao: 'PENDENTE' },
+        }));
+
+        expect(await screen.findByText(/Ainda estamos conferindo o CNPJ/)).toBeInTheDocument();
+    });
+
     it('senha atual errada aparece no campo, sem desconectar', async () => {
         servico.alterarSenha.mockRejectedValue(new ApiError(400, 'Confira os campos destacados e tente de novo.', [
             { campo: 'senhaAtual', mensagem: 'A senha atual está incorreta.' },
