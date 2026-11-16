@@ -1,5 +1,7 @@
 package br.pucminas.doapp.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -56,6 +59,26 @@ class ReservaControllerTest {
                 .andExpect(jsonPath("$.id").value("r1"))
                 .andExpect(jsonPath("$.situacao").value("PENDENTE"))
                 .andExpect(jsonPath("$.receptorId").doesNotExist());
+    }
+
+    @Test
+    @WithMockUser
+    void doadorConfirmaAEntregaComOCodigo() throws Exception {
+        when(service.entregarComCodigo("r1", "482913")).thenReturn(resposta("r1", SituacaoReserva.ENTREGUE));
+
+        mvc.perform(post("/api/reservas/r1/entregar").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":\"482 913\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("ENTREGUE"));
+        verify(service).entregarComCodigo("r1", "482913");
+    }
+
+    @Test
+    @WithMockUser
+    void codigoComMenosDeSeisNumerosNemChegaAoServico() throws Exception {
+        mvc.perform(post("/api/reservas/r1/entregar").contentType(MediaType.APPLICATION_JSON).content("{\"codigo\":\"12a\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("codigo"));
+        verify(service, never()).entregarComCodigo(any(), any());
     }
 
     @Test
@@ -119,6 +142,6 @@ class ReservaControllerTest {
     private static ReservaResposta resposta(String id, SituacaoReserva situacao) {
         Instant agora = Instant.parse("2026-11-06T12:00:00Z");
         return new ReservaResposta(id, "d1", "Cachecol vermelho", situacao, "Maria", agora, agora, null, null, null,
-                null, true, false);
+                null, true, false, null, null);
     }
 }

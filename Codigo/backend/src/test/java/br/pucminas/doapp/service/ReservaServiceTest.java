@@ -29,6 +29,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import br.pucminas.doapp.exception.AcessoNegadoException;
 import br.pucminas.doapp.exception.ConflitoException;
+import br.pucminas.doapp.model.ConfirmacaoEntrega;
+import br.pucminas.doapp.exception.MuitasTentativasException;
+import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.LocalizacaoConta;
@@ -63,17 +66,23 @@ class ReservaServiceTest {
     @Mock
     private NotificacaoService notificacoes;
 
+    @Mock
+    private CodigoEntrega codigos;
+
+    private final LimiteTentativas limite = new LimiteTentativas(RELOGIO);
+
     private ReservaService service;
     private Doacao doacao;
 
     @BeforeEach
     void criarServico() {
-        service = new ReservaService(reservas, doacoes, usuarios, acesso, notificacoes, RELOGIO);
+        service = new ReservaService(reservas, doacoes, usuarios, acesso, notificacoes, RELOGIO, codigos, limite);
         doacao = disponivel("d1");
         lenient().when(doacoes.findById("d1")).thenReturn(Optional.of(doacao));
         lenient().when(reservas.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
         lenient().when(doacoes.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
         lenient().when(usuarios.findById(RECEPTOR)).thenReturn(Optional.of(usuario(TipoConta.PESSOA_FISICA, "Maria da Silva")));
+        lenient().when(codigos.gerar()).thenReturn("482913");
         entrarComo(RECEPTOR);
     }
 
@@ -96,7 +105,7 @@ class ReservaServiceTest {
         var reserva = new Reserva("d1", receptorId, AGORA);
         ReflectionTestUtils.setField(reserva, "id", id);
         if (situacao == SituacaoReserva.CONFIRMADA || situacao == SituacaoReserva.ENTREGUE) {
-            reserva.confirmar(AGORA);
+            reserva.confirmar(AGORA, "482913");
         }
         if (situacao == SituacaoReserva.ENTREGUE) {
             reserva.entregar(AGORA);
@@ -401,6 +410,98 @@ class ReservaServiceTest {
         existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
 
         assertThatThrownBy(() -> service.receber("r1")).isInstanceOf(AcessoNegadoException.class);
+    }
+
+    @Test
+    void confirmarAReservaGeraOCodigoDeEntrega() {
+        Reserva reserva = existente("r1", RECEPTOR, SituacaoReserva.PENDENTE);
+        when(doacoes.reservarSeDisponivel(eq("d1"), eq("r1"), eq(RECEPTOR), any())).thenReturn(true);
+        entrarComo(DOADOR);
+
+        var resposta = service.confirmar("r1");
+
+        assertThat(reserva.getCodigoEntrega()).isEqualTo("482913");
+        assertThat(resposta.codigoEntrega()).as("o doador nunca vê o código").isNull();
+    }
+
+    @Test
+    void soOReceptorVeOCodigoEnquantoAReservaEstaConfirmada() {
+        existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
+
+        assertThat(service.buscar("r1").codigoEntrega()).isEqualTo("482913");
+
+        entrarComo(DOADOR);
+        assertThat(service.buscar("r1").codigoEntrega()).isNull();
+    }
+
+    @Test
+    void reservaConfirmadaSemCodigoGanhaUmAoSerAberta() {
+        Reserva antiga = new Reserva("d1", RECEPTOR, AGORA);
+        ReflectionTestUtils.setField(antiga, "id", "r1");
+        antiga.confirmar(AGORA);
+        when(reservas.findById("r1")).thenReturn(Optional.of(antiga));
+
+        assertThat(service.buscar("r1").codigoEntrega()).isEqualTo("482913");
+        verify(reservas).save(antiga);
+    }
+
+    @Test
+    void doadorConfirmaAEntregaComOCodigoCerto() {
+        Reserva reserva = existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
+        doacao.reservar("r1", RECEPTOR, AGORA);
+        entrarComo(DOADOR);
+
+        var resposta = service.entregarComCodigo("r1", "482913");
+
+        assertThat(resposta.situacao()).isEqualTo(SituacaoReserva.ENTREGUE);
+        assertThat(resposta.confirmacaoEntrega()).isEqualTo(ConfirmacaoEntrega.CODIGO);
+        assertThat(reserva.getConfirmacaoEntrega()).isEqualTo(ConfirmacaoEntrega.CODIGO);
+        assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.ENTREGUE);
+        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), eq(doacao), any(), any(), eq("/reservas/r1"));
+    }
+
+    @Test
+    void codigoErradoNaoEntregaENaoRevelaNada() {
+        existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
+        entrarComo(DOADOR);
+
+        assertThatThrownBy(() -> service.entregarComCodigo("r1", "000000"))
+                .isInstanceOfSatisfying(DadosInvalidosException.class, erro -> assertThat(
+                        erro.getCampos().getFirst().mensagem()).isEqualTo(ReservaService.CODIGO_NAO_CONFERE));
+        verify(reservas, never()).save(any());
+        verify(doacoes, never()).save(any());
+    }
+
+    @Test
+    void depoisDeCincoErrosOCodigoFicaBloqueadoPorUmTempo() {
+        existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
+        entrarComo(DOADOR);
+        for (int i = 0; i < 5; i++) {
+            assertThatThrownBy(() -> service.entregarComCodigo("r1", "111111"))
+                    .isInstanceOf(DadosInvalidosException.class);
+        }
+
+        assertThatThrownBy(() -> service.entregarComCodigo("r1", "482913"))
+                .isInstanceOf(MuitasTentativasException.class);
+    }
+
+    @Test
+    void receptorNaoUsaOProprioCodigo() {
+        existente("r1", RECEPTOR, SituacaoReserva.CONFIRMADA);
+
+        assertThatThrownBy(() -> service.entregarComCodigo("r1", "482913"))
+                .isInstanceOf(AcessoNegadoException.class);
+    }
+
+    @Test
+    void codigoNaoServeParaPedidoPendenteOuJaEntregue() {
+        existente("r1", RECEPTOR, SituacaoReserva.PENDENTE);
+        existente("r2", OUTRO, SituacaoReserva.ENTREGUE);
+        entrarComo(DOADOR);
+
+        assertThatThrownBy(() -> service.entregarComCodigo("r1", "482913")).isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> service.entregarComCodigo("r2", "482913"))
+                .isInstanceOf(ConflitoException.class).hasMessage("Esta entrega já foi confirmada.");
     }
 
     @Test
