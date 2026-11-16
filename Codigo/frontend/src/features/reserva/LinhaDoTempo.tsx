@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 import { Check } from 'lucide-react';
 
-import type { SituacaoReserva } from '@/types/reserva';
+import type { ConfirmacaoEntrega, SituacaoReserva } from '@/types/reserva';
 
 const PASSOS = ['Pedido enviado', 'Doador confirmou', 'Item recebido'] as const;
 
 const ETAPA: Partial<Record<SituacaoReserva, number>> = { PENDENTE: 1, CONFIRMADA: 2, ENTREGUE: 3 };
 
-function LinhaDoTempo({ situacao }: { situacao: SituacaoReserva }) {
+function LinhaDoTempo({ situacao, confirmacao }: { situacao: SituacaoReserva; confirmacao?: ConfirmacaoEntrega | null }) {
     const etapa = ETAPA[situacao];
     if (!etapa) return null;
 
@@ -36,7 +36,7 @@ function LinhaDoTempo({ situacao }: { situacao: SituacaoReserva }) {
                             )}
                         </div>
                         <span className={clsx('pr-2 text-caption-medium', !feito && !atual && 'text-muted', atual && 'font-semibold text-foreground')}>
-                            {passo}
+                            {numero === 3 && confirmacao === 'CODIGO' ? 'Entregue em mãos' : passo}
                             {feito && <span className='sr-only'> (concluído)</span>}
                         </span>
                     </li>
