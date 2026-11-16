@@ -16,10 +16,10 @@ public class MensagemLeituraOperacoesImpl implements MensagemLeituraOperacoes {
     }
 
     @Override
-    public void marcarComoLidas(String conversaId, String leitorId) {
+    public long marcarComoLidas(String conversaId, String leitorId) {
         Query naoLidas = Query.query(Criteria.where("conversaId").is(conversaId)
                 .and("remetenteId").ne(leitorId)
                 .and("lida").is(false));
-        mongo.updateMulti(naoLidas, Update.update("lida", true), Mensagem.class);
+        return mongo.updateMulti(naoLidas, Update.update("lida", true), Mensagem.class).getModifiedCount();
     }
 }
