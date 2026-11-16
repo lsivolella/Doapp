@@ -70,6 +70,12 @@ doapp:
         - image/png
         - image/webp
 
+  # Notificações push (Web Push com chaves VAPID). Sem as duas chaves, o push fica desligado.
+  push:
+    chave-publica: ${PUSH_CHAVE_PUBLICA:}
+    chave-privada: ${PUSH_CHAVE_PRIVADA:}
+    assunto: ${PUSH_ASSUNTO:mailto:contato@doapp.com.br}
+
   jwt:
     segredo: ${JWT_SEGREDO:}
     emissor: doapp
