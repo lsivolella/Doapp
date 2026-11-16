@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import Button from '@/components/Button/Button';
 import ChipGroup from '@/components/ChipGroup';
+import CepField from '@/components/Field/CepField';
 import PasswordField from '@/components/Field/PasswordField';
 import TextField from '@/components/Field/TextField';
 import PageHeader from '@/components/PageHeader';
@@ -101,6 +102,13 @@ function DadosConta({ usuario }: { usuario: Usuario }) {
                     </>
                 )}
                 <TextField label='Telefone com DDD' type='tel' value={telefone} onChange={(e) => setTelefone(e.target.value)} error={erro('telefone')} autoComplete='tel' required />
+                <CepField
+                    onEncontrar={(endereco) => {
+                        if (endereco.bairro) setBairro(endereco.bairro);
+                        setCidade(endereco.cidade);
+                        setUf(endereco.uf);
+                    }}
+                />
                 <div className='grid gap-5 md:grid-cols-[1fr_1fr_6rem]'>
                     <TextField label='Bairro' value={bairro} onChange={(e) => setBairro(e.target.value)} error={erro('bairro')} required />
                     <TextField label='Cidade' value={cidade} onChange={(e) => setCidade(e.target.value)} error={erro('cidade')} required />

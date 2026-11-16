@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import Button from '@/components/Button/Button';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import ChipGroup from '@/components/ChipGroup';
+import CepField from '@/components/Field/CepField';
 import LocationField from '@/components/Field/LocationField';
 import PasswordField from '@/components/Field/PasswordField';
 import TextField from '@/components/Field/TextField';
@@ -179,6 +180,12 @@ function CriarConta() {
                     onChange={(evento) => alterar('senha', evento.target.value)}
                     error={erros.senha}
                     required
+                />
+                <CepField
+                    onEncontrar={({ bairro, cidade, uf }) => {
+                        if (bairro) alterar('local', { bairro, cidade, uf });
+                    }}
+                    hint='Digite o CEP para achar o seu bairro. Ele não aparece para ninguém.'
                 />
                 <LocationField
                     label='Bairro'
