@@ -15,6 +15,8 @@ export const TIPOS_INSTITUICAO: { value: TipoInstituicao; label: string }[] = [
   { value: 'AMBAS', label: 'Recebe e faz doações' },
 ];
 
+export type VerificacaoCnpj = 'VERIFICADO' | 'PENDENTE' | 'NAO_ATIVO';
+
 export type Usuario = {
   id: string;
   tipo: TipoConta;
@@ -26,6 +28,9 @@ export type Usuario = {
     tipoInstituicao: TipoInstituicao;
     responsavel: string;
     cnpj: string | null;
+    razaoSocial?: string | null;
+    verificacao?: VerificacaoCnpj | null;
+    verificadoEm?: string | null;
   } | null;
 };
 

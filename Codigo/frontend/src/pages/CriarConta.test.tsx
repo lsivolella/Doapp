@@ -115,6 +115,17 @@ describe('CriarConta', () => {
         expect(servico.cadastrar).not.toHaveBeenCalled();
     });
 
+    it('instituição com CNPJ de dígitos errados não é enviada', async () => {
+        abrirApp('/criar-conta');
+
+        await userEvent.click(screen.getByRole('radio', { name: 'Instituição' }));
+        await userEvent.type(screen.getByLabelText(/CNPJ/), '11222333000182');
+        await userEvent.click(screen.getByRole('button', { name: 'Criar conta' }));
+
+        expect(screen.getAllByText('Confira o CNPJ: os números não formam um CNPJ válido.').length).toBeGreaterThan(0);
+        expect(servico.cadastrar).not.toHaveBeenCalled();
+    });
+
     it('mostra os erros de cada campo e foca o primeiro, sem chamar a API', async () => {
         abrirApp('/criar-conta');
 

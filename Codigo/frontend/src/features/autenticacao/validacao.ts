@@ -1,3 +1,4 @@
+import { CNPJ_INVALIDO, cnpjValido } from '@/features/instituicao/cnpj';
 import type { ApiError } from '@/services/api';
 import type { LocalSugerido } from '@/services/localizacao';
 import type { TipoConta, TipoInstituicao } from '@/types/autenticacao';
@@ -65,6 +66,7 @@ export function validarCadastro(formulario: FormularioCadastro): Erros<Formulari
   const senha = erroDaSenha(formulario.senha);
   if (senha) erros.senha = senha;
   if (formulario.tipo === 'INSTITUICAO' && !formulario.responsavel?.trim()) erros.responsavel = 'Informe o responsável.';
+  if (formulario.tipo === 'INSTITUICAO' && formulario.cnpj && !cnpjValido(formulario.cnpj)) erros.cnpj = CNPJ_INVALIDO;
   return erros;
 }
 
