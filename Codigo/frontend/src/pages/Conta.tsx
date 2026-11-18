@@ -10,6 +10,8 @@ import PageHeader from '@/components/PageHeader';
 import ErroGeral from '@/features/autenticacao/ErroGeral';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import LayoutConta from '@/features/conta/LayoutConta';
+import CampoCnpj from '@/features/instituicao/CampoCnpj';
+import StatusVerificacao from '@/features/instituicao/StatusVerificacao';
 import { ApiError } from '@/services/api';
 import * as contaService from '@/services/conta';
 import { TIPOS_INSTITUICAO, type TipoInstituicao, type Usuario } from '@/types/autenticacao';
@@ -97,7 +99,8 @@ function DadosConta({ usuario }: { usuario: Usuario }) {
                             onChange={(valor) => setTipoInstituicao(valor as TipoInstituicao)}
                             error={erro('tipoInstituicao')}
                         />
-                        <TextField label='CNPJ' optional value={cnpj} onChange={(e) => setCnpj(e.target.value)} inputMode='numeric' />
+                        <CampoCnpj value={cnpj} onChange={setCnpj} error={erro('cnpj')} />
+                        {usuario.instituicao && <StatusVerificacao instituicao={usuario.instituicao} />}
                     </>
                 )}
                 <TextField label='Telefone com DDD' type='tel' value={telefone} onChange={(e) => setTelefone(e.target.value)} error={erro('telefone')} autoComplete='tel' required />

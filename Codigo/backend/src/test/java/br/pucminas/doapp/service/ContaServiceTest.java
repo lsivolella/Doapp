@@ -29,6 +29,7 @@ import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.TipoInstituicao;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.service.cnpj.VerificacaoInstituicaoService;
 
 class ContaServiceTest {
 
@@ -41,7 +42,9 @@ class ContaServiceTest {
 
     @BeforeEach
     void preparar() {
-        servico = new ContaService(usuarios, senhas, acesso, Clock.fixed(AGORA, ZoneOffset.UTC));
+        Clock relogio = Clock.fixed(AGORA, ZoneOffset.UTC);
+        servico = new ContaService(usuarios, senhas, acesso, relogio,
+                new VerificacaoInstituicaoService(cnpj -> Optional.empty(), relogio));
         when(acesso.idUsuarioAtual()).thenReturn("u1");
         when(usuarios.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
     }

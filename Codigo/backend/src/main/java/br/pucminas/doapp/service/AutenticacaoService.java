@@ -16,12 +16,12 @@ import br.pucminas.doapp.dto.UsuarioResposta;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.NaoAutenticadoException;
-import br.pucminas.doapp.model.InstituicaoDados;
 import br.pucminas.doapp.model.LocalizacaoConta;
 import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.service.TokenService.TokenEmitido;
+import br.pucminas.doapp.service.cnpj.VerificacaoInstituicaoService;
 
 @Service
 public class AutenticacaoService {
@@ -36,15 +36,17 @@ public class AutenticacaoService {
     private final TokenService tokens;
     private final ControleAcessoService acesso;
     private final Clock relogio;
+    private final VerificacaoInstituicaoService verificacao;
     private final String hashFalso;
 
     public AutenticacaoService(UsuarioRepository usuarios, PasswordEncoder senhas, TokenService tokens,
-            ControleAcessoService acesso, Clock relogio) {
+            ControleAcessoService acesso, Clock relogio, VerificacaoInstituicaoService verificacao) {
         this.usuarios = usuarios;
         this.senhas = senhas;
         this.tokens = tokens;
         this.acesso = acesso;
         this.relogio = relogio;
+        this.verificacao = verificacao;
         this.hashFalso = senhas.encode("senha-que-nao-existe-em-nenhuma-conta");
     }
 
@@ -56,7 +58,7 @@ public class AutenticacaoService {
             throw new ConflitoException(EMAIL_EM_USO);
         }
         var instituicao = dados.tipo() == TipoConta.INSTITUICAO
-                ? new InstituicaoDados(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj())
+                ? verificacao.montar(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj(), null)
                 : null;
         var usuario = new Usuario(dados.tipo(), dados.nome(), dados.email(), dados.telefone(),
                 new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf()), instituicao,

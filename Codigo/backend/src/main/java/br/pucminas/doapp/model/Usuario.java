@@ -114,6 +114,14 @@ public class Usuario {
         this.instituicao = instituicao;
     }
 
+    public void verificarInstituicao(InstituicaoDados verificada) {
+        this.instituicao = verificada;
+    }
+
+    public boolean instituicaoVerificada() {
+        return instituicao != null && instituicao.verificada();
+    }
+
     public void redefinirSenha(String novoHash, Instant agora) {
         this.senhaHash = novoHash;
         this.senhaAlteradaEm = agora;

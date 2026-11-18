@@ -4,9 +4,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -157,18 +159,12 @@ public class DoacaoService {
     }
 
     public List<DoacaoResposta> listar(int limite) {
-        return repository.findBySituacaoInOrderByPublicadaEmDesc(
-                        Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite))
-                .stream()
-                .map(this::resposta)
-                .toList();
+        return comSelos(repository.findBySituacaoInOrderByPublicadaEmDesc(
+                Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite)));
     }
 
     public List<DoacaoResposta> buscar(DoacaoFiltro filtro, int limite) {
-        return repository.buscar(filtro, limite)
-                .stream()
-                .map(this::resposta)
-                .toList();
+        return comSelos(repository.buscar(filtro, limite));
     }
 
     public List<DoacaoResposta> listarMinhas(Collection<SituacaoDoacao> situacoes) {
@@ -187,8 +183,23 @@ public class DoacaoService {
         if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
             throw naoEncontrada();
         }
-        String doadorNome = usuarios.findById(doacao.getDoadorId()).map(Usuario::nomePublico).orElse(null);
-        return paraUsuario(doacao, resposta(doacao).comDoador(doadorNome));
+        var doador = usuarios.findById(doacao.getDoadorId());
+        var resposta = resposta(doacao).comDoador(doador.map(Usuario::nomePublico).orElse(null),
+                doador.map(Usuario::instituicaoVerificada).orElse(false));
+        return paraUsuario(doacao, resposta);
+    }
+
+    private List<DoacaoResposta> comSelos(List<Doacao> lista) {
+        Set<String> doadores = lista.stream().map(Doacao::getDoadorId).collect(Collectors.toSet());
+        Set<String> verificados = new HashSet<>();
+        usuarios.findAllById(doadores).forEach(usuario -> {
+            if (usuario.instituicaoVerificada()) {
+                verificados.add(usuario.getId());
+            }
+        });
+        return lista.stream()
+                .map(doacao -> resposta(doacao).comSelo(verificados.contains(doacao.getDoadorId())))
+                .toList();
     }
 
     private DoacaoResposta paraUsuario(Doacao doacao, DoacaoResposta resposta) {
