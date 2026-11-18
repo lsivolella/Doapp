@@ -1,5 +1,7 @@
 export type SituacaoReserva = 'PENDENTE' | 'CONFIRMADA' | 'ENTREGUE' | 'CANCELADA' | 'REVOGADA' | 'ENCERRADA';
 
+export type ConfirmacaoEntrega = 'RECEBIMENTO' | 'CODIGO';
+
 export type ReservaResumo = { id: string; situacao: SituacaoReserva };
 
 export type Reserva = {
@@ -16,6 +18,8 @@ export type Reserva = {
   conversaId: string | null;
   souDoador: boolean;
   souReceptor: boolean;
+  codigoEntrega?: string | null;
+  confirmacaoEntrega?: ConfirmacaoEntrega | null;
 };
 
 export function pedidoAtivo(situacao: SituacaoReserva) {
@@ -33,4 +37,12 @@ const ROTULOS: Record<SituacaoReserva, string> = {
 
 export function rotuloSituacaoReserva(situacao: SituacaoReserva) {
   return ROTULOS[situacao];
+}
+
+export function formatarCodigoEntrega(codigo: string) {
+  return codigo.length === 6 ? `${codigo.slice(0, 3)} ${codigo.slice(3)}` : codigo;
+}
+
+export function linkEntrega(reservaId: string, codigo: string, origem = window.location.origin) {
+  return `${origem}/reservas/${encodeURIComponent(reservaId)}/entregar?codigo=${codigo}`;
 }

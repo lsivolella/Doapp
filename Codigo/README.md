@@ -244,12 +244,13 @@ Só o receptor vê as sugestões. Aceitar cria o pedido de reserva, e o doador c
 
 ### Reserva e status da doação
 
-A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. Só o receptor encerra o ciclo, ao confirmar o recebimento. A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
+A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. O ciclo termina quando o receptor confirma o recebimento ("Recebi o item") ou quando o doador confirma a entrega com o código do receptor (veja abaixo). A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
 
 Cada pedido é um documento da coleção `reservas`, com a situação própria: `PENDENTE`, `CONFIRMADA`, `ENTREGUE`, `CANCELADA`, `REVOGADA` e `ENCERRADA`. Quem cancelou ou foi dispensado pode pedir de novo, reaproveitando o mesmo documento.
 
 - A confirmação usa uma atualização condicional no banco ("só se a doação estiver `DISPONIVEL`"), então dois cliques ou dois dispositivos nunca reservam a mesma doação duas vezes.
 - A resposta nunca traz o `receptorId`. O doador vê só o primeiro nome do receptor (ou o nome da instituição); contato só será liberado no chat, com aprovação das duas partes.
+- **Código de entrega:** ao confirmar a reserva, a API gera um código de 6 números (`codigoEntrega`), que só o receptor vê, e só enquanto a reserva está `CONFIRMADA`. O front mostra o código e um QR code que aponta para `/reservas/{id}/entregar?codigo=...`. Na hora da entrega, o doador escaneia o QR com a câmera do celular (ou digita os números) e confirma com `POST /api/reservas/{id}/entregar` `{ "codigo": "482913" }`. A reserva fica `ENTREGUE` com `confirmacaoEntrega = CODIGO` (pelo "Recebi o item", fica `RECEBIMENTO`). Código errado devolve `400` no campo `codigo` sem revelar nada; depois de 5 erros em 15 minutos, `429`. Reservas confirmadas antes desta versão ganham o código quando o receptor abre o pedido.
 - `GET /api/doacoes/{id}` acrescenta o que depende de quem olha: `souDoador`, `minhaReserva` (o pedido do usuário logado) e `totalPedidos` (pedidos pendentes, só para o doador).
 
 ### Perfil e notificações

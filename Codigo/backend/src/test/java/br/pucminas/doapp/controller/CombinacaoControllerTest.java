@@ -84,7 +84,7 @@ class CombinacaoControllerTest {
     @WithMockUser
     void aceitarDevolveOPedidoCriado() throws Exception {
         ReservaResposta pedido = new ReservaResposta("r1", "d1", "Cachecol", SituacaoReserva.PENDENTE, null, AGORA, AGORA,
-                null, null, null, null, false, true);
+                null, null, null, null, false, true, null, null);
         when(service.aceitar("c1")).thenReturn(pedido);
 
         mvc.perform(post("/api/combinacoes/c1/aceitar"))

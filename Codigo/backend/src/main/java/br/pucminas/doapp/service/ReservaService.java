@@ -1,6 +1,7 @@
 package br.pucminas.doapp.service;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -14,7 +15,9 @@ import org.springframework.stereotype.Service;
 import br.pucminas.doapp.dto.ReservaResposta;
 import br.pucminas.doapp.exception.AcessoNegadoException;
 import br.pucminas.doapp.exception.ConflitoException;
+import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
+import br.pucminas.doapp.model.ConfirmacaoEntrega;
 import br.pucminas.doapp.model.Doacao;
 import br.pucminas.doapp.model.Reserva;
 import br.pucminas.doapp.model.SituacaoDoacao;
@@ -27,6 +30,11 @@ import br.pucminas.doapp.repository.UsuarioRepository;
 @Service
 public class ReservaService {
 
+    static final String CODIGO_NAO_CONFERE = "O código não confere. Peça para a pessoa mostrar o código de novo.";
+    static final String MUITAS_TENTATIVAS_CODIGO = "Muitas tentativas com o código errado. Espere alguns minutos e tente de novo.";
+    private static final int TENTATIVAS_CODIGO = 5;
+    private static final Duration JANELA_CODIGO = Duration.ofMinutes(15);
+
     private static final EnumSet<SituacaoReserva> VISIVEIS_AO_DOADOR =
             EnumSet.of(SituacaoReserva.PENDENTE, SituacaoReserva.CONFIRMADA, SituacaoReserva.ENTREGUE);
 
@@ -36,15 +44,20 @@ public class ReservaService {
     private final ControleAcessoService acesso;
     private final NotificacaoService notificacoes;
     private final Clock relogio;
+    private final CodigoEntrega codigos;
+    private final LimiteTentativas limite;
 
     public ReservaService(ReservaRepository reservas, DoacaoRepository doacoes, UsuarioRepository usuarios,
-            ControleAcessoService acesso, NotificacaoService notificacoes, Clock relogio) {
+            ControleAcessoService acesso, NotificacaoService notificacoes, Clock relogio, CodigoEntrega codigos,
+            LimiteTentativas limite) {
         this.reservas = reservas;
         this.doacoes = doacoes;
         this.usuarios = usuarios;
         this.acesso = acesso;
         this.notificacoes = notificacoes;
         this.relogio = relogio;
+        this.codigos = codigos;
+        this.limite = limite;
     }
 
     public ReservaResposta pedir(String doacaoId) {
@@ -109,6 +122,10 @@ public class ReservaService {
         Reserva reserva = encontrar(id);
         Doacao doacao = doacaoDaReserva(reserva);
         exigirParticipante(reserva, doacao, usuarioId);
+        if (usuarioId.equals(reserva.getReceptorId()) && reserva.estaConfirmada() && reserva.getCodigoEntrega() == null) {
+            reserva.definirCodigoEntrega(codigos.gerar());
+            reserva = reservas.save(reserva);
+        }
         return resposta(reserva, doacao, usuarioId);
     }
 
@@ -128,7 +145,7 @@ public class ReservaService {
         }
         List<Reserva> encerradas;
         try {
-            reserva.confirmar(agora);
+            reserva.confirmar(agora, codigos.gerar());
             reservas.save(reserva);
             encerradas = encerrarPendentes(doacao.getId(), agora);
         } catch (RuntimeException e) {
@@ -198,6 +215,35 @@ public class ReservaService {
         doacao.entregar(agora);
         doacoes.save(doacao);
         avisarDoador(doacao, "“%s” foi entregue", "Obrigado por doar!");
+        return resposta(reserva, doacao, usuarioId);
+    }
+
+    public ReservaResposta entregarComCodigo(String id, String codigo) {
+        String usuarioId = acesso.idUsuarioAtual();
+        Reserva reserva = encontrar(id);
+        Doacao doacao = doacaoDaReserva(reserva);
+        exigirParticipante(reserva, doacao, usuarioId);
+        exigirDoador(doacao, usuarioId);
+        if (reserva.getSituacao() == SituacaoReserva.ENTREGUE) {
+            throw new ConflitoException("Esta entrega já foi confirmada.");
+        }
+        if (!reserva.estaConfirmada()) {
+            throw new ConflitoException("Confirme a reserva antes de registrar a entrega.");
+        }
+        String chave = "codigo-entrega:" + reserva.getId();
+        limite.conferir(chave, TENTATIVAS_CODIGO, JANELA_CODIGO, MUITAS_TENTATIVAS_CODIGO);
+        if (!reserva.codigoConfere(codigo)) {
+            limite.registrar(chave, JANELA_CODIGO);
+            throw new DadosInvalidosException("codigo", CODIGO_NAO_CONFERE);
+        }
+        limite.limpar(chave);
+
+        Instant agora = agora();
+        reserva.entregar(agora, ConfirmacaoEntrega.CODIGO);
+        reservas.save(reserva);
+        doacao.entregar(agora);
+        doacoes.save(doacao);
+        avisarReceptor(reserva, doacao, "A entrega de “%s” foi confirmada", "Que bom que deu certo! Aproveite.");
         return resposta(reserva, doacao, usuarioId);
     }
 
