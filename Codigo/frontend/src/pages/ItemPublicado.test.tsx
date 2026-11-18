@@ -58,19 +58,23 @@ describe('ItemPublicado', () => {
 
         await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar' }));
 
-        expect(share).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cachecol', url: `${window.location.origin}/doacoes/d1` }));
+        expect(share).toHaveBeenCalledWith(expect.objectContaining({
+            title: 'Cachecol', url: `${window.location.origin}/api/compartilhar/doacoes/d1`,
+        }));
         Reflect.deleteProperty(navigator, 'share');
     });
 
-    it('sem compartilhamento nativo, copia o link', async () => {
+    it('sem compartilhamento nativo, oferece WhatsApp e copia o link', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
         servico.buscarDoacao.mockResolvedValue(doacao({ situacao: 'DISPONIVEL', titulo: 'Cachecol' }));
         abrir();
 
         await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar' }));
+        expect(screen.getByRole('link', { name: 'Enviar no WhatsApp' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Copiar link' }));
 
-        expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/doacoes/d1`);
+        expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/api/compartilhar/doacoes/d1`);
         expect(await screen.findByText('Link copiado')).toBeInTheDocument();
     });
 

@@ -6,7 +6,7 @@ import BlocoIcone from '@/components/BlocoIcone';
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import ItemCard from '@/components/ItemCard';
 import RotuloNumerado from '@/components/RotuloNumerado';
-import BotaoCompartilhar from '@/features/doacao/BotaoCompartilhar';
+import BotaoCompartilhar from '@/features/compartilhar/BotaoCompartilhar';
 import { ApiError } from '@/services/api';
 import { buscarDoacao } from '@/services/doacoes';
 import { rotuloCondicao, rotuloFormaEntrega, type Doacao } from '@/types/doacao';
@@ -112,7 +112,10 @@ function ItemPublicado() {
                     </ul>
                     <div className='flex flex-col gap-3 sm:flex-row sm:flex-wrap'>
                         <Link to={`/doacoes/${doacao.id}`} className={buttonClasses('primary')}>Ver minha doação</Link>
-                        <BotaoCompartilhar titulo={doacao.titulo ?? 'Doação'} caminho={`/doacoes/${doacao.id}`} variante='botao' />
+                        <BotaoCompartilhar
+                            item={{ tipo: 'doacao', id: doacao.id, titulo: doacao.titulo ?? 'Doação', localizacao: doacao.localizacao }}
+                            variante='botao'
+                        />
                     </div>
                 </section>
             </div>

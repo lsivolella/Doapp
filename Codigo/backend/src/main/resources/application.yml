@@ -41,6 +41,9 @@ management:
       enabled: false
 
 doapp:
+  # Endereço do front-end, usado nos links de compartilhamento.
+  url-app: ${APP_URL:http://localhost:5173}
+
   cors:
     origens-permitidas: ${CORS_ORIGENS:http://localhost:5173}
 
