@@ -1,10 +1,11 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const API = (process.env.API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 const SENHA = 'doapp1234';
 const FOTOS = join(dirname(fileURLToPath(import.meta.url)), 'fotos');
+const TIPOS_FOTO = { jpg: 'image/jpeg', webp: 'image/webp', png: 'image/png' };
 const FORCAR = process.argv.includes('--forcar');
 
 const PESSOAS = {
@@ -22,8 +23,8 @@ const DOACOES = [
     { chave: 'carrinho', dono: 'maria', foto: 'carrinho', categoria: 'Bebê e gestante', titulo: 'Carrinho de bebê dobrável', descricao: 'Carrinho leve, reclina em 3 posições. Tem capota e cestinho embaixo.', condicao: 'USADO_EXCELENTE', formas: ['PONTO_DE_ENCONTRO', 'A_COMBINAR'], tags: ['carrinho', 'passeio'] },
     { chave: 'casacos', dono: 'maria', foto: 'casacos', categoria: 'Roupas', titulo: 'Casacos infantis (5 peças)', descricao: 'Cinco casacos de 4 a 8 anos, lavados e sem manchas. Ótimos para o inverno.', condicao: 'USADO_EXCELENTE', formas: ['POSSO_ENTREGAR', 'A_COMBINAR'], tags: ['inverno', 'criança'] },
     { chave: 'sofa', dono: 'pedro', foto: 'sofa', categoria: 'Móveis', titulo: 'Sofá retrátil de 3 lugares', descricao: 'Sofá cinza retrátil. Tem um pequeno desgaste no braço esquerdo, mas está firme e limpo. Precisa de carro grande para buscar.', condicao: 'USADO_BOM', formas: ['RETIRADA_NO_LOCAL'], tags: ['sala', 'sofá'] },
-    { chave: 'mesa', dono: 'pedro', foto: 'mesa', categoria: 'Móveis', titulo: 'Mesa de jantar com 4 cadeiras', descricao: 'Mesa de madeira maciça que eu mesmo restaurei. As cadeiras têm assento estofado novo.', condicao: 'RECONDICIONADO', formas: ['RETIRADA_NO_LOCAL', 'A_COMBINAR'], tags: ['cozinha', 'mesa'] },
-    { chave: 'estante', dono: 'pedro', foto: 'estante', categoria: 'Móveis', titulo: 'Estante de livros com 5 prateleiras', descricao: 'Estante branca de 1,80 m. Vai desmontada, com os parafusos.', condicao: 'USADO_BOM', formas: ['RETIRADA_NO_LOCAL'], tags: ['estante', 'quarto'] },
+    { chave: 'mesa', dono: 'pedro', foto: 'mesa', categoria: 'Móveis', titulo: 'Mesa de jantar com 4 cadeiras', descricao: 'Mesa branca com tampo laqueado e quatro cadeiras. Eu mesmo restaurei e está como nova.', condicao: 'RECONDICIONADO', formas: ['RETIRADA_NO_LOCAL', 'A_COMBINAR'], tags: ['cozinha', 'mesa'] },
+    { chave: 'estante', dono: 'pedro', foto: 'estante', categoria: 'Móveis', titulo: 'Estante de livros com 5 prateleiras', descricao: 'Estante preta de 1,80 m com nichos. Vai desmontada, com os parafusos.', condicao: 'USADO_BOM', formas: ['RETIRADA_NO_LOCAL'], tags: ['estante', 'quarto'] },
     { chave: 'livros', dono: 'gabriela', foto: 'livros', categoria: 'Livros e material escolar', titulo: 'Livros didáticos do 5º ano', descricao: 'Coleção completa de português, matemática, ciências e história. Sem rabiscos.', condicao: 'USADO_EXCELENTE', formas: ['POSSO_ENTREGAR', 'PONTO_DE_ENCONTRO'], tags: ['escola', 'livros'] },
     { chave: 'liquidificador', dono: 'gabriela', foto: 'liquidificador', categoria: 'Eletrodomésticos', titulo: 'Liquidificador 110 V', descricao: 'Funciona perfeitamente, 3 velocidades. Troquei por um maior.', condicao: 'USADO_EXCELENTE', formas: ['PONTO_DE_ENCONTRO'], tags: ['cozinha'] },
     { chave: 'panelas', dono: 'gabriela', foto: 'panelas', categoria: 'Utensílios de cozinha', titulo: 'Kit com 5 panelas antiaderentes', descricao: 'Panelas com tampa de vidro. Uma delas tem um risquinho no fundo.', condicao: 'USADO_BOM', formas: ['A_COMBINAR'], tags: ['panelas', 'cozinha'] },
@@ -102,9 +103,11 @@ async function publicarDoacao(conta, item, categorias) {
         localizacao: { bairro: conta.bairro, cidade: 'Belo Horizonte' },
     };
     const rascunho = await chamar('POST', '/api/doacoes', { token: conta.token, corpo: dados });
-    const arquivo = await readFile(join(FOTOS, `${item.foto}.png`));
+    const nome = (await readdir(FOTOS)).find((arquivo) => arquivo.replace(/\.\w+$/, '') === item.foto);
+    const extensao = nome.split('.').pop();
+    const arquivo = await readFile(join(FOTOS, nome));
     const formulario = new FormData();
-    formulario.append('arquivo', new Blob([arquivo], { type: 'image/png' }), `${item.foto}.png`);
+    formulario.append('arquivo', new Blob([arquivo], { type: TIPOS_FOTO[extensao] }), nome);
     await chamar('POST', `/api/doacoes/${rascunho.id}/fotos`, { token: conta.token, formulario });
     return chamar('POST', `/api/doacoes/${rascunho.id}/publicar`, { token: conta.token });
 }
