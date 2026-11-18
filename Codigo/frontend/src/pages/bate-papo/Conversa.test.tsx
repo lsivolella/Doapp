@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TempoRealContext, type Ouvinte, type TempoReal } from '@/features/bate-papo/contextoTempoReal';
 import { ApiError } from '@/services/api';
 import * as conversas from '@/services/conversas';
 import type { Conversa as ConversaTipo, Mensagem } from '@/types/conversa';
+import type { EventoBatePapo } from '@/types/eventoBatePapo';
 
 import Conversa from './Conversa';
 
@@ -33,11 +35,20 @@ function mensagem(id: string, conteudo: string, campos: Partial<Mensagem> = {}):
     return { id, conteudo, enviadaEm: '2026-11-09T12:00:00Z', minha: false, lida: true, ...campos };
 }
 
-function abrir() {
+function abrir(tempoReal?: TempoReal) {
     const router = createMemoryRouter([{ path: '/bate-papo/:id', element: <Conversa /> }], {
         initialEntries: ['/bate-papo/c1'],
     });
-    render(<RouterProvider router={router} />);
+    const pagina = <RouterProvider router={router} />;
+    render(tempoReal ? <TempoRealContext.Provider value={tempoReal}>{pagina}</TempoRealContext.Provider> : pagina);
+}
+
+function tempoRealFalso() {
+    const ouvintes = new Set<Ouvinte>();
+    return {
+        valor: { conectado: true, ouvir: (ouvinte: Ouvinte) => { ouvintes.add(ouvinte); return () => ouvintes.delete(ouvinte); } },
+        emitir: (evento: EventoBatePapo) => act(() => ouvintes.forEach((ouvinte) => ouvinte(evento))),
+    };
 }
 
 describe('Conversa', () => {
@@ -132,5 +143,30 @@ describe('Conversa', () => {
         abrir();
 
         expect(await screen.findByText('Não encontramos esta conversa.')).toBeInTheDocument();
+    });
+    it('mensagem nova chega na hora pelo tempo real, sem repetir', async () => {
+        const tempoReal = tempoRealFalso();
+        abrir(tempoReal.valor);
+        await screen.findByRole('heading', { level: 1, name: 'Gabriela' });
+
+        const nova = mensagem('m9', 'Pode ser amanhã às 10h?', { lida: false });
+        tempoReal.emitir({ tipo: 'MENSAGEM', conversaId: 'c1', mensagem: nova });
+        tempoReal.emitir({ tipo: 'MENSAGEM', conversaId: 'c1', mensagem: nova });
+        tempoReal.emitir({ tipo: 'MENSAGEM', conversaId: 'outra', mensagem: mensagem('m10', 'De outra conversa') });
+
+        const lista = screen.getByRole('list', { name: 'Mensagens' });
+        expect(within(lista).getAllByText('Pode ser amanhã às 10h?')).toHaveLength(1);
+        expect(screen.queryByText('De outra conversa')).not.toBeInTheDocument();
+    });
+
+    it('aviso de leitura marca as minhas mensagens como lidas na hora', async () => {
+        servico.listarMensagens.mockResolvedValue([mensagem('m1', 'Oi!', { minha: true, lida: false })]);
+        const tempoReal = tempoRealFalso();
+        abrir(tempoReal.valor);
+        expect(await screen.findByText('Enviada')).toBeInTheDocument();
+
+        tempoReal.emitir({ tipo: 'LEITURA', conversaId: 'c1', mensagem: null });
+
+        expect(await screen.findByText('Vista')).toBeInTheDocument();
     });
 });

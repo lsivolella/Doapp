@@ -41,6 +41,9 @@ management:
       enabled: false
 
 doapp:
+  # Endereço do front-end, usado nos links de compartilhamento.
+  url-app: ${APP_URL:http://localhost:5173}
+
   cors:
     origens-permitidas: ${CORS_ORIGENS:http://localhost:5173}
 
@@ -69,6 +72,12 @@ doapp:
         - image/jpeg
         - image/png
         - image/webp
+
+  # Consulta de CNPJ (verificação de instituições). Gratuita e sem chave.
+  brasilapi:
+    url: ${BRASILAPI_URL:https://brasilapi.com.br/api}
+    tempo-limite: 5s
+    reverificacao-cron: "0 15 * * * *" # de hora em hora, tenta de novo os CNPJs que ficaram pendentes
 
   jwt:
     segredo: ${JWT_SEGREDO:}

@@ -1,6 +1,7 @@
 import { Heart, ImageOff, MapPin } from 'lucide-react';
 
 import Selo from './Selo';
+import SeloVerificado from './SeloVerificado';
 
 interface ItemCardProps {
     title?: string;
@@ -10,9 +11,10 @@ interface ItemCardProps {
     location?: string;
     likes?: number;
     status?: string;
+    verified?: boolean;
 }
 
-function ItemCard({ title, description, photoUrl, chips = [], location, likes, status }: ItemCardProps) {
+function ItemCard({ title, description, photoUrl, chips = [], location, likes, status, verified = false }: ItemCardProps) {
     return (
         <article className='flex flex-col gap-3'>
             <div className='relative flex aspect-[6/5] items-center justify-center overflow-hidden rounded-3xl bg-sage-soft'>
@@ -27,6 +29,7 @@ function ItemCard({ title, description, photoUrl, chips = [], location, likes, s
             </div>
             <div className='flex flex-col gap-2 px-1'>
                 <h3 className='text-title-3 text-balance'>{title || 'Nome do item'}</h3>
+                {verified && <SeloVerificado compacto className='self-start' />}
                 <p className='line-clamp-2 text-body text-muted'>
                     {description || 'A descrição do item aparece aqui.'}
                 </p>

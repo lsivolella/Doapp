@@ -25,6 +25,7 @@ function MaisPerto({ atualId }: { atualId: string }) {
                                 description={doacao.descricao ?? undefined}
                                 photoUrl={doacao.fotos[0]?.url}
                                 status={doacao.situacao === 'RESERVADA' ? 'Reservada' : undefined}
+                                verified={doacao.doadorVerificado}
                                 chips={[doacao.categoria?.nome, rotuloCondicao(doacao.condicao)].filter(Boolean) as string[]}
                                 location={[doacao.localizacao?.bairro, doacao.localizacao?.cidade].filter(Boolean).join(', ') || undefined}
                             />
