@@ -7,7 +7,19 @@ Modelo de dados do Doapp no MongoDB: coleções, atributos com os tipos, relacio
 
 As coleções `usuarios`, `categorias`, `doacoes`, `solicitacoes`, `reservas`, `combinacoes`, `conversas`, `mensagens`, `notificacoes`, `tokens_revogados` e `redefinicoes_senha` já estão implementadas no código. `avaliacoes` está planejada para a Sprint 3.
 
-**Exclusão lógica (soft delete):** `usuarios`, `doacoes` e `solicitacoes` têm o campo `deletadoEm`. Excluir não apaga o documento, só marca a data; as consultas públicas ignoram o que tem `deletadoEm` preenchido. A conta é reativada quando a pessoa se cadastra de novo com o mesmo e-mail (passa pelo credenciamento e o cadastro é atualizado), e doações e pedidos podem ser reativados pelo menu.
+**Exclusão lógica (soft delete):** `usuarios`, `doacoes` e `solicitacoes` têm o campo `deletadoEm`. Excluir não apaga o documento, só marca a data; as consultas públicas ignoram o que tem `deletadoEm` preenchido. A conta é reativada quando a pessoa se cadastra de novo com o mesmo e-mail (passa pelo credenciamento e o cadastro é atualizado), e doações e pedidos podem ser reativados pelo menu. Na conta, a exclusão já está implementada (#12); a reativação e a exclusão de doações e pedidos entram com a #40.
+
+## Revisão da Sprint 2
+
+A 1ª versão é de 29/10/2026 (Sprint 1). A versão revisada, de 12/11/2026, traz:
+
+* **Nova coleção `reservas` (#18):** vários receptores podem pedir o mesmo item e o doador escolhe um; cada pedido tem situação e histórico próprios. A doação ganhou `reservaId`, `reservadaEm` e `entregueEm`.
+* **Situação `A_CAMINHO` removida (#18):** o fluxo da doação ficou disponível → reservada → entregue.
+* **Exclusão lógica com `deletadoEm` (#12, #40):** excluir não apaga o histórico de reservas e conversas de outras pessoas e permite reativar.
+* **`usuarios.instituicao` = { tipoInstituicao, responsavel, cnpj } (#12):** a instituição é uma conta como as outras, com os dados embutidos, em vez de uma coleção com login próprio. O `endereco` saiu: o local já está em `localizacao`.
+* **`conversas` com `autorId` e `interessadoId` (#16):** uma conversa por item e interessado, ordenada pela última atividade.
+* **`notificacoes` com `fotoUrl` (#21).**
+* **`combinacoes`, `conversas`, `mensagens` e `notificacoes`**, planejadas na 1ª versão, foram implementadas e conferidas com o código.
 
 ## Diagrama
 
