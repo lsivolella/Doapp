@@ -14,7 +14,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @EnableAsync
 @EnableConfigurationProperties({ DoacaoProperties.class, SolicitacaoProperties.class, RecuperacaoSenhaProperties.class,
-        BrasilApiProperties.class })
+        BrasilApiProperties.class, PushProperties.class })
 public class AplicacaoConfig {
 
     @Bean

@@ -31,6 +31,8 @@ import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Notificacao;
 import br.pucminas.doapp.model.TipoNotificacao;
 import br.pucminas.doapp.repository.NotificacaoRepository;
+import br.pucminas.doapp.service.push.AvisoPush;
+import br.pucminas.doapp.service.push.EnvioPush;
 
 @ExtendWith(MockitoExtension.class)
 class NotificacaoServiceTest {
@@ -43,11 +45,14 @@ class NotificacaoServiceTest {
     @Mock
     private ControleAcessoService acesso;
 
+    @Mock
+    private EnvioPush push;
+
     private NotificacaoService service;
 
     @BeforeEach
     void criarServico() {
-        service = new NotificacaoService(repository, acesso, RELOGIO);
+        service = new NotificacaoService(repository, acesso, RELOGIO, push);
         lenient().when(acesso.idUsuarioAtual()).thenReturn(USUARIO);
         lenient().when(repository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
     }
@@ -73,6 +78,15 @@ class NotificacaoServiceTest {
         assertThat(gravada.getValue().getLink()).isEqualTo("/reservas/r1");
         assertThat(gravada.getValue().getDataHora()).isEqualTo(AGORA);
         assertThat(gravada.getValue().isLida()).isFalse();
+    }
+
+    @Test
+    void notificarTambemAvisaNoCelular() {
+        service.notificar(USUARIO, TipoNotificacao.STATUS, "Seu pedido foi confirmado", "Combine a entrega.",
+                "/reservas/r1", null);
+
+        verify(push).enviar(USUARIO, new AvisoPush("Seu pedido foi confirmado", "Combine a entrega.", "/reservas/r1",
+                "/reservas/r1"));
     }
 
     @Test

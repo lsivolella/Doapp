@@ -48,6 +48,8 @@ import br.pucminas.doapp.repository.MensagemRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.service.push.AvisoPush;
+import br.pucminas.doapp.service.push.EnvioPush;
 
 @ExtendWith(MockitoExtension.class)
 class ConversaServiceTest {
@@ -80,12 +82,15 @@ class ConversaServiceTest {
     @Mock
     private EventosBatePapo eventos;
 
+    @Mock
+    private EnvioPush push;
+
     private ConversaService service;
     private Doacao doacao;
 
     @BeforeEach
     void criarServico() {
-        service = new ConversaService(conversas, mensagens, doacoes, solicitacoes, reservas, usuarios, acesso, RELOGIO, eventos);
+        service = new ConversaService(conversas, mensagens, doacoes, solicitacoes, reservas, usuarios, acesso, RELOGIO, eventos, push);
         doacao = rascunhoCompleto("d1", DOADOR);
         doacao.publicar(AGORA, Duration.ofDays(30));
         lenient().when(doacoes.findById("d1")).thenReturn(Optional.of(doacao));
@@ -266,6 +271,20 @@ class ConversaServiceTest {
         assertThat(evento.getValue().conversaId()).isEqualTo("c1");
         assertThat(evento.getValue().mensagem().conteudo()).isEqualTo("Posso buscar amanhã?");
         assertThat(evento.getValue().mensagem().minha()).as("para quem recebe, a mensagem não é dela").isFalse();
+    }
+
+    @Test
+    void mensagemNovaAvisaNoCelularComONomeEUmResumo() {
+        conversaExistente();
+
+        service.enviar("c1", new MensagemRequisicao("a".repeat(200)));
+
+        var aviso = ArgumentCaptor.forClass(AvisoPush.class);
+        verify(push).enviar(eq(DOADOR), aviso.capture());
+        assertThat(aviso.getValue().titulo()).isEqualTo("Nova mensagem de Bazar da Paróquia");
+        assertThat(aviso.getValue().mensagem()).hasSize(ConversaService.RESUMO_PUSH).endsWith("…");
+        assertThat(aviso.getValue().link()).isEqualTo("/bate-papo/c1");
+        assertThat(aviso.getValue().tag()).isEqualTo("conversa-c1");
     }
 
     @Test

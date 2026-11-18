@@ -13,6 +13,7 @@ import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import LayoutConta from '@/features/conta/LayoutConta';
 import CampoCnpj from '@/features/instituicao/CampoCnpj';
 import StatusVerificacao from '@/features/instituicao/StatusVerificacao';
+import NotificacoesNoCelular from '@/features/push/NotificacoesNoCelular';
 import { ApiError } from '@/services/api';
 import * as contaService from '@/services/conta';
 import { TIPOS_INSTITUICAO, type TipoInstituicao, type Usuario } from '@/types/autenticacao';
@@ -210,6 +211,7 @@ function Conta() {
             <div className='flex max-w-3xl flex-col gap-8 pb-8'>
                 <PageHeader eyebrow='Sua conta' title={<>Dados da <strong>conta</strong></>} subtitle='Atualize seus dados, troque a senha ou exclua sua conta.' />
                 <DadosConta usuario={usuario} />
+                <NotificacoesNoCelular />
                 <TrocaSenha />
                 <ExclusaoConta />
             </div>

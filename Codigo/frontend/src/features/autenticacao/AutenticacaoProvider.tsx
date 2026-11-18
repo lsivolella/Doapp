@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { desligarAoSair } from '@/features/push/notificacoesNoCelular';
 import { aoExpirarSessao, ApiError, definirToken } from '@/services/api';
 import * as servico from '@/services/autenticacao';
 import type { DadosCadastro, DadosLogin, Sessao, Usuario } from '@/types/autenticacao';
@@ -60,6 +61,7 @@ function AutenticacaoProvider({ children }: { children: ReactNode }) {
     }, [iniciar]);
 
     const sair = useCallback(async () => {
+        await desligarAoSair();
         await servico.sair().catch(() => undefined);
         encerrarLocal(true);
     }, [encerrarLocal]);

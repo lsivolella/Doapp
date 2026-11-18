@@ -18,6 +18,8 @@ import br.pucminas.doapp.model.Notificacao;
 import br.pucminas.doapp.model.Solicitacao;
 import br.pucminas.doapp.model.TipoNotificacao;
 import br.pucminas.doapp.repository.NotificacaoRepository;
+import br.pucminas.doapp.service.push.AvisoPush;
+import br.pucminas.doapp.service.push.EnvioPush;
 
 /**
  * Avisar é um extra: se o banco falhar ao gravar o aviso,
@@ -31,11 +33,14 @@ public class NotificacaoService {
     private final NotificacaoRepository repository;
     private final ControleAcessoService acesso;
     private final Clock relogio;
+    private final EnvioPush push;
 
-    public NotificacaoService(NotificacaoRepository repository, ControleAcessoService acesso, Clock relogio) {
+    public NotificacaoService(NotificacaoRepository repository, ControleAcessoService acesso, Clock relogio,
+            EnvioPush push) {
         this.repository = repository;
         this.acesso = acesso;
         this.relogio = relogio;
+        this.push = push;
     }
 
     public void notificar(String usuarioId, TipoNotificacao tipo, String titulo, String mensagem, String link,
@@ -45,6 +50,7 @@ public class NotificacaoService {
         } catch (DataAccessException e) {
             log.warn("Não foi possível gravar a notificação para o usuário {}", usuarioId, e);
         }
+        push.enviar(usuarioId, new AvisoPush(titulo, mensagem, link, link));
     }
 
     public void avisarSobreDoacao(String usuarioId, Doacao doacao, String titulo, String mensagem, String link) {

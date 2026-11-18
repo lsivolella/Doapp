@@ -35,6 +35,8 @@ import br.pucminas.doapp.repository.MensagemRepository;
 import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.SolicitacaoRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.service.push.AvisoPush;
+import br.pucminas.doapp.service.push.EnvioPush;
 
 @Service
 public class ConversaService {
@@ -42,6 +44,8 @@ public class ConversaService {
     static final int TAMANHO_MAXIMO = 1000;
 
     static final int MENSAGENS_AO_ABRIR = 100;
+
+    static final int RESUMO_PUSH = 120;
 
     private final ConversaRepository conversas;
     private final MensagemRepository mensagens;
@@ -52,10 +56,11 @@ public class ConversaService {
     private final ControleAcessoService acesso;
     private final Clock relogio;
     private final EventosBatePapo eventos;
+    private final EnvioPush push;
 
     public ConversaService(ConversaRepository conversas, MensagemRepository mensagens, DoacaoRepository doacoes,
             SolicitacaoRepository solicitacoes, ReservaRepository reservas, UsuarioRepository usuarios,
-            ControleAcessoService acesso, Clock relogio, EventosBatePapo eventos) {
+            ControleAcessoService acesso, Clock relogio, EventosBatePapo eventos, EnvioPush push) {
         this.conversas = conversas;
         this.mensagens = mensagens;
         this.doacoes = doacoes;
@@ -65,6 +70,7 @@ public class ConversaService {
         this.acesso = acesso;
         this.relogio = relogio;
         this.eventos = eventos;
+        this.push = push;
     }
 
     public record ConversaIniciada(ConversaResposta conversa, boolean nova) {
@@ -125,7 +131,15 @@ public class ConversaService {
         conversas.save(conversa);
         String destinatario = conversa.outroParticipante(usuarioId);
         eventos.enviar(destinatario, EventoBatePapo.mensagem(conversa.getId(), MensagemResposta.de(mensagem, destinatario)));
+        avisarNoCelular(destinatario, usuarioId, conversa.getId(), conteudo);
         return MensagemResposta.de(mensagem, usuarioId);
+    }
+
+    private void avisarNoCelular(String destinatario, String remetenteId, String conversaId, String conteudo) {
+        String remetente = usuarios.findById(remetenteId).map(Usuario::nomePublico).orElse("alguém");
+        String resumo = conteudo.length() > RESUMO_PUSH ? conteudo.substring(0, RESUMO_PUSH - 1) + "…" : conteudo;
+        push.enviar(destinatario, new AvisoPush("Nova mensagem de " + remetente, resumo, "/bate-papo/" + conversaId,
+                "conversa-" + conversaId));
     }
 
     public void marcarComoLidas(String id) {

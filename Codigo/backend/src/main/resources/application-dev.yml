@@ -3,3 +3,7 @@ doapp:
     segredo: ${JWT_SEGREDO:chave-de-desenvolvimento-do-doapp-nao-use-em-producao}
   recuperacao-senha:
     registrar-link-no-log: true
+  # Chaves VAPID só para desenvolvimento. Em produção, gere outras (veja o README).
+  push:
+    chave-publica: ${PUSH_CHAVE_PUBLICA:BBQrcecx0h-8D-kvm745TClHEULgAcIpun_oI8GlKSq2APSIm-dDANpRA_Jy0nstRW7bOAkYFc5M-c-HpIWZo8I}
+    chave-privada: ${PUSH_CHAVE_PRIVADA:lv01TeM9wrioxv5vVGu5WKo-VQl0JFSjFtq59o7v0a0}
