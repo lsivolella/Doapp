@@ -7,12 +7,14 @@ import { buttonClasses } from '@/components/Button/buttonStyles';
 import { momentoNaLista } from '@/features/bate-papo/horarios';
 import { rotuloTipoItem } from '@/features/bate-papo/itens';
 import MiniaturaItem from '@/features/bate-papo/MiniaturaItem';
+import { useEventosBatePapo, useTempoReal } from '@/features/bate-papo/contextoTempoReal';
 import { useConsultaPeriodica } from '@/features/bate-papo/useConsultaPeriodica';
 import { ApiError } from '@/services/api';
 import { listarConversas } from '@/services/conversas';
 import type { Conversa } from '@/types/conversa';
 
 const INTERVALO = 10_000;
+const INTERVALO_CONECTADO = 60_000;
 
 type Estado = { conversas: Conversa[] | null; erro: string | null };
 
@@ -34,7 +36,8 @@ function ListaConversas({ selecionada, compacta = false }: ListaConversasProps) 
     }, []);
 
     useEffect(carregar, [carregar]);
-    useConsultaPeriodica(carregar, INTERVALO);
+    useEventosBatePapo(carregar);
+    useConsultaPeriodica(carregar, useTempoReal().conectado ? INTERVALO_CONECTADO : INTERVALO);
 
     return (
         <div className='flex flex-col gap-6'>

@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -28,6 +29,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import br.pucminas.doapp.dto.ConversaRequisicao;
 import br.pucminas.doapp.dto.ConversaResposta.TipoItem;
+import br.pucminas.doapp.dto.EventoBatePapo;
 import br.pucminas.doapp.dto.MensagemRequisicao;
 import br.pucminas.doapp.exception.ConflitoException;
 import br.pucminas.doapp.exception.DadosInvalidosException;
@@ -75,12 +77,15 @@ class ConversaServiceTest {
     @Mock
     private ControleAcessoService acesso;
 
+    @Mock
+    private EventosBatePapo eventos;
+
     private ConversaService service;
     private Doacao doacao;
 
     @BeforeEach
     void criarServico() {
-        service = new ConversaService(conversas, mensagens, doacoes, solicitacoes, reservas, usuarios, acesso, RELOGIO);
+        service = new ConversaService(conversas, mensagens, doacoes, solicitacoes, reservas, usuarios, acesso, RELOGIO, eventos);
         doacao = rascunhoCompleto("d1", DOADOR);
         doacao.publicar(AGORA, Duration.ofDays(30));
         lenient().when(doacoes.findById("d1")).thenReturn(Optional.of(doacao));
@@ -247,6 +252,40 @@ class ConversaServiceTest {
         assertThat(conversa.getUltimaMensagem().conteudo()).isEqualTo("Oi, ainda está disponível?");
         assertThat(conversa.getAtualizadaEm()).isEqualTo(AGORA);
         verify(conversas).save(conversa);
+    }
+
+    @Test
+    void mensagemEnviadaChegaNaHoraParaAOutraPessoa() {
+        conversaExistente();
+
+        service.enviar("c1", new MensagemRequisicao("Posso buscar amanhã?"));
+
+        var evento = ArgumentCaptor.forClass(EventoBatePapo.class);
+        verify(eventos).enviar(eq(DOADOR), evento.capture());
+        assertThat(evento.getValue().tipo()).isEqualTo(EventoBatePapo.Tipo.MENSAGEM);
+        assertThat(evento.getValue().conversaId()).isEqualTo("c1");
+        assertThat(evento.getValue().mensagem().conteudo()).isEqualTo("Posso buscar amanhã?");
+        assertThat(evento.getValue().mensagem().minha()).as("para quem recebe, a mensagem não é dela").isFalse();
+    }
+
+    @Test
+    void lerAsMensagensAvisaQuemEnviou() {
+        conversaExistente();
+        when(mensagens.marcarComoLidas("c1", INTERESSADO)).thenReturn(2L);
+
+        service.marcarComoLidas("c1");
+
+        verify(eventos).enviar(DOADOR, EventoBatePapo.leitura("c1"));
+    }
+
+    @Test
+    void semMensagensNovasNaoHaAvisoDeLeitura() {
+        conversaExistente();
+        when(mensagens.marcarComoLidas("c1", INTERESSADO)).thenReturn(0L);
+
+        service.marcarComoLidas("c1");
+
+        verify(eventos, never()).enviar(any(), any());
     }
 
     @Test

@@ -13,6 +13,7 @@ import br.pucminas.doapp.dto.ConversaResposta;
 import br.pucminas.doapp.dto.ConversaResposta.Item;
 import br.pucminas.doapp.dto.ConversaResposta.TipoItem;
 import br.pucminas.doapp.dto.ConversaResposta.Ultima;
+import br.pucminas.doapp.dto.EventoBatePapo;
 import br.pucminas.doapp.dto.FotoResposta;
 import br.pucminas.doapp.dto.MensagemRequisicao;
 import br.pucminas.doapp.dto.MensagemResposta;
@@ -50,10 +51,11 @@ public class ConversaService {
     private final UsuarioRepository usuarios;
     private final ControleAcessoService acesso;
     private final Clock relogio;
+    private final EventosBatePapo eventos;
 
     public ConversaService(ConversaRepository conversas, MensagemRepository mensagens, DoacaoRepository doacoes,
             SolicitacaoRepository solicitacoes, ReservaRepository reservas, UsuarioRepository usuarios,
-            ControleAcessoService acesso, Clock relogio) {
+            ControleAcessoService acesso, Clock relogio, EventosBatePapo eventos) {
         this.conversas = conversas;
         this.mensagens = mensagens;
         this.doacoes = doacoes;
@@ -62,6 +64,7 @@ public class ConversaService {
         this.usuarios = usuarios;
         this.acesso = acesso;
         this.relogio = relogio;
+        this.eventos = eventos;
     }
 
     public record ConversaIniciada(ConversaResposta conversa, boolean nova) {
@@ -120,13 +123,17 @@ public class ConversaService {
         Mensagem mensagem = mensagens.save(new Mensagem(conversa.getId(), usuarioId, conteudo, agora()));
         conversa.registrar(mensagem);
         conversas.save(conversa);
+        String destinatario = conversa.outroParticipante(usuarioId);
+        eventos.enviar(destinatario, EventoBatePapo.mensagem(conversa.getId(), MensagemResposta.de(mensagem, destinatario)));
         return MensagemResposta.de(mensagem, usuarioId);
     }
 
     public void marcarComoLidas(String id) {
         String usuarioId = acesso.idUsuarioAtual();
         Conversa conversa = encontrar(id, usuarioId);
-        mensagens.marcarComoLidas(conversa.getId(), usuarioId);
+        if (mensagens.marcarComoLidas(conversa.getId(), usuarioId) > 0) {
+            eventos.enviar(conversa.outroParticipante(usuarioId), EventoBatePapo.leitura(conversa.getId()));
+        }
     }
 
     public NaoLidasResposta naoLidas() {
