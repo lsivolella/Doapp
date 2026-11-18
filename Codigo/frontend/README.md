@@ -85,6 +85,8 @@ A etapa de localização usa o [Nominatim](https://nominatim.org/) para converte
 
 Use o alias `@/` para importar a partir de `src/`, por exemplo `import { api } from '@/services/api'`.
 
+O campo **CEP** (cadastro de conta, tela da conta, localização da doação e do pedido) consulta a [BrasilAPI](https://brasilapi.com.br/docs#tag/CEP-V2) (`services/cep.ts`), gratuita e sem chave, e preenche bairro, cidade e UF. A pessoa pode corrigir o que veio. O CEP serve só para o preenchimento: não é guardado nem enviado à API do Doapp (RNF03). Sem acesso à BrasilAPI, o campo avisa e os campos continuam editáveis à mão.
+
 ## Falando com a API
 
 Toda chamada à API passa pela função `api` de `src/services/api.ts`:

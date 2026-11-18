@@ -8,6 +8,7 @@ import { salvarSessao } from '@/features/autenticacao/sessaoSalva';
 import { usuario } from '@/features/autenticacao/testes/dados';
 import { ApiError } from '@/services/api';
 import * as autenticacao from '@/services/autenticacao';
+import * as cep from '@/services/cep';
 import * as conta from '@/services/conta';
 import type { Usuario } from '@/types/autenticacao';
 
@@ -15,6 +16,10 @@ import Conta from './Conta';
 
 vi.mock('@/services/autenticacao');
 vi.mock('@/services/conta');
+vi.mock('@/services/cep', async (original) => ({
+    ...(await original<typeof cep>()),
+    buscarCep: vi.fn(),
+}));
 
 const servicoAuth = vi.mocked(autenticacao);
 const servico = vi.mocked(conta);
@@ -65,6 +70,22 @@ describe('Conta', () => {
         expect(servico.atualizar).toHaveBeenCalledWith(expect.objectContaining({
             nome: 'Bazar da Paróquia', responsavel: 'Aparecida', tipoInstituicao: 'AMBAS',
         }));
+    });
+
+    it('o CEP preenche bairro, cidade e UF', async () => {
+        vi.mocked(cep.buscarCep).mockResolvedValue({
+            tipo: 'encontrado', endereco: { bairro: 'Centro', cidade: 'Contagem', uf: 'MG' },
+        });
+        servico.atualizar.mockResolvedValue(usuario());
+        abrir();
+
+        await userEvent.type(await screen.findByLabelText(/CEP/), '32010000');
+
+        expect(await screen.findByLabelText('Bairro')).toHaveValue('Centro');
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Contagem');
+        await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+        expect(servico.atualizar).toHaveBeenCalledWith(expect.objectContaining({ bairro: 'Centro', cidade: 'Contagem', uf: 'MG' }));
+        expect(servico.atualizar.mock.calls[0][0]).not.toHaveProperty('cep');
     });
 
     it('instituição verificada vê o selo com a razão social', async () => {

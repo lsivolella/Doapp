@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import * as cep from '@/services/cep';
 import * as localizacao from '@/services/localizacao';
 import type { FormaEntrega } from '@/types/doacao';
 
@@ -12,6 +13,10 @@ import EtapaLocalizacao from './EtapaLocalizacao';
 
 vi.mock('@/services/doacoes');
 vi.mock('@/services/localizacao');
+vi.mock('@/services/cep', async (original) => ({
+    ...(await original<typeof cep>()),
+    buscarCep: vi.fn(),
+}));
 vi.mock('@/features/autenticacao/useAutenticacao', () => ({
     useAutenticacao: () => ({ usuario: { localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG' } } }),
 }));
@@ -69,6 +74,18 @@ describe('EtapaLocalizacao', () => {
         expect(await screen.findByDisplayValue('Ipiranga')).toBeInTheDocument();
         expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
         expect(servico.bairroDasCoordenadas).toHaveBeenCalledWith({ lat: -19.91, lon: -43.93 });
+    });
+
+    it('preenche bairro e cidade pelo CEP', async () => {
+        vi.mocked(cep.buscarCep).mockResolvedValue({
+            tipo: 'encontrado', endereco: { bairro: 'Centro', cidade: 'Belo Horizonte', uf: 'MG' },
+        });
+        montar();
+
+        await userEvent.type(screen.getByLabelText(/CEP/), '30130010');
+
+        expect(await screen.findByDisplayValue('Centro')).toBeInTheDocument();
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
     });
 
     it('escolhe várias formas de entrega', async () => {
