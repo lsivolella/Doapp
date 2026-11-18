@@ -129,6 +129,41 @@ describe('DetalheReserva', () => {
         expect(screen.getByText('Aguardando resposta')).toBeInTheDocument();
     });
 
+    it('o receptor com reserva confirmada vê o QR code e os números do código', async () => {
+        servico.buscarReserva.mockResolvedValue(comoReceptor({ situacao: 'CONFIRMADA', codigoEntrega: '482913' }));
+        abrir();
+
+        expect(await screen.findByRole('heading', { name: 'Código de entrega' })).toBeInTheDocument();
+        expect(screen.getByText('482 913')).toBeInTheDocument();
+        expect(await screen.findByRole('img', { name: 'QR code de entrega' })).toBeInTheDocument();
+    });
+
+    it('o doador confirma a entrega digitando o código', async () => {
+        servico.buscarReserva.mockResolvedValue(pedido({ situacao: 'CONFIRMADA' }));
+        servico.entregarComCodigo.mockResolvedValue(pedido({ situacao: 'ENTREGUE', confirmacaoEntrega: 'CODIGO' }));
+        abrir();
+
+        await userEvent.type(await screen.findByLabelText('Código de entrega'), '482913');
+        await userEvent.click(screen.getByRole('button', { name: 'Confirmar entrega' }));
+
+        expect(servico.entregarComCodigo).toHaveBeenCalledWith('r1', '482913');
+        expect(await screen.findByText(/Você entregou o item em mãos para Maria, com o código/)).toBeInTheDocument();
+        expect(screen.getByText('Entregue em mãos')).toBeInTheDocument();
+    });
+
+    it('código errado mostra o aviso no campo', async () => {
+        servico.buscarReserva.mockResolvedValue(pedido({ situacao: 'CONFIRMADA' }));
+        servico.entregarComCodigo.mockRejectedValue(new ApiError(400, 'Dados inválidos.', [
+            { campo: 'codigo', mensagem: 'O código não confere. Peça para a pessoa mostrar o código de novo.' },
+        ]));
+        abrir();
+
+        await userEvent.type(await screen.findByLabelText('Código de entrega'), '000000');
+        await userEvent.click(screen.getByRole('button', { name: 'Confirmar entrega' }));
+
+        expect(await screen.findByText(/O código não confere/)).toBeInTheDocument();
+    });
+
     it('pedido encerrado não tem ações', async () => {
         servico.buscarReserva.mockResolvedValue(comoReceptor({ situacao: 'ENCERRADA' }));
         abrir();

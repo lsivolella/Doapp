@@ -7,11 +7,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.pucminas.doapp.dto.EntregaComCodigoRequisicao;
 import br.pucminas.doapp.dto.ReservaResposta;
 import br.pucminas.doapp.service.ReservaService;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -57,6 +60,12 @@ public class ReservaController {
     @PostMapping("/reservas/{id}/cancelar")
     public ReservaResposta cancelar(@PathVariable String id) {
         return service.cancelar(id);
+    }
+
+    @PostMapping("/reservas/{id}/entregar")
+    public ReservaResposta entregarComCodigo(@PathVariable String id,
+            @Valid @RequestBody EntregaComCodigoRequisicao dados) {
+        return service.entregarComCodigo(id, dados.codigo());
     }
 
     @PostMapping("/reservas/{id}/receber")

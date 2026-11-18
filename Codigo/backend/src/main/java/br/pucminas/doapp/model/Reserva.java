@@ -1,5 +1,7 @@
 package br.pucminas.doapp.model;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 
 import org.springframework.data.annotation.Id;
@@ -30,6 +32,10 @@ public class Reserva {
 
     private String conversaId;
 
+    private String codigoEntrega;
+
+    private ConfirmacaoEntrega confirmacaoEntrega;
+
     protected Reserva() {
     }
 
@@ -58,8 +64,13 @@ public class Reserva {
     }
 
     public void confirmar(Instant agora) {
+        confirmar(agora, null);
+    }
+
+    public void confirmar(Instant agora, String codigoEntrega) {
         exigir(estaPendente(), "Só um pedido pendente pode ser confirmado.");
         this.situacao = SituacaoReserva.CONFIRMADA;
+        this.codigoEntrega = codigoEntrega;
         this.confirmadaEm = agora;
         this.atualizadaEm = agora;
     }
@@ -80,10 +91,26 @@ public class Reserva {
     }
 
     public void entregar(Instant agora) {
+        entregar(agora, ConfirmacaoEntrega.RECEBIMENTO);
+    }
+
+    public void entregar(Instant agora, ConfirmacaoEntrega confirmacao) {
         exigir(estaConfirmada(), "Só um pedido confirmado pode ser entregue.");
         this.situacao = SituacaoReserva.ENTREGUE;
+        this.confirmacaoEntrega = confirmacao;
         this.entregueEm = agora;
         this.atualizadaEm = agora;
+    }
+
+    public boolean codigoConfere(String codigo) {
+        return codigoEntrega != null && codigo != null && MessageDigest.isEqual(
+                codigoEntrega.getBytes(StandardCharsets.UTF_8),
+                codigo.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public void definirCodigoEntrega(String codigo) {
+        exigir(estaConfirmada(), "Só um pedido confirmado tem código de entrega.");
+        this.codigoEntrega = codigo;
     }
 
     public void pedirNovamente(Instant agora) {
@@ -94,6 +121,7 @@ public class Reserva {
         this.atualizadaEm = agora;
         this.confirmadaEm = null;
         this.encerradaEm = null;
+        this.codigoEntrega = null;
     }
 
     private void encerrarCom(SituacaoReserva nova, Instant agora) {
@@ -146,5 +174,13 @@ public class Reserva {
 
     public String getConversaId() {
         return conversaId;
+    }
+
+    public String getCodigoEntrega() {
+        return codigoEntrega;
+    }
+
+    public ConfirmacaoEntrega getConfirmacaoEntrega() {
+        return confirmacaoEntrega;
     }
 }

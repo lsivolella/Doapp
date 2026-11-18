@@ -12,6 +12,7 @@ import CartaoAutenticacao from '@/features/autenticacao/CartaoAutenticacao';
 import ErroGeral from '@/features/autenticacao/ErroGeral';
 import PerguntaComLink from '@/features/autenticacao/PerguntaComLink';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import CampoCnpj from '@/features/instituicao/CampoCnpj';
 import {
     errosDaApi,
     formatarTelefone,
@@ -135,12 +136,10 @@ function CriarConta() {
                             value={formulario.tipoInstituicao}
                             onChange={(valor) => alterar('tipoInstituicao', valor as TipoInstituicao)}
                         />
-                        <TextField
-                            label='CNPJ'
-                            optional
-                            name='cnpj'
-                            value={formulario.cnpj}
-                            onChange={(evento) => alterar('cnpj', evento.target.value)}
+                        <CampoCnpj
+                            value={formulario.cnpj ?? ''}
+                            onChange={(valor) => alterar('cnpj', valor)}
+                            error={erros.cnpj}
                         />
                     </>
                 )}

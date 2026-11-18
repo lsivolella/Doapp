@@ -29,3 +29,7 @@ export function cancelarReserva(id: string) {
 export function receberReserva(id: string) {
   return api<Reserva>(`/reservas/${encodeURIComponent(id)}/receber`, { method: 'POST' });
 }
+
+export function entregarComCodigo(id: string, codigo: string) {
+  return api<Reserva>(`/reservas/${encodeURIComponent(id)}/entregar`, { method: 'POST', body: { codigo } });
+}

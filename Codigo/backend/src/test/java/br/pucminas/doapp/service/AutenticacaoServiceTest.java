@@ -35,6 +35,7 @@ import br.pucminas.doapp.model.LocalizacaoConta;
 import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.service.cnpj.VerificacaoInstituicaoService;
 import br.pucminas.doapp.service.TokenService.TokenEmitido;
 
 class AutenticacaoServiceTest {
@@ -49,7 +50,9 @@ class AutenticacaoServiceTest {
 
     @BeforeEach
     void preparar() {
-        servico = new AutenticacaoService(usuarios, senhas, tokens, acesso, Clock.fixed(AGORA, ZoneOffset.UTC));
+        Clock relogio = Clock.fixed(AGORA, ZoneOffset.UTC);
+        servico = new AutenticacaoService(usuarios, senhas, tokens, acesso, relogio,
+                new VerificacaoInstituicaoService(cnpj -> Optional.empty(), relogio));
         when(tokens.emitir(anyString(), anyInt(), anyBoolean()))
                 .thenAnswer(chamada -> new TokenEmitido("token-" + chamada.getArgument(0), AGORA.plusSeconds(60)));
         when(usuarios.save(any())).thenAnswer(chamada -> comId(chamada.getArgument(0), "u1"));

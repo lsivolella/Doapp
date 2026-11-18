@@ -104,4 +104,36 @@ class ReservaTest {
         entregue.entregar(AGORA);
         assertThatThrownBy(() -> entregue.pedirNovamente(DEPOIS)).isInstanceOf(IllegalStateException.class);
     }
+
+    @Test
+    void codigoDeEntregaSoConfereComOsMesmosNumeros() {
+        Reserva reserva = pendente();
+        reserva.confirmar(AGORA, "482913");
+
+        assertThat(reserva.codigoConfere("482913")).isTrue();
+        assertThat(reserva.codigoConfere("482914")).isFalse();
+        assertThat(reserva.codigoConfere(null)).isFalse();
+    }
+
+    @Test
+    void entregaPorCodigoFicaRegistrada() {
+        Reserva reserva = pendente();
+        reserva.confirmar(AGORA, "482913");
+
+        reserva.entregar(DEPOIS, ConfirmacaoEntrega.CODIGO);
+
+        assertThat(reserva.getSituacao()).isEqualTo(SituacaoReserva.ENTREGUE);
+        assertThat(reserva.getConfirmacaoEntrega()).isEqualTo(ConfirmacaoEntrega.CODIGO);
+    }
+
+    @Test
+    void pedirDeNovoDescartaOCodigoAntigo() {
+        Reserva reserva = pendente();
+        reserva.confirmar(AGORA, "482913");
+        reserva.cancelar(AGORA);
+
+        reserva.pedirNovamente(DEPOIS);
+
+        assertThat(reserva.getCodigoEntrega()).isNull();
+    }
 }

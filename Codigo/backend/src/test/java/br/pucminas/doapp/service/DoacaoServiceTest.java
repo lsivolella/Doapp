@@ -11,6 +11,7 @@ import static br.pucminas.doapp.service.DoacaoFixtures.requisicao;
 import static br.pucminas.doapp.service.DoacaoFixtures.vazia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -51,6 +52,10 @@ import br.pucminas.doapp.repository.ReservaRepository;
 import br.pucminas.doapp.repository.UsuarioRepository;
 import br.pucminas.doapp.model.LocalizacaoConta;
 import br.pucminas.doapp.model.TipoConta;
+import org.springframework.test.util.ReflectionTestUtils;
+import br.pucminas.doapp.model.VerificacaoCnpj;
+import br.pucminas.doapp.model.TipoInstituicao;
+import br.pucminas.doapp.model.InstituicaoDados;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.service.fotos.ArmazenamentoFotos;
 
@@ -419,6 +424,47 @@ class DoacaoServiceTest {
                 .thenReturn(List.of(publicada("d1")));
 
         assertThat(service.listar(20)).extracting("id").containsExactly("d1");
+    }
+
+    @Test
+    void detalheMostraOSeloDeInstituicaoVerificada() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        when(usuarios.findById(DONO)).thenReturn(Optional.of(instituicao(VerificacaoCnpj.VERIFICADO)));
+
+        var resposta = service.buscar("d1");
+
+        assertThat(resposta.doadorNome()).isEqualTo("Bazar São José");
+        assertThat(resposta.doadorVerificado()).isTrue();
+    }
+
+    @Test
+    void instituicaoComCnpjPendenteNaoMostraOSelo() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        when(usuarios.findById(DONO)).thenReturn(Optional.of(instituicao(VerificacaoCnpj.PENDENTE)));
+
+        assertThat(service.buscar("d1").doadorVerificado()).isFalse();
+    }
+
+    @Test
+    void vitrineMarcaAsDoacoesDeInstituicoesVerificadas() {
+        Doacao outra = rascunhoCompleto("d2", "pessoa-2");
+        outra.publicar(AGORA, Duration.ofDays(30));
+        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+                Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
+                .thenReturn(List.of(publicada("d1"), outra));
+        when(usuarios.findAllById(any())).thenReturn(List.of(instituicao(VerificacaoCnpj.VERIFICADO)));
+
+        assertThat(service.listar(20)).extracting("id", "doadorVerificado")
+                .containsExactly(tuple("d1", true), tuple("d2", false));
+    }
+
+    private static Usuario instituicao(VerificacaoCnpj verificacao) {
+        var dados = new InstituicaoDados(TipoInstituicao.RECEPTORA, "Aparecida", "11222333000181")
+                .comVerificacao("BAZAR SAO JOSE", verificacao, AGORA);
+        var usuario = new Usuario(TipoConta.INSTITUICAO, "Bazar São José", "bazar@email.com", "3133334444",
+                new LocalizacaoConta("Centro", "Belo Horizonte", "MG"), dados, "hash", AGORA);
+        ReflectionTestUtils.setField(usuario, "id", DONO);
+        return usuario;
     }
 
     private static Doacao publicada(String id) {

@@ -15,6 +15,7 @@ import br.pucminas.doapp.model.LocalizacaoConta;
 import br.pucminas.doapp.model.TipoConta;
 import br.pucminas.doapp.model.Usuario;
 import br.pucminas.doapp.repository.UsuarioRepository;
+import br.pucminas.doapp.service.cnpj.VerificacaoInstituicaoService;
 
 @Service
 public class ContaService {
@@ -23,12 +24,15 @@ public class ContaService {
     private final PasswordEncoder senhas;
     private final ControleAcessoService acesso;
     private final Clock relogio;
+    private final VerificacaoInstituicaoService verificacao;
 
-    public ContaService(UsuarioRepository usuarios, PasswordEncoder senhas, ControleAcessoService acesso, Clock relogio) {
+    public ContaService(UsuarioRepository usuarios, PasswordEncoder senhas, ControleAcessoService acesso, Clock relogio,
+            VerificacaoInstituicaoService verificacao) {
         this.usuarios = usuarios;
         this.senhas = senhas;
         this.acesso = acesso;
         this.relogio = relogio;
+        this.verificacao = verificacao;
     }
 
     public UsuarioResposta atualizar(ContaAtualizacao dados) {
@@ -38,7 +42,8 @@ public class ContaService {
             if (dados.tipoInstituicao() == null) {
                 throw new DadosInvalidosException("tipoInstituicao", "Informe o tipo de instituição.");
             }
-            instituicao = new InstituicaoDados(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj());
+            instituicao = verificacao.montar(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj(),
+                    usuario.getInstituicao());
         }
         usuario.atualizar(dados.nome(), dados.telefone(),
                 new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf()), instituicao);

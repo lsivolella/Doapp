@@ -157,6 +157,20 @@ Sem `MAIL_HOST`, a API sobe e avisa no log, mas não envia e-mails. No perfil `d
 | `APP_URL` | Endereço do front-end, usado no link do e-mail (por exemplo, `https://doapp.com.br`) |
 | `DOAPP_EMAIL_REMETENTE` | Remetente (o padrão é `Doapp <nao-responda@doapp.com.br>`) |
 
+### Verificação de instituições (CNPJ)
+
+O CNPJ informado por uma instituição, no cadastro ou na tela da conta, é conferido na [BrasilAPI](https://brasilapi.com.br/docs#tag/CNPJ), que é gratuita e não pede chave. O front-end consulta a mesma API enquanto a pessoa digita, só para mostrar a razão social; quem decide o selo é a API do Doapp.
+
+| Resultado | `instituicao.verificacao` | O que acontece |
+|---|---|---|
+| Dígitos verificadores errados | — | Erro `400` no campo `cnpj`, sem consultar a BrasilAPI |
+| A Receita não conhece o CNPJ | — | Erro `400` no campo `cnpj` |
+| CNPJ ativo | `VERIFICADO` | Ganha o selo "Instituição verificada" e guarda a `razaoSocial` |
+| CNPJ baixado, suspenso ou inapto | `NAO_ATIVO` | A conta funciona, sem o selo |
+| BrasilAPI fora do ar | `PENDENTE` | O cadastro segue; um job tenta de novo de hora em hora (`doapp.brasilapi.reverificacao-cron`) |
+
+O mesmo CNPJ já conferido não é consultado de novo ao salvar a conta. As doações trazem `doadorVerificado` (na vitrine, na busca e no detalhe) para o front-end mostrar o selo. Para usar outro endereço da API, defina `BRASILAPI_URL`.
+
 ### Fotos das doações
 
 As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a pasta, defina `DOAPP_FOTOS_DIRETORIO`. No Docker Compose elas ficam no volume `fotos-doacoes`. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
@@ -230,12 +244,13 @@ Só o receptor vê as sugestões. Aceitar cria o pedido de reserva, e o doador c
 
 ### Reserva e status da doação
 
-A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. Só o receptor encerra o ciclo, ao confirmar o recebimento. A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
+A situação de uma doação é `DISPONIVEL → RESERVADA → ENTREGUE` (`EXPIRADA` se o prazo termina sem reserva). Vários receptores podem pedir o mesmo item; o doador confirma **um** pedido, a doação passa a `RESERVADA`, continua na lista e deixa de aceitar pedidos, e os demais pedidos pendentes são encerrados. A reserva pode ser desfeita pelo doador (`revogar`) ou pelo receptor (`cancelar`), e a doação volta a `DISPONIVEL`. O ciclo termina quando o receptor confirma o recebimento ("Recebi o item") ou quando o doador confirma a entrega com o código do receptor (veja abaixo). A home e a busca listam `DISPONIVEL` e `RESERVADA`; `ENTREGUE` sai delas.
 
 Cada pedido é um documento da coleção `reservas`, com a situação própria: `PENDENTE`, `CONFIRMADA`, `ENTREGUE`, `CANCELADA`, `REVOGADA` e `ENCERRADA`. Quem cancelou ou foi dispensado pode pedir de novo, reaproveitando o mesmo documento.
 
 - A confirmação usa uma atualização condicional no banco ("só se a doação estiver `DISPONIVEL`"), então dois cliques ou dois dispositivos nunca reservam a mesma doação duas vezes.
 - A resposta nunca traz o `receptorId`. O doador vê só o primeiro nome do receptor (ou o nome da instituição); contato só será liberado no chat, com aprovação das duas partes.
+- **Código de entrega:** ao confirmar a reserva, a API gera um código de 6 números (`codigoEntrega`), que só o receptor vê, e só enquanto a reserva está `CONFIRMADA`. O front mostra o código e um QR code que aponta para `/reservas/{id}/entregar?codigo=...`. Na hora da entrega, o doador escaneia o QR com a câmera do celular (ou digita os números) e confirma com `POST /api/reservas/{id}/entregar` `{ "codigo": "482913" }`. A reserva fica `ENTREGUE` com `confirmacaoEntrega = CODIGO` (pelo "Recebi o item", fica `RECEBIMENTO`). Código errado devolve `400` no campo `codigo` sem revelar nada; depois de 5 erros em 15 minutos, `429`. Reservas confirmadas antes desta versão ganham o código quando o receptor abre o pedido.
 - `GET /api/doacoes/{id}` acrescenta o que depende de quem olha: `souDoador`, `minhaReserva` (o pedido do usuário logado) e `totalPedidos` (pedidos pendentes, só para o doador).
 
 ### Perfil e notificações
@@ -258,6 +273,16 @@ Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STA
 | O doador cancela a doação | quem tinha pedido | `/reservas/{id}` |
 
 Um par doação e pedido já sugerido não gera aviso de novo. O tipo `MENSAGEM` existe, mas as mensagens do bate-papo ainda não geram notificação: elas têm o próprio contador de não lidas. Se gravar a notificação falhar, o erro vai para o log e a ação que a gerou continua normalmente.
+
+### Compartilhar no WhatsApp
+
+O botão "Compartilhar" (detalhe da doação e do pedido, telas de publicado) usa o compartilhamento nativo do celular; no computador, oferece "Enviar no WhatsApp" (`wa.me`) e "Copiar link". O texto tem tom acolhedor e leva só o título, o bairro e a cidade.
+
+O link compartilhado é `/api/compartilhar/doacoes/{id}` ou `/api/compartilhar/pedidos/{id}`: uma página HTML pública com as tags Open Graph (título, descrição e primeira foto), que é o que o WhatsApp lê para montar a prévia. Quem abre o link é levado na hora para `/doacoes/{id}` ou `/pedidos/{id}` no front-end.
+
+- A prévia nunca mostra quem doa nem quem pediu (RNF03).
+- Doação que não está disponível nem reservada, rascunho, pedido encerrado ou id inexistente recebem uma prévia neutra, sem título nem foto.
+- Os endereços absolutos usam `APP_URL` (`doapp.url-app`). Em produção, o front-end e a API precisam responder no mesmo domínio para `/api/...`, como já acontece com o proxy do Vite.
 
 ### App instalável e avisos no celular (push)
 

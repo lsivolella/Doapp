@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import InfoBanner from '@/components/InfoBanner';
+import BotaoCompartilhar from '@/features/compartilhar/BotaoCompartilhar';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
@@ -49,6 +50,10 @@ function PedidoPublicado() {
                 <div className='flex flex-col gap-3 sm:flex-row'>
                     <Link to={`/pedidos/${solicitacao.id}`} className={buttonClasses('outline')}>Ver meu pedido</Link>
                     <Link to='/adicionar/pedido' className={buttonClasses('primary')}>Cadastrar outro pedido</Link>
+                    <BotaoCompartilhar
+                        item={{ tipo: 'pedido', id: solicitacao.id, titulo: solicitacao.titulo, localizacao: solicitacao.localizacao }}
+                        variante='botao'
+                    />
                 </div>
 
                 <InfoBanner title='Você pode mudar de ideia' icon={<ShieldCheck size={18} />}>

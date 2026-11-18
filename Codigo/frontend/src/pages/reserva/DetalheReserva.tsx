@@ -6,6 +6,8 @@ import InfoBanner from '@/components/InfoBanner';
 import IniciarConversa from '@/features/bate-papo/IniciarConversa';
 import RotuloNumerado from '@/components/RotuloNumerado';
 import AcaoComConfirmacao from '@/features/reserva/AcaoComConfirmacao';
+import CodigoEntrega from '@/features/reserva/CodigoEntrega';
+import ConfirmarComCodigo from '@/features/reserva/ConfirmarComCodigo';
 import LinhaDoTempo from '@/features/reserva/LinhaDoTempo';
 import { useReserva } from '@/features/reserva/useReservas';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
@@ -18,8 +20,10 @@ function textoDoPedido(reserva: Reserva) {
     if (reserva.souDoador) {
         switch (reserva.situacao) {
             case 'PENDENTE': return `${nome} quer receber este item. Se você confirmar, os outros pedidos serão encerrados.`;
-            case 'CONFIRMADA': return `Item reservado para ${nome}. Falta ela confirmar o recebimento.`;
-            case 'ENTREGUE': return `${nome} confirmou que recebeu o item. A doação está concluída.`;
+            case 'CONFIRMADA': return `Item reservado para ${nome}. Na entrega, confirme com o código de ${nome}.`;
+            case 'ENTREGUE': return reserva.confirmacaoEntrega === 'CODIGO'
+                ? `Você entregou o item em mãos para ${nome}, com o código. A doação está concluída.`
+                : `${nome} confirmou que recebeu o item. A doação está concluída.`;
             case 'CANCELADA': return `${nome} desistiu do pedido.`;
             case 'REVOGADA': return 'Você desfez esta reserva. O item voltou a ficar disponível.';
             case 'ENCERRADA': return 'Este pedido foi encerrado porque você escolheu outro ou a doação expirou.';
@@ -27,8 +31,10 @@ function textoDoPedido(reserva: Reserva) {
     }
     switch (reserva.situacao) {
         case 'PENDENTE': return 'Pedido enviado. Agora é só aguardar a resposta do doador.';
-        case 'CONFIRMADA': return 'O doador reservou este item para você. Quando receber, confirme aqui.';
-        case 'ENTREGUE': return 'Você confirmou que recebeu o item. A doação está concluída.';
+        case 'CONFIRMADA': return 'O doador reservou este item para você. Na entrega, mostre o código abaixo.';
+        case 'ENTREGUE': return reserva.confirmacaoEntrega === 'CODIGO'
+            ? 'Item entregue em mãos, confirmado com o código. A doação está concluída.'
+            : 'Você confirmou que recebeu o item. A doação está concluída.';
         case 'CANCELADA': return 'Você cancelou este pedido.';
         case 'REVOGADA': return 'O doador desfez a reserva. Você pode pedir o item de novo se ele estiver disponível.';
         case 'ENCERRADA': return 'Este item foi reservado para outra pessoa ou a doação expirou.';
@@ -77,7 +83,7 @@ function DetalheReserva() {
             </header>
 
             <section aria-label='Situação do pedido' className='flex flex-col gap-5 rounded-painel bg-surface p-5 shadow-card md:p-7'>
-                <LinhaDoTempo situacao={situacao} />
+                <LinhaDoTempo situacao={situacao} confirmacao={reserva.confirmacaoEntrega} />
                 {souDoador && reserva.receptorNome && (
                     <p className='flex items-center gap-3 text-title-3'>
                         <span aria-hidden className='grid size-10 place-items-center rounded-full bg-highlight-soft text-card-title'>
@@ -97,6 +103,12 @@ function DetalheReserva() {
                         executar={() => confirmarReserva(reserva.id)}
                         aoConcluir={atualizar}
                     />
+                )}
+                {souDoador && situacao === 'CONFIRMADA' && (
+                    <ConfirmarComCodigo reservaId={reserva.id} aoConcluir={atualizar} />
+                )}
+                {souReceptor && situacao === 'CONFIRMADA' && reserva.codigoEntrega && (
+                    <CodigoEntrega reservaId={reserva.id} codigo={reserva.codigoEntrega} />
                 )}
                 {souDoador && situacao === 'CONFIRMADA' && (
                     <AcaoComConfirmacao

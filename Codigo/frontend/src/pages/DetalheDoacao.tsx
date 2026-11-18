@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import InfoBanner from '@/components/InfoBanner';
 import RotuloNumerado from '@/components/RotuloNumerado';
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
-import BotaoCompartilhar from '@/features/doacao/BotaoCompartilhar';
+import BotaoCompartilhar from '@/features/compartilhar/BotaoCompartilhar';
 import CardDoador from '@/features/doacao/CardDoador';
 import MaisPerto from '@/features/doacao/MaisPerto';
 import AcoesDoacao from '@/features/reserva/AcoesDoacao';
@@ -75,7 +75,7 @@ function DetalheDoacao() {
                     <span aria-hidden>›</span>
                     <span aria-current='page' className='min-w-0 truncate text-foreground'>{doacao.titulo}</span>
                 </nav>
-                <BotaoCompartilhar titulo={doacao.titulo ?? 'Doação'} />
+                <BotaoCompartilhar item={{ tipo: 'doacao', id: doacao.id, titulo: doacao.titulo ?? 'Doação', localizacao: doacao.localizacao }} />
             </div>
 
             <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12'>
@@ -142,7 +142,7 @@ function DetalheDoacao() {
                         )}
                     </header>
 
-                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} />}
+                    {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} verificado={doacao.doadorVerificado} />}
 
                     {(doacao.condicao || doacao.formasEntrega.length > 0 || doacao.expiraEm) && (
                         <section aria-labelledby='titulo-condicao' className='flex flex-col gap-3'>
