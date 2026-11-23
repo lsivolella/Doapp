@@ -43,6 +43,12 @@ O semestre está dividido em três sprints:
 | Sprint 2 | 26/10 a 08/11 | Desenvolvimento |
 | Sprint 3 | 09/11 a 06/12 | Finalização, deploy e apresentação final |
 
+## Acesse o Doapp
+
+A aplicação está publicada em **https://doapp.onrender.com**.
+
+O front-end e a API estão na [Render](https://render.com), no plano gratuito. A API "dorme" depois de 15 minutos sem acesso, então o primeiro acesso depois de um tempo parado pode levar cerca de 1 minuto.
+
 ## Instruções de utilização
 
 A primeira versão do sistema ainda está em desenvolvimento. Assim que estiver disponível, esta seção vai trazer os passos para instalar as dependências e rodar a aplicação.
