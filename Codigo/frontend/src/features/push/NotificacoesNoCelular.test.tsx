@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import * as push from './notificacoesNoCelular';
+import * as push from './inscricaoPush';
 import NotificacoesNoCelular from './NotificacoesNoCelular';
 
-vi.mock('./notificacoesNoCelular');
+vi.mock('./inscricaoPush');
 
 const servico = vi.mocked(push);
 

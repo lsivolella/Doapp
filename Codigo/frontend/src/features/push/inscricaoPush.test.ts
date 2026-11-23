@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as push from '@/services/push';
 
-import { desligar, estadoAtual, ligar } from './notificacoesNoCelular';
+import { desligar, estadoAtual, ligar } from './inscricaoPush';
 
 vi.mock('@/services/push');
 
