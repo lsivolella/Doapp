@@ -61,8 +61,12 @@ function BarraSuperior() {
 }
 
 function AppHeader() {
-    const { situacao } = useAutenticacao();
+    const { situacao, usuario } = useAutenticacao();
     const { naoLidas } = useNaoLidas();
+    // O alfinete levava a uma página "em construção" (teste de usabilidade, #32). Agora mostra o
+    // bairro da conta e abre os dados da conta, onde ele pode ser trocado.
+    const bairro = usuario?.localizacao.bairro;
+    const rotuloBairro = bairro ? `Seu bairro: ${bairro}. Toque para mudar` : 'Mudar seu bairro';
     const logado = situacao === 'logado';
     const rotuloNotificacoes = naoLidas > 0 ? `Notificações, ${naoLidas} não lidas` : 'Notificações';
 
@@ -97,7 +101,7 @@ function AppHeader() {
                                 </ul>
                             </nav>
                             <div className='flex items-center gap-2'>
-                                <Atalho para='/localizacao' rotulo='Sua localização' className='max-lg:hidden'><MapPin size={20} aria-hidden /></Atalho>
+                                <Atalho para='/conta' rotulo={rotuloBairro} className='max-lg:hidden'><MapPin size={20} aria-hidden /></Atalho>
                                 <Atalho para='/notificacoes' rotulo={rotuloNotificacoes}>
                                     <Bell size={20} aria-hidden />
                                     {naoLidas > 0 && (

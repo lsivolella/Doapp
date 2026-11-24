@@ -7,7 +7,7 @@ import { rotuloCondicao } from '@/types/doacao';
 
 function MaisPerto({ atualId }: { atualId: string }) {
     const { doacoes } = useDoacoes(9);
-    const outras = doacoes.filter((doacao) => doacao.id !== atualId).slice(0, 4);
+    const outras = doacoes.filter((doacao) => doacao.id !== atualId && !doacao.souDoador).slice(0, 4);
     if (outras.length === 0) return null;
 
     return (

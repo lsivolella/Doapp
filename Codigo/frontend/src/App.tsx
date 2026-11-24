@@ -13,7 +13,6 @@ import CadastrarItem from './pages/CadastrarItem';
 import Conta from './pages/Conta';
 import CriarConta from './pages/CriarConta';
 import DicasSeguranca from './pages/DicasSeguranca';
-import EmConstrucao from './pages/EmConstrucao';
 import Entrar from './pages/Entrar';
 import EsqueciSenha from './pages/EsqueciSenha';
 import Home from './pages/Home';
@@ -56,7 +55,6 @@ function App() {
           <Route path='/bate-papo' element={<Conversas />} />
           <Route path='/bate-papo/:id' element={<Conversa />} />
           <Route path='/voce' element={<Perfil />} />
-          <Route path='/localizacao' element={<EmConstrucao />} />
           <Route path='/notificacoes' element={<Notificacoes />} />
         </Route>
         <Route path='/buscar' element={<Busca />} />
