@@ -197,8 +197,14 @@ public class DoacaoService {
                 verificados.add(usuario.getId());
             }
         });
+        // Marca as doações de quem está olhando, para a tela não recomendar a própria doação
+        // em "Também perto de você" (achado do teste de usabilidade, #32).
+        String usuarioId = acesso.idUsuarioOuVisitante().orElse(null);
         return lista.stream()
-                .map(doacao -> resposta(doacao).comSelo(verificados.contains(doacao.getDoadorId())))
+                .map(doacao -> {
+                    var resposta = resposta(doacao).comSelo(verificados.contains(doacao.getDoadorId()));
+                    return doacao.getDoadorId().equals(usuarioId) ? resposta.paraUsuario(true, null, null) : resposta;
+                })
                 .toList();
     }
 

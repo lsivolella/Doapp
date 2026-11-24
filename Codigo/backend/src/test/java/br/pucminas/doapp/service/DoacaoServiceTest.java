@@ -458,6 +458,19 @@ class DoacaoServiceTest {
                 .containsExactly(tuple("d1", true), tuple("d2", false));
     }
 
+    @Test
+    void vitrineMarcaAsDoacoesDeQuemEstaOlhando() {
+        Doacao outra = rascunhoCompleto("d2", "pessoa-2");
+        outra.publicar(AGORA, Duration.ofDays(30));
+        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+                Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
+                .thenReturn(List.of(publicada("d1"), outra));
+        when(acesso.idUsuarioOuVisitante()).thenReturn(Optional.of(DONO));
+
+        assertThat(service.listar(20)).extracting("id", "souDoador")
+                .containsExactly(tuple("d1", true), tuple("d2", false));
+    }
+
     private static Usuario instituicao(VerificacaoCnpj verificacao) {
         var dados = new InstituicaoDados(TipoInstituicao.RECEPTORA, "Aparecida", "11222333000181")
                 .comVerificacao("BAZAR SAO JOSE", verificacao, AGORA);
