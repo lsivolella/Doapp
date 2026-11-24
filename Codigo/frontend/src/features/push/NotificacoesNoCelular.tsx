@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Button from '@/components/Button/Button';
 import Toggle from '@/components/Toggle';
 
-import { desligar, estadoAtual, ligar, type EstadoPush } from './notificacoesNoCelular';
+import { desligar, estadoAtual, ligar, type EstadoPush } from './inscricaoPush';
 import { useInstalarApp } from './useInstalarApp';
 
 const AVISOS: Partial<Record<EstadoPush, string>> = {

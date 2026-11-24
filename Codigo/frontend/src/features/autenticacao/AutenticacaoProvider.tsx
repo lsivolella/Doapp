@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { desligarAoSair } from '@/features/push/notificacoesNoCelular';
+import { desligarAoSair } from '@/features/push/inscricaoPush';
 import { aoExpirarSessao, ApiError, definirToken } from '@/services/api';
 import * as servico from '@/services/autenticacao';
 import type { DadosCadastro, DadosLogin, Sessao, Usuario } from '@/types/autenticacao';
