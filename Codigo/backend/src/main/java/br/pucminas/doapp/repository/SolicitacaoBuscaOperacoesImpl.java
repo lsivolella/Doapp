@@ -27,10 +27,13 @@ public class SolicitacaoBuscaOperacoesImpl implements SolicitacaoBuscaOperacoes 
         var criterios = Criteria.where("situacao").is(SituacaoSolicitacao.ABERTA);
 
         if (filtro.temTexto()) {
-            Pattern termo = TextoBusca.comoRegex(filtro.texto());
-            criterios.orOperator(
-                    Criteria.where("titulo").regex(termo),
-                    Criteria.where("descricao").regex(termo));
+            // Cada palavra precisa aparecer em algum campo, em qualquer ordem e no
+            // singular ou no plural (veja TextoBusca.palavrasDaBusca).
+            criterios.andOperator(TextoBusca.palavrasDaBusca(filtro.texto()).stream()
+                    .map(palavra -> new Criteria().orOperator(
+                            Criteria.where("titulo").regex(palavra),
+                            Criteria.where("descricao").regex(palavra)))
+                    .toList());
         }
         if (filtro.temCategoria()) {
             criterios.and("categoriaId").is(filtro.categoriaId());

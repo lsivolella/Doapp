@@ -26,11 +26,14 @@ public class DoacaoBuscaOperacoesImpl implements DoacaoBuscaOperacoes {
                 .in(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA);
 
         if (filtro.temTexto()) {
-            Pattern termo = TextoBusca.comoRegex(filtro.texto());
-            criterios.orOperator(
-                    Criteria.where("titulo").regex(termo),
-                    Criteria.where("descricao").regex(termo),
-                    Criteria.where("tags").regex(termo));
+            // Cada palavra precisa aparecer em algum campo, em qualquer ordem e no
+            // singular ou no plural (veja TextoBusca.palavrasDaBusca).
+            criterios.andOperator(TextoBusca.palavrasDaBusca(filtro.texto()).stream()
+                    .map(palavra -> new Criteria().orOperator(
+                            Criteria.where("titulo").regex(palavra),
+                            Criteria.where("descricao").regex(palavra),
+                            Criteria.where("tags").regex(palavra)))
+                    .toList());
         }
         if (filtro.temCategoria()) {
             criterios.and("categoriaId").is(filtro.categoriaId());
