@@ -1,12 +1,12 @@
 import { House } from 'lucide-react';
 
 import Button from '@/components/Button/Button';
-import ChipGroup from '@/components/ChipGroup';
 import CepField from '@/components/Field/CepField';
 import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import OptionCard from '@/components/OptionCard';
 import { SOLICITACAO } from '@/config/solicitacao';
+import CampoCategoria from '@/features/categoria/CampoCategoria';
 import { useLocalDaContaInicial } from '@/hooks/useLocalDaContaInicial';
 import type { Categoria } from '@/services/categorias';
 import { URGENCIAS } from '@/types/solicitacao';
@@ -47,12 +47,10 @@ function EtapaCategoriaUrgencia({
             {carregandoCategorias ? (
                 <p role='status' className='text-body text-muted'>Carregando categorias…</p>
             ) : (
-                <ChipGroup
-                    legend='Categoria'
-                    hint='Escolha a categoria principal.'
+                <CampoCategoria
+                    categorias={categorias}
+                    titulo={formulario.titulo}
                     error={erros.categoriaId ?? erroCategorias ?? undefined}
-                    name='categoria'
-                    options={categorias.map((categoria) => ({ value: categoria.id, label: categoria.nome }))}
                     value={formulario.categoriaId}
                     onChange={(valor) => alterar('categoriaId', valor)}
                 />

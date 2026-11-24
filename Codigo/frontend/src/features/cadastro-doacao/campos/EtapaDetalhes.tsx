@@ -1,6 +1,5 @@
 import { LoaderCircle } from 'lucide-react';
 
-import ChipGroup from '@/components/ChipGroup';
 import TextArea from '@/components/Field/TextArea';
 import TextField from '@/components/Field/TextField';
 import FieldGroup from '@/components/Field/FieldGroup';
@@ -8,6 +7,7 @@ import OptionCard from '@/components/OptionCard';
 import TagInput from '@/components/TagInput';
 import Toggle from '@/components/Toggle';
 import { DOACAO } from '@/config/doacao';
+import CampoCategoria from '@/features/categoria/CampoCategoria';
 import { CONDICOES } from '@/types/doacao';
 
 import { sugestoesDeTags } from '../sugestoesTags';
@@ -37,11 +37,9 @@ function EtapaDetalhes() {
                     Carregando categorias…
                 </p>
             ) : (
-                <ChipGroup
-                    legend='Categoria'
-                    hint='Escolha a categoria principal.'
-                    name='categoria'
-                    options={categorias.map((categoria) => ({ value: categoria.id, label: categoria.nome }))}
+                <CampoCategoria
+                    categorias={categorias}
+                    titulo={formulario.titulo}
                     value={formulario.categoriaId}
                     onChange={(categoriaId) => alterar({ categoriaId })}
                     error={erros.categoriaId}
