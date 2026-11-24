@@ -71,7 +71,7 @@ describe('LocationField', () => {
 
         await userEvent.type(campo, 'Sava');
         await screen.findByRole('option', { name: /Belo Horizonte/ });
-        expect(screen.getByRole('status')).toHaveTextContent('2 sugestões');
+        expect(screen.getByRole('status')).toHaveTextContent('2 sugestões. Toque no seu bairro para confirmar.');
 
         await userEvent.keyboard('{ArrowDown}{ArrowDown}');
         expect(screen.getByRole('option', { name: /Divinópolis/ })).toHaveAttribute('aria-selected', 'true');
@@ -117,5 +117,36 @@ describe('LocationField', () => {
         await userEvent.type(campo, 'Sava');
 
         expect(await screen.findByText('Não conseguimos buscar agora. Tente de novo em instantes.')).toBeInTheDocument();
+    });
+
+    it('aceita o bairro digitado igual a uma sugestão ao sair do campo, sem tocar na lista', async () => {
+        const { campo, aoMudar } = abrir();
+
+        await userEvent.type(campo, 'savassi');
+        await screen.findByRole('option', { name: /Belo Horizonte/ });
+        await userEvent.tab();
+
+        expect(aoMudar).toHaveBeenLastCalledWith(SAVASSI);
+        expect(campo).toHaveValue('Savassi, Belo Horizonte - MG');
+    });
+
+    it('aceita bairro e cidade digitados e confirma com Enter', async () => {
+        const { campo, aoMudar } = abrir();
+
+        await userEvent.type(campo, 'Savassi, Divinopolis');
+        await screen.findByRole('option', { name: /Belo Horizonte/ });
+        await userEvent.keyboard('{Enter}');
+
+        expect(aoMudar).toHaveBeenLastCalledWith(SAVASSI_DIVINOPOLIS);
+    });
+
+    it('não escolhe sozinho quando o texto só parece um bairro', async () => {
+        const { campo, aoMudar } = abrir();
+
+        await userEvent.type(campo, 'Sava');
+        await screen.findByRole('option', { name: /Belo Horizonte/ });
+        await userEvent.tab();
+
+        expect(aoMudar).not.toHaveBeenCalledWith(expect.objectContaining({ bairro: 'Savassi' }));
     });
 });

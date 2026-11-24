@@ -5,6 +5,7 @@ import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from '
 import { buscarBairros, formatarLocal, type LocalSugerido } from '@/services/localizacao';
 
 import Field from './Field';
+import { sugestaoExata } from './sugestaoExata';
 import { fieldDescriptionIds, inputClasses } from './fieldIds';
 
 const MINIMO_BUSCA = 3;
@@ -68,7 +69,7 @@ function LocationField({ label, hint, placeholder, error, value, onChange, actio
         else if (sugestoes.length === 0) situacao = { texto: 'Nenhum bairro encontrado. Tente só o nome do bairro.', visivel: true };
         else {
             const quantidade = sugestoes.length === 1 ? '1 sugestão' : `${sugestoes.length} sugestões`;
-            situacao = { texto: `${quantidade}. Use as setas para escolher.`, visivel: false };
+            situacao = { texto: `${quantidade}. Toque no seu bairro para confirmar.`, visivel: true };
         }
     }
 
@@ -91,6 +92,9 @@ function LocationField({ label, hint, placeholder, error, value, onChange, actio
         } else if (evento.key === 'Enter' && listaAberta && indiceAtivo >= 0) {
             evento.preventDefault();
             escolher(sugestoes[indiceAtivo]);
+        } else if (evento.key === 'Enter' && !value && sugestaoExata(texto, sugestoes)) {
+            evento.preventDefault();
+            escolher(sugestaoExata(texto, sugestoes)!);
         } else if (evento.key === 'Escape' && aberto) {
             evento.preventDefault();
             setAberto(false);
@@ -121,7 +125,11 @@ function LocationField({ label, hint, placeholder, error, value, onChange, actio
                         if (value) onChange(null);
                     }}
                     onKeyDown={aoTeclar}
-                    onBlur={() => setAberto(false)}
+                    onBlur={() => {
+                        const exata = value ? undefined : sugestaoExata(texto, sugestoes);
+                        if (exata) escolher(exata);
+                        else setAberto(false);
+                    }}
                     className={inputClasses(error)}
                 />
                 <ul
