@@ -72,8 +72,9 @@ public class SecurityConfig {
                 .build();
     }
 
+    // O Spring Security só encontra esta configuração pelo nome "corsConfigurationSource".
     @Bean
-    CorsConfigurationSource cors(@Value("${doapp.cors.origens-permitidas}") List<String> origens) {
+    CorsConfigurationSource corsConfigurationSource(@Value("${doapp.cors.origens-permitidas}") List<String> origens) {
         var config = new CorsConfiguration();
         config.setAllowedOrigins(origens);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
