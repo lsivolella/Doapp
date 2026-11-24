@@ -255,7 +255,7 @@ class ReservaServiceTest {
         assertThat(escolhida.getConfirmadaEm()).isEqualTo(AGORA);
         assertThat(outra.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
         verify(reservas).saveAll(List.of(outra));
-        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), any(), contains("confirmado"), any(), eq("/reservas/r1"));
+        verify(notificacoes).avisarSobreDoacao(eq(RECEPTOR), any(), contains("reservado para você"), any(), eq("/reservas/r1"));
         verify(notificacoes).avisarSobreDoacao(eq(OUTRO), any(), contains("outra pessoa"), any(), eq("/reservas/r2"));
     }
 
@@ -265,7 +265,31 @@ class ReservaServiceTest {
 
         service.pedir("d1");
 
-        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), contains("Alguém pediu"), any(), eq("/doacoes/d1"));
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), eq("Maria quer “%s”"), any(), any());
+    }
+
+    @Test
+    void avisoAoDoadorAbreOPedidoDaPessoa() {
+        when(reservas.findByDoacaoIdAndReceptorId("d1", RECEPTOR)).thenReturn(Optional.empty());
+        when(reservas.save(any())).thenAnswer(chamada -> {
+            Reserva salva = chamada.getArgument(0);
+            ReflectionTestUtils.setField(salva, "id", "r9");
+            return salva;
+        });
+
+        service.pedir("d1");
+
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), any(), any(), eq("/reservas/r9"));
+    }
+
+    @Test
+    void avisoSemNomeDeQuemPediuUsaAlguem() {
+        when(usuarios.findById(RECEPTOR)).thenReturn(Optional.empty());
+        when(reservas.findByDoacaoIdAndReceptorId("d1", RECEPTOR)).thenReturn(Optional.empty());
+
+        service.pedir("d1");
+
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), eq("Alguém quer “%s”"), any(), any());
     }
 
     @Test
@@ -354,6 +378,7 @@ class ReservaServiceTest {
 
         assertThat(resposta.situacao()).isEqualTo(SituacaoReserva.CANCELADA);
         verify(doacoes, never()).save(any());
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), eq("Maria não quer mais “%s”"), any(), eq("/doacoes/d1"));
     }
 
     @Test
@@ -366,6 +391,7 @@ class ReservaServiceTest {
         assertThat(resposta.situacao()).isEqualTo(SituacaoReserva.CANCELADA);
         assertThat(doacao.getSituacao()).isEqualTo(SituacaoDoacao.DISPONIVEL);
         verify(doacoes).save(doacao);
+        verify(notificacoes).avisarSobreDoacao(eq(DOADOR), any(), eq("Maria desistiu de “%s”"), any(), eq("/doacoes/d1"));
     }
 
     @Test

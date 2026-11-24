@@ -162,7 +162,7 @@ public class ConversaService {
     private ConversaIniciada iniciarPelaDoacao(String doacaoId, String usuarioId) {
         Doacao doacao = doacaoPublicada(doacaoId);
         if (usuarioId.equals(doacao.getDoadorId())) {
-            throw new ConflitoException("Esta doação é sua. Para falar com quem pediu, abra o pedido.");
+            throw new ConflitoException("Esta doação é sua. Para falar com um interessado, abra a lista de interessados.");
         }
         var existente = conversas.findByDoacaoIdAndInteressadoId(doacaoId, usuarioId);
         if (existente.isPresent()) {

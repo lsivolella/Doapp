@@ -38,6 +38,8 @@ public class ReservaService {
     private static final EnumSet<SituacaoReserva> VISIVEIS_AO_DOADOR =
             EnumSet.of(SituacaoReserva.PENDENTE, SituacaoReserva.CONFIRMADA, SituacaoReserva.ENTREGUE);
 
+    static final String JA_TEM_INTERESSE = "Você já demonstrou interesse neste item.";
+
     private final ReservaRepository reservas;
     private final DoacaoRepository doacoes;
     private final UsuarioRepository usuarios;
@@ -75,7 +77,7 @@ public class ReservaService {
         if (reserva == null) {
             reserva = new Reserva(doacaoId, receptorId, agora);
         } else if (reserva.estaAtiva()) {
-            throw new ConflitoException("Você já pediu este item.");
+            throw new ConflitoException(JA_TEM_INTERESSE);
         } else {
             reserva.pedirNovamente(agora);
         }
@@ -83,9 +85,10 @@ public class ReservaService {
         try {
             reserva = reservas.save(reserva);
         } catch (DuplicateKeyException e) {
-            throw new ConflitoException("Você já pediu este item.");
+            throw new ConflitoException(JA_TEM_INTERESSE);
         }
-        avisarDoador(doacao, "Alguém pediu “%s”", "Veja o pedido e responda quando puder.");
+        notificacoes.avisarSobreDoacao(doacao.getDoadorId(), doacao, comNome(receptorId, "%s quer “%%s”"),
+                "Veja o interesse e responda quando puder.", "/reservas/" + reserva.getId());
         return resposta(reserva, doacao, receptorId);
     }
 
@@ -152,7 +155,7 @@ public class ReservaService {
             desfazerReserva(doacao.getId(), agora);
             throw e;
         }
-        avisarReceptor(reserva, doacao, "Seu pedido de “%s” foi confirmado", "Agora é só combinar a entrega.");
+        avisarReceptor(reserva, doacao, "“%s” foi reservado para você", "Agora é só combinar a entrega.");
         encerradas.forEach(encerrada -> avisarReceptor(encerrada, doacao,
                 "“%s” foi reservado para outra pessoa", "Que tal ver outras doações?"));
         return resposta(reserva, doacao, usuarioId);
@@ -192,9 +195,9 @@ public class ReservaService {
         reservas.save(reserva);
         if (estavaConfirmada) {
             liberarDoacao(doacao, agora);
-            avisarDoador(doacao, "Quem ia receber “%s” desistiu", "O item voltou a ficar disponível.");
+            avisarDoador(doacao, comNome(reserva.getReceptorId(), "%s desistiu de “%%s”"), "O item voltou a ficar disponível.");
         } else {
-            avisarDoador(doacao, "Um pedido de “%s” foi cancelado", "Quem pediu desistiu do item.");
+            avisarDoador(doacao, comNome(reserva.getReceptorId(), "%s não quer mais “%%s”"), "O interesse foi cancelado.");
         }
         return resposta(reserva, doacao, usuarioId);
     }
@@ -317,6 +320,16 @@ public class ReservaService {
         boolean souReceptor = usuarioId.equals(reserva.getReceptorId());
         String nome = souDoador ? nomePublico(reserva.getReceptorId()) : null;
         return ReservaResposta.de(reserva, doacao.getTitulo(), nome, souDoador, souReceptor);
+    }
+
+    /**
+     * Título de notificação com o nome público de quem tem interesse (ou
+     * "Alguém"), para o doador saber de quem é o aviso sem abrir a doação. O
+     * "%%s" que sobra recebe o título da doação no NotificacaoService.
+     */
+    private String comNome(String receptorId, String modelo) {
+        String nome = Optional.ofNullable(nomePublico(receptorId)).orElse("Alguém");
+        return modelo.formatted(nome.replace("%", "%%"));
     }
 
     private String nomePublico(String receptorId) {

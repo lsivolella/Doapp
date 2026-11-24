@@ -263,7 +263,7 @@ Cada notificação é um documento da coleção `notificacoes`, com `tipo` (`STA
 |---|---|---|
 | Uma doação publicada combina com um pedido aberto | quem fez o pedido | `/pedidos/{id}` |
 | Um pedido criado ou editado combina com doações disponíveis (um aviso só para todas as novas) | quem fez o pedido | `/pedidos/{id}` |
-| Alguém pede o item | doador | `/doacoes/{id}` |
+| Alguém demonstra interesse no item ("Maria quer “Berço”") | doador | `/reservas/{id}` |
 | O doador confirma o pedido | receptor | `/reservas/{id}` |
 | Outro pedido foi confirmado | receptores que ficaram de fora | `/reservas/{id}` |
 | O doador desfaz a confirmação | receptor | `/reservas/{id}` |
