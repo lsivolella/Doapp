@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -104,5 +105,16 @@ describe('Busca', () => {
         abrir('/buscar?q=xyz');
 
         expect(await screen.findByText(/Nada encontrado/)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Ver tudo em/ })).not.toBeInTheDocument();
+    });
+
+    it('sem resultados para o termo, oferece a categoria provável', async () => {
+        doacoes.buscarDoacoes.mockResolvedValue([]);
+        solicitacoes.buscarSolicitacoes.mockResolvedValue([]);
+        abrir('/buscar?q=estante de livros');
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Ver tudo em Móveis' }));
+
+        await vi.waitFor(() => expect(doacoes.buscarDoacoes).toHaveBeenLastCalledWith({ q: '', categoriaId: 'cat-moveis', cidade: '' }));
     });
 });
