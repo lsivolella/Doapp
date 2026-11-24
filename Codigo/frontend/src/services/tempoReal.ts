@@ -5,7 +5,12 @@ import type { EventoBatePapo } from '@/types/eventoBatePapo';
 
 const FILA = '/user/queue/bate-papo';
 
-export function enderecoTempoReal(local: Pick<Location, 'protocol' | 'host'> = window.location) {
+// Em produção a API fica em outro domínio (VITE_API_URL); sem ela, usa o próprio site, como no proxy do Vite.
+export function enderecoTempoReal(
+  local: Pick<Location, 'protocol' | 'host'> = window.location,
+  urlDaApi: string = import.meta.env.VITE_API_URL ?? '',
+) {
+  if (urlDaApi) return `${urlDaApi.replace(/^http/, 'ws')}/api/ws`;
   return `${local.protocol === 'https:' ? 'wss' : 'ws'}://${local.host}/api/ws`;
 }
 
