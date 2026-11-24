@@ -75,6 +75,15 @@ describe('DetalheDoacao', () => {
         expect(screen.getByRole('button', { name: 'Quero este item' })).toBeEnabled();
     });
 
+    it('mostra o botão de interesse logo abaixo do título, antes de quem doa e da condição', async () => {
+        servicoDoacoes.buscarDoacao.mockResolvedValue(publicada({ doadorNome: 'Maria' }));
+        abrir();
+
+        const botao = await screen.findByRole('button', { name: 'Quero este item' });
+        const quemDoa = screen.getByRole('region', { name: 'Quem doa' });
+        expect(botao.compareDocumentPosition(quemDoa) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it('o receptor pede o item e a página passa a mostrar o pedido dele', async () => {
         servicoDoacoes.buscarDoacao
             .mockResolvedValueOnce(publicada())
@@ -105,7 +114,7 @@ describe('DetalheDoacao', () => {
         servicoDoacoes.buscarDoacao.mockResolvedValue(publicada());
         const router = abrir();
 
-        await userEvent.click(await screen.findByRole('link', { name: 'Entre para pedir o item' }));
+        await userEvent.click(await screen.findByRole('link', { name: 'Entre para demonstrar interesse' }));
 
         expect(router.state.location.pathname).toBe('/entrar');
         expect(router.state.location.state).toEqual({ de: '/doacoes/d1' });

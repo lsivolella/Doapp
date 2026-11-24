@@ -1,5 +1,3 @@
-import { MessageCircle } from 'lucide-react';
-
 import SeloVerificado, { EXPLICACAO_SELO } from '@/components/SeloVerificado';
 
 function CardDoador({ nome, verificado = false }: { nome: string; verificado?: boolean }) {
@@ -18,7 +16,6 @@ function CardDoador({ nome, verificado = false }: { nome: string; verificado?: b
                     </>
                 )}
             </div>
-            <MessageCircle size={20} className='shrink-0 text-faint' aria-hidden />
         </section>
     );
 }

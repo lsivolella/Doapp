@@ -142,6 +142,19 @@ function DetalheDoacao() {
                         )}
                     </header>
 
+                    {/* Logo abaixo do título: no notebook do teste de usabilidade, o botão ficava fora da tela. */}
+                    <section
+                        aria-label='Ações da doação'
+                        className={clsx(
+                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 lg:static lg:gap-3 lg:rounded-painel lg:border-0 lg:p-6 lg:shadow-card',
+                            logado
+                                ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
+                                : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+                        )}
+                    >
+                        <AcoesDoacao doacao={doacao} aoPedir={recarregar} />
+                    </section>
+
                     {doacao.doadorNome && !doacao.souDoador && <CardDoador nome={doacao.doadorNome} verificado={doacao.doadorVerificado} />}
 
                     {(doacao.condicao || doacao.formasEntrega.length > 0 || doacao.expiraEm) && (
@@ -174,18 +187,6 @@ function DetalheDoacao() {
                             </dl>
                         </section>
                     )}
-
-                    <section
-                        aria-label='Ações da doação'
-                        className={clsx(
-                            'fixed inset-x-0 z-10 flex flex-col gap-2 border-t border-line bg-surface px-4 pt-3 lg:static lg:gap-3 lg:rounded-painel lg:border-0 lg:p-6 lg:shadow-card',
-                            logado
-                                ? 'bottom-[calc(3.9rem+env(safe-area-inset-bottom))] pb-3'
-                                : 'bottom-0 pb-[max(1.25rem,env(safe-area-inset-bottom))]',
-                        )}
-                    >
-                        <AcoesDoacao doacao={doacao} aoPedir={recarregar} />
-                    </section>
 
                     <InfoBanner tone='safe' title='Dicas de segurança' icon={<ShieldCheck size={18} className='text-sage' />}>
                         Combinem a entrega em um lugar público e movimentado. Não compartilhe seu endereço.
