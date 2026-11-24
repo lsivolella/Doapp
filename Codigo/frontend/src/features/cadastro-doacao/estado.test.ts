@@ -54,7 +54,7 @@ describe('cadastroReducer', () => {
 
   it('adiciona e remove fotos', () => {
     const estado = aplicar(
-      { ...estadoInicial, erros: { fotos: 'Adicione pelo menos uma foto do item.' } },
+      { ...estadoInicial, erros: { fotos: 'Adicione pelo menos uma foto do item para publicar.' } },
       { tipo: 'fotoAdicionada', foto: foto('f1') },
       { tipo: 'fotoAdicionada', foto: foto('f2') },
       { tipo: 'fotoRemovida', fotoId: 'f1' },

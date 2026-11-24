@@ -47,15 +47,23 @@ export function camposPendentes(erros: Erros, etapa: number): string[] {
 type Contexto = {
   ehAlimento: boolean;
   hoje: string;
+  /**
+   * A foto só é exigida na publicação. No teste de usabilidade, quem não achava
+   * a foto no computador ficava preso na primeira etapa e desistia; agora dá
+   * para preencher o resto e voltar às fotos antes de publicar.
+   */
+  publicando?: boolean;
 };
 
-export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, hoje }: Contexto): Erros {
+export const FALTA_FOTO = 'Adicione pelo menos uma foto do item para publicar.';
+
+export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, hoje, publicando = false }: Contexto): Erros {
   const erros: Erros = {};
   const tamanho = (valor: string) => valor.trim().length;
 
   if (etapa === 1) {
-    if (f.fotos.length < DOACAO.fotos.minimo) {
-      erros.fotos = 'Adicione pelo menos uma foto do item.';
+    if (publicando && f.fotos.length < DOACAO.fotos.minimo) {
+      erros.fotos = FALTA_FOTO;
     } else if (f.fotos.length > DOACAO.fotos.maximo) {
       erros.fotos = `Use no máximo ${DOACAO.fotos.maximo} fotos.`;
     }
@@ -107,7 +115,7 @@ export function validarEtapa(etapa: number, f: FormularioDoacao, { ehAlimento, h
 
 export function primeiraEtapaComErro(f: FormularioDoacao, contexto: Contexto) {
   for (let etapa = 1; etapa < TOTAL_ETAPAS; etapa++) {
-    const erros = validarEtapa(etapa, f, contexto);
+    const erros = validarEtapa(etapa, f, { ...contexto, publicando: true });
     if (Object.keys(erros).length > 0) return { etapa, erros };
   }
   return null;

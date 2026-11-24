@@ -35,7 +35,9 @@ function EtapaRevisao() {
     const f = estado.formulario;
     const juntar = (...partes: (string | false | null | undefined)[]) => partes.filter(Boolean).join(' · ') || '—';
 
-    const fotos = f.fotos.length === 1 ? '1 foto' : `${f.fotos.length} fotos`;
+    const fotos = f.fotos.length === 0
+        ? 'Nenhuma foto ainda (é preciso pelo menos uma para publicar)'
+        : f.fotos.length === 1 ? '1 foto' : `${f.fotos.length} fotos`;
     const validade = ehAlimento && (f.naoPerecivel ? 'Não perecível' : f.validade && `Validade: ${formatarData(`${f.validade}T12:00:00`)}`);
     const tags = f.tags.length > 0 && `Tags: ${f.tags.join(', ')}`;
     const prazo = formatarData(somarDias(new Date(), DOACAO.diasDisponivel));

@@ -14,8 +14,10 @@ describe('validarEtapa', () => {
     }
   });
 
-  it('etapa 1 exige só a foto', () => {
-    expect(validarEtapa(1, formularioVazio, comum)).toEqual({ fotos: 'Adicione pelo menos uma foto do item.' });
+  it('etapa 1 deixa avançar sem foto, que só é exigida na publicação', () => {
+    expect(validarEtapa(1, formularioVazio, comum)).toEqual({});
+    expect(validarEtapa(1, formularioVazio, { ...comum, publicando: true }))
+      .toEqual({ fotos: 'Adicione pelo menos uma foto do item para publicar.' });
   });
 
   it('etapa 1 limita a 10 fotos', () => {
@@ -79,6 +81,13 @@ describe('primeiraEtapaComErro', () => {
   it('aponta a primeira etapa incompleta', () => {
     expect(primeiraEtapaComErro(formularioCompleto({ condicao: null, bairro: '' }), comum)?.etapa).toBe(2);
     expect(primeiraEtapaComErro(formularioCompleto(), comum)).toBeNull();
+  });
+
+  it('volta para as fotos quando falta foto na publicação', () => {
+    expect(primeiraEtapaComErro(formularioCompleto({ fotos: [] }), comum)).toEqual({
+      etapa: 1,
+      erros: { fotos: 'Adicione pelo menos uma foto do item para publicar.' },
+    });
   });
 });
 
