@@ -49,6 +49,11 @@ function montar(local?: { bairro: string; cidade: string }, formasEntrega: Forma
     );
 }
 
+async function limparLocal() {
+    await userEvent.clear(screen.getByLabelText('Bairro'));
+    await userEvent.clear(screen.getByLabelText('Cidade'));
+}
+
 function simularGeolocalizacao(getCurrentPosition: Geolocation['getCurrentPosition']) {
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
 }
@@ -109,6 +114,7 @@ describe('EtapaLocalizacao', () => {
 
     it('exige bairro, cidade e forma de entrega ao avançar', async () => {
         montar(undefined, []);
+        await limparLocal();
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
@@ -117,8 +123,25 @@ describe('EtapaLocalizacao', () => {
         expect(screen.getByText('Escolha pelo menos uma forma de entrega.')).toBeInTheDocument();
     });
 
-    it('preenche bairro e cidade com a localização da conta', async () => {
+    it('já abre com o bairro e a cidade da conta', () => {
         montar();
+
+        expect(screen.getByLabelText('Bairro')).toHaveValue('Savassi');
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
+        expect(screen.getByText('Usamos o bairro da sua conta. Se o item estiver em outro lugar, é só mudar.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Usar localização da conta' })).not.toBeInTheDocument();
+    });
+
+    it('não troca o local que o rascunho já tinha', () => {
+        montar({ bairro: 'Ipiranga', cidade: 'Belo Horizonte' });
+
+        expect(screen.getByLabelText('Bairro')).toHaveValue('Ipiranga');
+    });
+
+    it('depois de mudar o bairro, volta para o da conta pelo botão', async () => {
+        montar();
+        await userEvent.clear(screen.getByLabelText('Bairro'));
+        await userEvent.type(screen.getByLabelText('Bairro'), 'Centro');
 
         await userEvent.click(screen.getByRole('button', { name: 'Usar localização da conta' }));
 
@@ -153,6 +176,7 @@ describe('EtapaLocalizacao', () => {
 
     it('exige bairro e cidade ao avançar', async () => {
         montar();
+        await limparLocal();
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 

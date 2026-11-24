@@ -7,7 +7,7 @@ import FieldGroup from '@/components/Field/FieldGroup';
 import TextField from '@/components/Field/TextField';
 import OptionCard from '@/components/OptionCard';
 import { SOLICITACAO } from '@/config/solicitacao';
-import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import { useLocalDaContaInicial } from '@/hooks/useLocalDaContaInicial';
 import type { Categoria } from '@/services/categorias';
 import { URGENCIAS } from '@/types/solicitacao';
 
@@ -30,7 +30,11 @@ function EtapaCategoriaUrgencia({
     carregandoCategorias,
     erroCategorias,
 }: EtapaCategoriaUrgenciaProps) {
-    const localDaConta = useAutenticacao().usuario?.localizacao;
+    const localDaConta = useLocalDaContaInicial(!formulario.bairro.trim() && !formulario.cidade.trim(), (local) => {
+        alterar('bairro', local.bairro);
+        alterar('cidade', local.cidade);
+    });
+    const daConta = Boolean(localDaConta && formulario.bairro === localDaConta.bairro && formulario.cidade === localDaConta.cidade);
 
     function usarLocalizacaoDaConta() {
         if (!localDaConta) return;
@@ -76,10 +80,12 @@ function EtapaCategoriaUrgencia({
 
             <FieldGroup
                 legend='Onde você está'
-                hint='Ajuda a encontrar doadores perto de você. Só o bairro e a cidade aparecem, nunca o seu endereço.'
+                hint={daConta
+                    ? 'Usamos o bairro da sua conta. Só o bairro e a cidade aparecem, nunca o seu endereço.'
+                    : 'Ajuda a encontrar doadores perto de você. Só o bairro e a cidade aparecem, nunca o seu endereço.'}
                 className='grid gap-4 sm:grid-cols-2'
             >
-                {localDaConta && (
+                {localDaConta && !daConta && (
                     <div className='sm:col-span-2'>
                         <Button variant='outline' icon={<House size={18} aria-hidden />} onClick={usarLocalizacaoDaConta}>
                             Usar localização da conta

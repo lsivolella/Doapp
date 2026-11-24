@@ -8,8 +8,8 @@ import TextField from '@/components/Field/TextField';
 import InfoBanner from '@/components/InfoBanner';
 import OptionCard from '@/components/OptionCard';
 import { DOACAO } from '@/config/doacao';
-import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
 import { useGeolocalizacao } from '@/hooks/useGeolocalizacao';
+import { useLocalDaContaInicial } from '@/hooks/useLocalDaContaInicial';
 import { coordenadasDoBairro, type Coordenadas } from '@/services/localizacao';
 import { FORMAS_ENTREGA, type FormaEntrega } from '@/types/doacao';
 import { formatarData, somarDias } from '@/utils/datas';
@@ -35,8 +35,11 @@ function EtapaLocalizacao() {
     const { estado, alterar } = useCadastroDoacao();
     const { formulario, erros } = estado;
     const geolocalizacao = useGeolocalizacao();
-    const { usuario } = useAutenticacao();
-    const localDaConta = usuario?.localizacao;
+    const localDaConta = useLocalDaContaInicial(
+        !formulario.bairro.trim() && !formulario.cidade.trim(),
+        (local) => alterar({ bairro: local.bairro, cidade: local.cidade }),
+    );
+    const daConta = Boolean(localDaConta && formulario.bairro === localDaConta.bairro && formulario.cidade === localDaConta.cidade);
     const [busca, setBusca] = useState<BuscaMapa | null>(null);
 
     const bairro = formulario.bairro.trim();
@@ -102,6 +105,11 @@ function EtapaLocalizacao() {
                     cidade: cidadeDoCep,
                 })}
             />
+            {daConta && (
+                <p className='text-caption leading-snug text-muted'>
+                    Usamos o bairro da sua conta. Se o item estiver em outro lugar, é só mudar.
+                </p>
+            )}
             <div className='grid gap-4 sm:grid-cols-2'>
                 <TextField
                     label='Bairro'
@@ -125,7 +133,7 @@ function EtapaLocalizacao() {
 
             <div className='flex flex-col items-start gap-2'>
                 <div className='flex flex-wrap gap-3'>
-                    {localDaConta && (
+                    {localDaConta && !daConta && (
                         <Button variant='outline' icon={<House size={18} aria-hidden />} onClick={usarLocalizacaoDaConta}>
                             Usar localização da conta
                         </Button>
