@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import { tempoDesde } from '@/features/solicitacao/formatos';
@@ -12,9 +13,16 @@ interface PedidosRecebidosProps {
 
 function PedidosRecebidos({ doacaoId }: PedidosRecebidosProps) {
     const { pedidos, carregando, erro } = usePedidosDaDoacao(doacaoId, true);
+    const { hash } = useLocation();
+    const secao = useRef<HTMLElement>(null);
+
+    // O cartão do perfil leva para /doacoes/{id}#interessados: rola até a lista quando ela carrega.
+    useEffect(() => {
+        if (hash === '#interessados' && !carregando) secao.current?.scrollIntoView?.({ block: 'start' });
+    }, [hash, carregando]);
 
     return (
-        <section aria-labelledby='titulo-pedidos' className='flex flex-col gap-4 rounded-painel bg-surface p-5 shadow-card md:p-7'>
+        <section ref={secao} id='interessados' aria-labelledby='titulo-pedidos' className='flex flex-col gap-4 rounded-painel bg-surface p-5 shadow-card md:p-7'>
             <div className='flex flex-col gap-1'>
                 <p className='text-eyebrow text-accent'>Sua doação</p>
                 <h2 id='titulo-pedidos' className='text-title-3'>Interessados</h2>

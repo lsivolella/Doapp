@@ -54,7 +54,7 @@ describe('MinhasDoacoes', () => {
         const router = abrir();
 
         await screen.findByRole('heading', { name: 'Berço de madeira' });
-        expect(within(linhaDe('Berço de madeira')).getByRole('link', { name: 'Ver 2 interessados' })).toHaveAttribute('href', '/doacoes/d1');
+        expect(within(linhaDe('Berço de madeira')).getByRole('link', { name: 'Ver 2 interessados' })).toHaveAttribute('href', '/doacoes/d1#interessados');
         expect(within(linhaDe('Berço de madeira')).getByText(/2 interessados · publicada agora/)).toBeInTheDocument();
         expect(within(linhaDe('Casacos infantis')).getByRole('link', { name: 'Ver doação' })).toHaveAttribute('href', '/doacoes/d2');
 

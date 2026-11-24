@@ -12,9 +12,11 @@ interface ItemCardProps {
     likes?: number;
     status?: string;
     verified?: boolean;
+    /** Aviso em destaque abaixo das etiquetas, como "2 interessados" para quem doa. */
+    highlight?: string;
 }
 
-function ItemCard({ title, description, photoUrl, chips = [], location, likes, status, verified = false }: ItemCardProps) {
+function ItemCard({ title, description, photoUrl, chips = [], location, likes, status, verified = false, highlight }: ItemCardProps) {
     return (
         <article className='flex flex-col gap-3'>
             <div className='relative flex aspect-[6/5] items-center justify-center overflow-hidden rounded-3xl bg-sage-soft'>
@@ -39,6 +41,9 @@ function ItemCard({ title, description, photoUrl, chips = [], location, likes, s
                             <li key={chip} className='rounded-full bg-surface-soft px-2.5 py-1 text-caption-medium'>{chip}</li>
                         ))}
                     </ul>
+                )}
+                {highlight && (
+                    <p className='self-start rounded-full bg-highlight-soft px-3 py-1 text-caption-medium text-foreground'>{highlight}</p>
                 )}
                 <div className='flex items-center justify-between text-caption text-muted'>
                     <span className='flex items-center gap-1'>
