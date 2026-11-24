@@ -72,7 +72,7 @@ describe('DetalheDoacao', () => {
         abrir();
 
         expect(await screen.findByText('Status: Disponível')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Pedir item' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Quero este item' })).toBeEnabled();
     });
 
     it('o receptor pede o item e a página passa a mostrar o pedido dele', async () => {
@@ -82,12 +82,12 @@ describe('DetalheDoacao', () => {
         servicoReservas.pedirItem.mockResolvedValue(pedido({ souDoador: false, souReceptor: true, receptorNome: null }));
         abrir();
 
-        await userEvent.click(await screen.findByRole('button', { name: 'Pedir item' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Quero este item' }));
 
         expect(servicoReservas.pedirItem).toHaveBeenCalledWith('d1');
-        expect(await screen.findByText(/Pedido enviado/)).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Ver meu pedido' })).toHaveAttribute('href', '/reservas/r1');
-        expect(screen.queryByRole('button', { name: 'Pedir item' })).not.toBeInTheDocument();
+        expect(await screen.findByText(/Interesse registrado/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Acompanhar' })).toHaveAttribute('href', '/reservas/r1');
+        expect(screen.queryByRole('button', { name: 'Quero este item' })).not.toBeInTheDocument();
     });
 
     it('mostra o erro da API quando o pedido não pode ser feito', async () => {
@@ -95,7 +95,7 @@ describe('DetalheDoacao', () => {
         servicoReservas.pedirItem.mockRejectedValue(new ApiError(409, 'Esta doação não está mais disponível.'));
         abrir();
 
-        await userEvent.click(await screen.findByRole('button', { name: 'Pedir item' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Quero este item' }));
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Esta doação não está mais disponível.');
     });
@@ -118,7 +118,7 @@ describe('DetalheDoacao', () => {
 
         expect(await screen.findByText('Status: Reservada')).toBeInTheDocument();
         expect(screen.getByText('Este item foi reservado para outra pessoa.')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Pedir item' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Quero este item' })).not.toBeInTheDocument();
     });
 
     it('quem teve a reserva confirmada vê o aviso e o link do pedido', async () => {
@@ -128,7 +128,7 @@ describe('DetalheDoacao', () => {
         abrir();
 
         expect(await screen.findByText('O doador reservou este item para você.')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Ver meu pedido' })).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Acompanhar' })).toBeInTheDocument();
     });
 
     it('o doador vê quantos pedidos tem e a lista com o primeiro nome de cada receptor', async () => {
@@ -139,12 +139,12 @@ describe('DetalheDoacao', () => {
         ]);
         abrir();
 
-        expect(await screen.findByText('Você tem 2 pedidos para analisar.')).toBeInTheDocument();
-        const lista = await screen.findByRole('region', { name: 'Pedidos recebidos' });
+        expect(await screen.findByText('2 pessoas querem este item.')).toBeInTheDocument();
+        const lista = await screen.findByRole('region', { name: 'Interessados' });
         expect(within(lista).getByText('Maria')).toBeInTheDocument();
         expect(within(lista).getByText('João')).toBeInTheDocument();
-        expect(within(lista).getAllByRole('link', { name: 'Ver pedido' })[0]).toHaveAttribute('href', '/reservas/r1');
-        expect(screen.queryByRole('button', { name: 'Pedir item' })).not.toBeInTheDocument();
+        expect(within(lista).getAllByRole('link', { name: 'Ver detalhes' })[0]).toHaveAttribute('href', '/reservas/r1');
+        expect(screen.queryByRole('button', { name: 'Quero este item' })).not.toBeInTheDocument();
     });
 
     it('quem não é o doador não pede a lista de pedidos', async () => {
@@ -154,7 +154,7 @@ describe('DetalheDoacao', () => {
         await screen.findByText('Status: Disponível');
 
         expect(servicoReservas.listarPedidosDaDoacao).not.toHaveBeenCalled();
-        expect(screen.queryByRole('region', { name: 'Pedidos recebidos' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Interessados' })).not.toBeInTheDocument();
     });
 
     it('doação entregue mostra o status final', async () => {

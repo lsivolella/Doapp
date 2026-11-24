@@ -19,24 +19,24 @@ function textoDoPedido(reserva: Reserva) {
     const nome = reserva.receptorNome ?? 'A pessoa';
     if (reserva.souDoador) {
         switch (reserva.situacao) {
-            case 'PENDENTE': return `${nome} quer receber este item. Se você confirmar, os outros pedidos serão encerrados.`;
+            case 'PENDENTE': return `${nome} quer receber este item. Se você confirmar, as outras pessoas interessadas serão avisadas.`;
             case 'CONFIRMADA': return `Item reservado para ${nome}. Na entrega, confirme com o código de ${nome}.`;
             case 'ENTREGUE': return reserva.confirmacaoEntrega === 'CODIGO'
                 ? `Você entregou o item em mãos para ${nome}, com o código. A doação está concluída.`
                 : `${nome} confirmou que recebeu o item. A doação está concluída.`;
-            case 'CANCELADA': return `${nome} desistiu do pedido.`;
+            case 'CANCELADA': return `${nome} desistiu do item.`;
             case 'REVOGADA': return 'Você desfez esta reserva. O item voltou a ficar disponível.';
-            case 'ENCERRADA': return 'Este pedido foi encerrado porque você escolheu outro ou a doação expirou.';
+            case 'ENCERRADA': return 'Você escolheu outra pessoa para este item, ou a doação expirou.';
         }
     }
     switch (reserva.situacao) {
-        case 'PENDENTE': return 'Pedido enviado. Agora é só aguardar a resposta do doador.';
+        case 'PENDENTE': return 'Interesse registrado. Agora é só aguardar a resposta do doador.';
         case 'CONFIRMADA': return 'O doador reservou este item para você. Na entrega, mostre o código abaixo.';
         case 'ENTREGUE': return reserva.confirmacaoEntrega === 'CODIGO'
             ? 'Item entregue em mãos, confirmado com o código. A doação está concluída.'
             : 'Você confirmou que recebeu o item. A doação está concluída.';
-        case 'CANCELADA': return 'Você cancelou este pedido.';
-        case 'REVOGADA': return 'O doador desfez a reserva. Você pode pedir o item de novo se ele estiver disponível.';
+        case 'CANCELADA': return 'Você desistiu deste item.';
+        case 'REVOGADA': return 'O doador desfez a reserva. Se ele ainda estiver disponível, você pode demonstrar interesse de novo.';
         case 'ENCERRADA': return 'Este item foi reservado para outra pessoa ou a doação expirou.';
     }
 }
@@ -65,24 +65,24 @@ function DetalheReserva() {
                     {reserva.doacaoTitulo ?? 'Doação'}
                 </Link>
                 <span aria-hidden>›</span>
-                <span aria-current='page' className='text-foreground'>Pedido</span>
+                <span aria-current='page' className='text-foreground'>Reserva</span>
             </nav>
 
             <header className='flex flex-col gap-3'>
                 <RotuloNumerado>{reserva.doacaoTitulo ?? 'Doação'}</RotuloNumerado>
                 <h1 className='text-title-1 font-semibold break-words md:text-[2.75rem]'>
-                    {souDoador ? 'Pedido para a sua doação' : 'Seu pedido'}
+                    {souDoador ? 'Interesse na sua doação' : 'Seu interesse'}
                 </h1>
                 <div className='flex flex-wrap items-center gap-3'>
                     <span className='inline-flex items-center gap-2 rounded-full bg-highlight-soft px-3 py-1.5 text-eyebrow'>
                         <span aria-hidden className='size-2 rounded-full bg-highlight' />
                         {rotuloSituacaoReserva(situacao)}
                     </span>
-                    <p className='text-body text-muted'>Pedido feito {tempoDesde(reserva.criadaEm)}</p>
+                    <p className='text-body text-muted'>Interesse registrado {tempoDesde(reserva.criadaEm)}</p>
                 </div>
             </header>
 
-            <section aria-label='Situação do pedido' className='flex flex-col gap-5 rounded-painel bg-surface p-5 shadow-card md:p-7'>
+            <section aria-label='Situação da reserva' className='flex flex-col gap-5 rounded-painel bg-surface p-5 shadow-card md:p-7'>
                 <LinhaDoTempo situacao={situacao} confirmacao={reserva.confirmacaoEntrega} />
                 {souDoador && reserva.receptorNome && (
                     <p className='flex items-center gap-3 text-title-3'>
@@ -98,7 +98,7 @@ function DetalheReserva() {
                     <AcaoComConfirmacao
                         rotulo='Confirmar reserva'
                         titulo='Reservar o item para esta pessoa?'
-                        descricao='O item continua na lista, mas aparece como reservado e não recebe mais pedidos. Os outros pedidos pendentes serão encerrados.'
+                        descricao='O item continua na lista como reservado e para de receber interessados. As outras pessoas interessadas serão avisadas.'
                         rotuloConfirmar='Sim, confirmar reserva'
                         executar={() => confirmarReserva(reserva.id)}
                         aoConcluir={atualizar}
@@ -115,7 +115,7 @@ function DetalheReserva() {
                         rotulo='Desfazer reserva'
                         variant='outline'
                         titulo='Desfazer esta reserva?'
-                        descricao='O item volta a ficar disponível. Quem foi dispensado precisa pedir de novo.'
+                        descricao='O item volta a ficar disponível. Quem não foi escolhido precisa demonstrar interesse de novo.'
                         rotuloConfirmar='Sim, desfazer reserva'
                         executar={() => revogarReserva(reserva.id)}
                         aoConcluir={atualizar}
@@ -134,10 +134,10 @@ function DetalheReserva() {
                 )}
                 {souReceptor && (situacao === 'PENDENTE' || situacao === 'CONFIRMADA') && (
                     <AcaoComConfirmacao
-                        rotulo={situacao === 'PENDENTE' ? 'Cancelar pedido' : 'Cancelar reserva'}
+                        rotulo={situacao === 'PENDENTE' ? 'Desistir do item' : 'Cancelar reserva'}
                         variant='outline'
-                        titulo={situacao === 'PENDENTE' ? 'Cancelar este pedido?' : 'Cancelar esta reserva?'}
-                        descricao='O item volta a ficar disponível para outras pessoas. Se mudar de ideia, você pode pedir de novo.'
+                        titulo={situacao === 'PENDENTE' ? 'Desistir deste item?' : 'Cancelar esta reserva?'}
+                        descricao='O item volta a ficar disponível para outras pessoas. Se mudar de ideia, é só demonstrar interesse de novo.'
                         rotuloConfirmar='Sim, cancelar'
                         executar={() => cancelarReserva(reserva.id)}
                         aoConcluir={atualizar}
@@ -151,7 +151,7 @@ function DetalheReserva() {
                 <section aria-label='Combinar a entrega' className='flex flex-col gap-3'>
                     <IniciarConversa
                         inicio={{ reservaId: reserva.id }}
-                        rotulo={souDoador ? `Conversar com ${reserva.receptorNome ?? 'quem pediu'}` : 'Conversar com o doador'}
+                        rotulo={souDoador ? `Conversar com ${reserva.receptorNome ?? 'a pessoa interessada'}` : 'Conversar com o doador'}
                         variant={situacao === 'CONFIRMADA' ? 'primary' : 'secondary'}
                     />
                     <InfoBanner tone='safe' title='Combinando a entrega' icon={<MessageCircle size={18} className='text-sage' />}>

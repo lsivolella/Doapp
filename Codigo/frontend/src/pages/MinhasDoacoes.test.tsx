@@ -54,8 +54,8 @@ describe('MinhasDoacoes', () => {
         const router = abrir();
 
         await screen.findByRole('heading', { name: 'Berço de madeira' });
-        expect(within(linhaDe('Berço de madeira')).getByRole('link', { name: 'Ver 2 pedidos' })).toHaveAttribute('href', '/doacoes/d1');
-        expect(within(linhaDe('Berço de madeira')).getByText(/2 pedidos · publicada agora/)).toBeInTheDocument();
+        expect(within(linhaDe('Berço de madeira')).getByRole('link', { name: 'Ver 2 interessados' })).toHaveAttribute('href', '/doacoes/d1');
+        expect(within(linhaDe('Berço de madeira')).getByText(/2 interessados · publicada agora/)).toBeInTheDocument();
         expect(within(linhaDe('Casacos infantis')).getByRole('link', { name: 'Ver doação' })).toHaveAttribute('href', '/doacoes/d2');
 
         await userEvent.click(screen.getByRole('tab', { name: 'Em andamento (1)' }));
@@ -141,6 +141,6 @@ describe('MinhasDoacoes', () => {
     it('aba vazia explica o que aparece nela', async () => {
         abrir('/minhas-doacoes?aba=andamento', [DISPONIVEL]);
 
-        expect(await screen.findByText('Quando você confirmar um pedido, a doação aparece aqui.')).toBeInTheDocument();
+        expect(await screen.findByText('Quando você escolher quem recebe, a doação aparece aqui.')).toBeInTheDocument();
     });
 });

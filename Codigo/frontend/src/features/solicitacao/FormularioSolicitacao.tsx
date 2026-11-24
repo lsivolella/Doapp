@@ -32,7 +32,7 @@ import SolicitacaoCard from './SolicitacaoCard';
 
 const TEXTOS = {
     cadastro: {
-        titulo: 'Cadastrar pedido de doação',
+        titulo: 'Cadastrar pedido de ajuda',
         ultimaEtapa: 'Revisar e publicar',
         pergunta: 'Tudo certo para publicar?',
         enviar: 'Publicar pedido',

@@ -43,5 +43,6 @@ export function rotuloDaAcao({ tipo, link }: Notificacao) {
   if (link.startsWith('/bate-papo')) return 'Responder';
   if (tipo === 'COMBINACAO') return 'Ver sugestão';
   if (link.startsWith('/doacoes')) return 'Ver doação';
+  if (link.startsWith('/reservas')) return 'Ver detalhes';
   return 'Ver pedido';
 }

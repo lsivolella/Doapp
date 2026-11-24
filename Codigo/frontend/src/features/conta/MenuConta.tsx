@@ -11,7 +11,7 @@ type Item = { rotulo: string; para: string; icone: LucideIcon; ativo: (caminho: 
 const ITENS: Item[] = [
     { rotulo: 'Meu perfil', para: '/voce', icone: UserRound, ativo: (c, aba) => c === '/voce' && aba !== 'doando' && aba !== 'pedindo' },
     { rotulo: 'Minhas doações', para: '/minhas-doacoes', icone: Gift, ativo: (c) => c === '/minhas-doacoes' },
-    { rotulo: 'Meus pedidos', para: '/voce?aba=pedindo', icone: HandHelping, ativo: (c, aba) => c === '/voce' && aba === 'pedindo' },
+    { rotulo: 'Pedidos e interesses', para: '/voce?aba=pedindo', icone: HandHelping, ativo: (c, aba) => c === '/voce' && aba === 'pedindo' },
     { rotulo: 'Notificações', para: '/notificacoes', icone: Bell, ativo: (c) => c === '/notificacoes' },
     { rotulo: 'Dados da conta', para: '/conta', icone: Settings, ativo: (c) => c === '/conta' },
     { rotulo: 'Dicas de segurança', para: '/dicas-de-seguranca', icone: ShieldCheck, ativo: (c) => c === '/dicas-de-seguranca' },

@@ -15,7 +15,7 @@ function AbaPedidos({ pedidos, vazio }: { pedidos: Pedidos; vazio: string }) {
         <div className='flex flex-col gap-8'>
             {reservas.length > 0 && (
                 <section aria-labelledby='titulo-itens-pedidos' className='flex flex-col gap-3'>
-                    <h2 id='titulo-itens-pedidos' className='text-subtitle'>Itens que você pediu</h2>
+                    <h2 id='titulo-itens-pedidos' className='text-subtitle'>Itens que você quer</h2>
                     <ul className='flex flex-col gap-3'>
                         {reservas.map((reserva) => (
                             <li key={reserva.id}>
@@ -36,7 +36,7 @@ function AbaPedidos({ pedidos, vazio }: { pedidos: Pedidos; vazio: string }) {
             )}
             {solicitacoes.length > 0 && (
                 <section aria-labelledby='titulo-pedidos-publicados' className='flex flex-col gap-3'>
-                    <h2 id='titulo-pedidos-publicados' className='text-subtitle'>Pedidos que você publicou</h2>
+                    <h2 id='titulo-pedidos-publicados' className='text-subtitle'>Pedidos de ajuda que você publicou</h2>
                     <ul className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                         {solicitacoes.map((solicitacao) => (
                             <li key={solicitacao.id}>

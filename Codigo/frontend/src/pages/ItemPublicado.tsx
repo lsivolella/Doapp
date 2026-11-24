@@ -13,8 +13,8 @@ import { rotuloCondicao, rotuloFormaEntrega, type Doacao } from '@/types/doacao'
 import { formatarData } from '@/utils/datas';
 
 const PROXIMOS_PASSOS = [
-    { icone: Inbox, texto: 'Quem precisar faz um pedido pelo anúncio' },
-    { icone: MessageCircle, texto: 'Você conversa com quem pediu e escolhe quem recebe' },
+    { icone: Inbox, texto: 'Quem precisar demonstra interesse pelo anúncio' },
+    { icone: MessageCircle, texto: 'Você conversa com os interessados e escolhe quem recebe' },
     { icone: CalendarCheck, texto: 'Vocês combinam o dia e o lugar da entrega' },
 ];
 

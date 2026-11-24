@@ -3,7 +3,7 @@ import { Check } from 'lucide-react';
 
 import type { ConfirmacaoEntrega, SituacaoReserva } from '@/types/reserva';
 
-const PASSOS = ['Pedido enviado', 'Doador confirmou', 'Item recebido'] as const;
+const PASSOS = ['Interesse registrado', 'Doador confirmou', 'Item recebido'] as const;
 
 const ETAPA: Partial<Record<SituacaoReserva, number>> = { PENDENTE: 1, CONFIRMADA: 2, ENTREGUE: 3 };
 
@@ -12,7 +12,7 @@ function LinhaDoTempo({ situacao, confirmacao }: { situacao: SituacaoReserva; co
     if (!etapa) return null;
 
     return (
-        <ol aria-label='Andamento do pedido' className='flex items-start'>
+        <ol aria-label='Andamento da reserva' className='flex items-start'>
             {PASSOS.map((passo, indice) => {
                 const numero = indice + 1;
                 const feito = numero < etapa || (numero === etapa && situacao === 'ENTREGUE');

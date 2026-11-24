@@ -20,7 +20,7 @@ function PainelItem({ conversa }: { conversa: Conversa }) {
             </div>
             <div className='flex flex-col gap-2'>
                 {reserva && (
-                    <Link to={`/reservas/${reserva.id}`} className={buttonClasses('dark', 'w-full')}>Ver o pedido</Link>
+                    <Link to={`/reservas/${reserva.id}`} className={buttonClasses('dark', 'w-full')}>Acompanhar a reserva</Link>
                 )}
                 <Link to={caminhoDoItem(item)} className={buttonClasses('secondary', 'w-full')}>
                     Ver {rotuloTipoItem(item) === 'Doação' ? 'a doação' : 'o pedido'}

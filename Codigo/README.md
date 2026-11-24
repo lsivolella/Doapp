@@ -200,7 +200,7 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | DELETE | `/api/doacoes/{id}/fotos/{fotoId}` | dono | Remove uma foto; a doação disponível não pode ficar sem nenhuma |
 | POST | `/api/doacoes/{id}/publicar` | dono | Confere tudo e publica por 30 dias |
 | POST | `/api/doacoes/{id}/cancelar` | dono | Cancela uma doação disponível e encerra os pedidos pendentes (409 se estiver reservada ou encerrada) |
-| POST | `/api/doacoes/{id}/reservas` | logado | "Pedir item": o usuário pede uma doação disponível (409 se for a própria, se não estiver disponível ou se já pediu) |
+| POST | `/api/doacoes/{id}/reservas` | logado | "Quero este item": o usuário demonstra interesse numa doação disponível (409 se for a própria, se não estiver disponível ou se já pediu) |
 | GET | `/api/doacoes/{id}/reservas` | doador | Pedidos da doação (pendentes, confirmado e entregue), com o primeiro nome de quem pediu |
 | GET | `/api/reservas/minhas` | logado | Pedidos feitos pelo usuário |
 | GET | `/api/reservas/{id}` | doador ou receptor | Um pedido; para quem não participa, 404 |

@@ -27,13 +27,13 @@ function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
     if (meuPedido && pedidoAtivo(meuPedido.situacao)) {
         return (
             <>
-                <h2 className='hidden text-subtitle lg:block'>Seu pedido</h2>
+                <h2 className='hidden text-subtitle lg:block'>Seu interesse</h2>
                 <p className='text-body-l leading-snug'>
                     {meuPedido.situacao === 'CONFIRMADA'
                         ? 'O doador reservou este item para você.'
-                        : 'Pedido enviado. Agora é só aguardar a resposta do doador.'}
+                        : 'Interesse registrado. Agora é só aguardar a resposta do doador.'}
                 </p>
-                <Link to={`/reservas/${meuPedido.id}`} className={buttonClasses('outline', 'w-full')}>Ver meu pedido</Link>
+                <Link to={`/reservas/${meuPedido.id}`} className={buttonClasses('outline', 'w-full')}>Acompanhar</Link>
                 <IniciarConversa inicio={{ reservaId: meuPedido.id }} rotulo='Conversar com o doador' />
             </>
         );
@@ -55,11 +55,11 @@ function AcoesDoacao({ doacao, aoPedir }: AcoesDoacaoProps) {
 }
 
 function textoDoDoador(situacao: Doacao['situacao'], pendentes: number) {
-    if (situacao === 'RESERVADA') return 'Você reservou este item. Acompanhe o pedido confirmado na lista abaixo.';
+    if (situacao === 'RESERVADA') return 'Você reservou este item. Acompanhe na lista de interessados abaixo.';
     if (situacao === 'ENTREGUE') return 'Este item já foi entregue.';
     if (situacao === 'EXPIRADA') return 'Esta doação expirou e não está mais disponível.';
-    if (pendentes === 0) return 'Ninguém pediu este item ainda.';
-    return pendentes === 1 ? 'Você tem 1 pedido para analisar.' : `Você tem ${pendentes} pedidos para analisar.`;
+    if (pendentes === 0) return 'Ninguém demonstrou interesse ainda.';
+    return pendentes === 1 ? '1 pessoa quer este item.' : `${pendentes} pessoas querem este item.`;
 }
 
 function textoIndisponivel(situacao: Doacao['situacao']) {

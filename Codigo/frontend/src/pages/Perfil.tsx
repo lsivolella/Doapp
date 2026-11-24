@@ -50,7 +50,7 @@ function Perfil() {
     return (
         <LayoutConta>
             <div className='flex flex-col gap-8'>
-                <PageHeader title={usuario?.nome ?? 'Você'} subtitle='Acompanhe suas doações e seus pedidos.' />
+                <PageHeader title={usuario?.nome ?? 'Você'} subtitle='Acompanhe suas doações, seus pedidos de ajuda e os itens que você quer.' />
     
                 {carregando && (
                     <p role='status' className='flex items-center gap-2 py-8 text-body text-muted'>

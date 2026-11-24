@@ -24,7 +24,7 @@ function plural(quantidade: number, singular: string, plural: string) {
 function detalhe(doacao: Doacao, agora: Date) {
     switch (doacao.situacao) {
         case 'DISPONIVEL': {
-            const pedidos = plural(doacao.totalPedidos ?? 0, 'pedido', 'pedidos');
+            const pedidos = plural(doacao.totalPedidos ?? 0, 'interessado', 'interessados');
             return doacao.publicadaEm ? `${pedidos} · publicada ${tempoDesde(doacao.publicadaEm, agora)}` : pedidos;
         }
         case 'RESERVADA':
@@ -46,7 +46,7 @@ function acaoPrincipal(doacao: Doacao) {
     switch (doacao.situacao) {
         case 'DISPONIVEL':
             return pedidos > 0
-                ? { rotulo: `Ver ${plural(pedidos, 'pedido', 'pedidos')}`, para: pagina, variante: 'primary' as const }
+                ? { rotulo: `Ver ${plural(pedidos, 'interessado', 'interessados')}`, para: pagina, variante: 'primary' as const }
                 : { rotulo: 'Ver doação', para: pagina, variante: 'secondary' as const };
         case 'RESERVADA':
             return { rotulo: 'Ver reserva', para: pagina, variante: 'secondary' as const };
