@@ -191,6 +191,7 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/auth/redefinir-senha` | público | Troca a senha com o token do link e encerra todas as sessões da conta |
 | GET | `/api/categorias` | público | Lista as categorias em ordem alfabética |
 | GET | `/api/doacoes/rascunho` | logado | Rascunho de doação do usuário (204 se não houver) |
+| GET | `/api/doacoes/buscar` | público | Busca doações disponíveis e reservadas por `q`, `categoriaId` e `cidade` (veja "Busca"); traz `souDoador` nas do usuário logado |
 | GET | `/api/doacoes/minhas` | logado | Todas as doações do usuário, de qualquer situação, das mais recentes para as mais antigas; as disponíveis trazem `totalPedidos` |
 | POST | `/api/doacoes` | logado | Cria o rascunho (409 se já existir um) |
 | GET | `/api/doacoes/{id}` | público* | Doação publicada; um rascunho só para quem o criou |
@@ -222,6 +223,7 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 | POST | `/api/notificacoes/{id}/lida` | logado | Marca uma notificação como lida (404 se não for do usuário) |
 | POST | `/api/notificacoes/lidas` | logado | Marca todas como lidas |
 | POST | `/api/solicitacoes` | logado | Cadastra um pedido (obrigatórios: `titulo`, `categoriaId`, `urgencia`) |
+| GET | `/api/solicitacoes/buscar` | público | Busca pedidos abertos por `q`, `categoriaId`, `cidade` e `urgencia` |
 | GET | `/api/solicitacoes/{id}` | público | Pedido, sem dados de quem pediu; `souDono` diz se é do usuário logado |
 | PUT | `/api/solicitacoes/{id}` | dono | Edita um pedido aberto |
 | POST | `/api/solicitacoes/{id}/cancelar` | dono | Cancela um pedido aberto (não dá para reabrir) |
@@ -235,6 +237,12 @@ A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id
 A leitura (`GET /api/**`) é pública, menos `/api/auth/eu`, `/api/doacoes/rascunho`, `/api/doacoes/minhas`, as reservas, as combinações, as conversas, o perfil e as notificações, que trazem dados de quem está logado. Criar, editar ou excluir exige login: envie o token no cabeçalho `Authorization: Bearer <token>`. Um token vencido, adulterado ou encerrado pelo logout devolve 401. Um job diário marca como `EXPIRADA` as doações cujo prazo terminou.
 
 A urgência de um pedido é `BAIXA`, `MEDIA` ou `ALTA` (na tela: "Sem pressa", "Em breve" e "Urgente"). A resposta de um pedido nunca traz o `receptorId` nem contatos de quem pediu (RNF03). Editar ou cancelar um pedido que não está aberto devolve 409.
+
+### Busca
+
+A busca por texto (`q`) procura cada palavra separadamente no título, na descrição e nas tags (só título e descrição nos pedidos), em qualquer ordem e sem diferenciar acento e maiúsculas. Cada palavra é comparada pelo radical, sem o plural: "carrinhos de bebê" encontra "Carrinho de bebê dobrável", e "coberta" encontra "Cobertores". Palavras de ligação como "de", "para" e "com" são ignoradas. A regra fica em `TextoBusca.palavrasDaBusca`.
+
+Quando nada é encontrado, o front-end sugere a categoria provável do termo ("Ver tudo em Móveis"), com as mesmas palavras-chave usadas para sugerir a categoria no cadastro (`features/categoria/exemplos.ts`).
 
 ### Sugestões (match)
 
