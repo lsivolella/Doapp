@@ -61,13 +61,13 @@ describe('EtapaDetalhes', () => {
         await userEvent.click(screen.getByText('Roupas'));
         expect(screen.queryByLabelText('Data de validade')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getByText('Alimentos'));
+        await userEvent.click(screen.getByRole('radio', { name: 'Alimentos' }));
         expect(screen.getByLabelText('Data de validade')).toBeEnabled();
     });
 
     it('"Não perecível" desativa e limpa a data de validade', async () => {
         montar();
-        await userEvent.click(screen.getByText('Alimentos'));
+        await userEvent.click(screen.getByRole('radio', { name: 'Alimentos' }));
         await userEvent.type(screen.getByLabelText('Data de validade'), '2099-12-31');
 
         await userEvent.click(screen.getByRole('switch', { name: 'Não perecível' }));
@@ -78,7 +78,7 @@ describe('EtapaDetalhes', () => {
 
     it('exige a validade de alimento perecível ao avançar', async () => {
         montar();
-        await userEvent.click(screen.getByText('Alimentos'));
+        await userEvent.click(screen.getByRole('radio', { name: 'Alimentos' }));
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 

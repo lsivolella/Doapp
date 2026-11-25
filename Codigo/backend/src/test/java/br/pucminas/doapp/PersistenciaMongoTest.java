@@ -566,4 +566,17 @@ class PersistenciaMongoTest {
         assertThat(novo).isEqualTo(pedido);
         assertThat(banco.getCollection("reservas").countDocuments()).isEqualTo(1);
     }
+
+    @Test
+    void buscaEncontraPluralEPalavrasForaDeOrdem() throws Exception {
+        Instant base = Instant.parse("2026-10-01T12:00:00Z");
+        doacao("Carrinho de bebê dobrável", base, true);
+        doacao("Mesa de jantar", base.plusSeconds(60), true);
+        pedido("Roupas de frio para 24 crianças", Urgencia.ALTA, base);
+
+        assertThat(titulos("/api/doacoes/buscar?q=carrinhos")).containsExactly("Carrinho de bebê dobrável");
+        assertThat(titulos("/api/doacoes/buscar?q=bebe carrinho")).containsExactly("Carrinho de bebê dobrável");
+        assertThat(titulos("/api/doacoes/buscar?q=carrinho de mesa")).isEmpty();
+        assertThat(titulos("/api/solicitacoes/buscar?q=roupa de frio")).containsExactly("Roupas de frio para 24 crianças");
+    }
 }

@@ -5,7 +5,7 @@ export type AbaMinhasDoacoes = 'no-ar' | 'andamento' | 'concluidas' | 'rascunhos
 
 export const ABAS: { id: AbaMinhasDoacoes; rotulo: string; vazio: string }[] = [
   { id: 'no-ar', rotulo: 'No ar', vazio: 'Nenhuma doação disponível no momento.' },
-  { id: 'andamento', rotulo: 'Em andamento', vazio: 'Quando você confirmar um pedido, a doação aparece aqui.' },
+  { id: 'andamento', rotulo: 'Em andamento', vazio: 'Quando você escolher quem recebe, a doação aparece aqui.' },
   { id: 'concluidas', rotulo: 'Concluídas', vazio: 'Doações entregues, canceladas ou com o prazo encerrado aparecem aqui.' },
   { id: 'rascunhos', rotulo: 'Rascunhos', vazio: 'Você não tem nenhum rascunho.' },
 ];

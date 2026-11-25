@@ -52,7 +52,7 @@ function Adicionar() {
                     titulo='Pedir ajuda'
                     descricao='Precisa de algo? Conte o que é e quem pode ajudar vai te encontrar.'
                     pontos={['Sem comprovantes', 'Seu endereço fica protegido']}
-                    acao='Cadastrar pedido'
+                    acao='Cadastrar pedido de ajuda'
                     destino='/adicionar/pedido'
                 />
             </div>

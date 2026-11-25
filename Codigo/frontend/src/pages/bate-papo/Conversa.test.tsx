@@ -6,12 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TempoRealContext, type Ouvinte, type TempoReal } from '@/features/bate-papo/contextoTempoReal';
 import { ApiError } from '@/services/api';
 import * as conversas from '@/services/conversas';
+import * as doacoes from '@/services/doacoes';
 import type { Conversa as ConversaTipo, Mensagem } from '@/types/conversa';
 import type { EventoBatePapo } from '@/types/eventoBatePapo';
 
 import Conversa from './Conversa';
 
 vi.mock('@/services/conversas');
+vi.mock('@/services/doacoes');
 vi.mock('@/features/autenticacao/useAutenticacao', () => ({ useAutenticacao: () => ({ situacao: 'logado' }) }));
 
 const servico = vi.mocked(conversas);
@@ -58,6 +60,7 @@ describe('Conversa', () => {
         servico.listarConversas.mockResolvedValue([]);
         servico.listarMensagens.mockResolvedValue([]);
         servico.marcarComoLidas.mockResolvedValue(undefined);
+        vi.mocked(doacoes).buscarDoacao.mockRejectedValue(new Error('sem rede'));
     });
 
     afterEach(() => {

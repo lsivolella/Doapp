@@ -60,6 +60,19 @@ class CategoriaServiceTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void bancoQueJaTinhaAsCategoriasGanhaSoEsportesELazer() {
+        when(repository.existsByNome(anyString())).thenReturn(true);
+        when(repository.existsByNome(CategoriaService.ESPORTES_E_LAZER)).thenReturn(false);
+
+        assertThat(service.criarCategoriasIniciais()).isEqualTo(1);
+
+        ArgumentCaptor<List<Categoria>> salvas = ArgumentCaptor.forClass(List.class);
+        verify(repository).saveAll(salvas.capture());
+        assertThat(salvas.getValue()).extracting("nome").containsExactly("Esportes e lazer");
+    }
+
+    @Test
     void buscarCategoriaInexistenteLanca404() {
         when(repository.findById("x")).thenReturn(Optional.empty());
 

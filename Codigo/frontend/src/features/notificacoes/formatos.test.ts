@@ -26,7 +26,8 @@ describe('formatos das notificações', () => {
 
   it('escolhe o rótulo da ação pelo destino', () => {
     const base = { tipo: 'STATUS', link: '/reservas/r1' } as Notificacao;
-    expect(rotuloDaAcao(base)).toBe('Ver pedido');
+    expect(rotuloDaAcao(base)).toBe('Ver detalhes');
+    expect(rotuloDaAcao({ ...base, link: '/pedidos/p1' })).toBe('Ver pedido');
     expect(rotuloDaAcao({ ...base, link: '/doacoes/d1' })).toBe('Ver doação');
     expect(rotuloDaAcao({ ...base, tipo: 'COMBINACAO', link: '/pedidos/s1' })).toBe('Ver sugestão');
     expect(rotuloDaAcao({ ...base, tipo: 'MENSAGEM', link: '/bate-papo/c1' })).toBe('Responder');

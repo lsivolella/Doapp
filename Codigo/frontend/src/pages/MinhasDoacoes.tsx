@@ -21,7 +21,7 @@ type Confirmacao = { tipo: 'cancelar' | 'descartar'; doacao: Doacao };
 const TEXTOS_CONFIRMACAO = {
     cancelar: {
         titulo: 'Cancelar esta doação?',
-        descricao: 'Ela sai da vitrine e os pedidos pendentes são encerrados. Não dá para desfazer.',
+        descricao: 'Ela sai da vitrine e quem tinha interesse é avisado. Não dá para desfazer.',
         confirmar: 'Sim, cancelar',
         erro: 'Não conseguimos cancelar a doação. Tente de novo.',
     },

@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } f
 import { Link, useParams } from 'react-router';
 
 import { useAutenticacao } from '@/features/autenticacao/useAutenticacao';
+import AvisoInteresse from '@/features/bate-papo/AvisoInteresse';
 import AvisoSeguranca from '@/features/bate-papo/AvisoSeguranca';
 import CaixaMensagem from '@/features/bate-papo/CaixaMensagem';
 import ListaConversas from '@/features/bate-papo/ListaConversas';
@@ -157,13 +158,14 @@ function Conversa() {
                 </div>
                 {conversa.reserva && (
                     <Link to={`/reservas/${conversa.reserva.id}`} className='shrink-0 rounded-full border-[1.5px] border-foreground px-4 py-2 text-label hover:bg-background'>
-                        Ver pedido
+                        Ver reserva
                     </Link>
                 )}
             </header>
 
             <section aria-label={`Conversa com ${nome}`} className='flex flex-1 flex-col gap-2 py-5'>
                 <AvisoSeguranca />
+                <AvisoInteresse key={conversa.id} conversa={conversa} />
                 {mensagens.length === 0 && (
                     <p className='py-6 text-center text-body text-muted'>
                         {conversa.souAutor ? `Mande a primeira mensagem para ${nome}.` : 'Mande a primeira mensagem. Seus contatos não aparecem para a outra pessoa.'}

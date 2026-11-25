@@ -36,13 +36,24 @@ describe('CadastroDoacaoProvider', () => {
     });
 
     it('não avança com a etapa incompleta e mostra os erros', async () => {
+        const cadastro = montar(doacao({ fotos: [foto('f1')] }));
+        await waitFor(() => expect(cadastro.current.estado.etapa).toBe(2));
+
+        await act(() => cadastro.current.continuar());
+
+        expect(cadastro.current.estado.etapa).toBe(2);
+        expect(cadastro.current.estado.erros).toHaveProperty('titulo');
+        expect(servico.atualizarRascunho).not.toHaveBeenCalled();
+    });
+
+    it('avança da etapa de fotos sem foto, criando o rascunho', async () => {
         const cadastro = montar();
 
         await act(() => cadastro.current.continuar());
 
-        expect(cadastro.current.estado.etapa).toBe(1);
-        expect(cadastro.current.estado.erros).toHaveProperty('fotos');
-        expect(servico.criarRascunho).not.toHaveBeenCalled();
+        expect(cadastro.current.estado.etapa).toBe(2);
+        expect(cadastro.current.estado.erros).not.toHaveProperty('fotos');
+        expect(servico.criarRascunho).toHaveBeenCalledOnce();
     });
 
     it('cria o rascunho ao avançar a etapa 1 e atualiza nas seguintes', async () => {
@@ -120,6 +131,19 @@ describe('CadastroDoacaoProvider', () => {
 
         expect(cadastro.current.estado.etapa).toBe(2);
         expect(cadastro.current.estado.erros).toHaveProperty('condicao');
+        expect(servico.publicarDoacao).not.toHaveBeenCalled();
+    });
+
+    it('publicar sem foto volta para a etapa de fotos', async () => {
+        const cadastro = montar(doacao({
+            titulo: 'Cachecol', descricao: 'De lã', fotos: [], categoria: ROUPAS, condicao: 'NOVO',
+            localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte' }, formasEntrega: ['A_COMBINAR'],
+        }));
+
+        await act(() => cadastro.current.publicar());
+
+        expect(cadastro.current.estado.etapa).toBe(1);
+        expect(cadastro.current.estado.erros.fotos).toBe('Adicione pelo menos uma foto do item para publicar.');
         expect(servico.publicarDoacao).not.toHaveBeenCalled();
     });
 

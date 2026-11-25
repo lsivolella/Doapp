@@ -78,7 +78,7 @@ describe('AppHeader', () => {
             expect(within(nav).getByRole('link', { name: 'Adicionar' })).toHaveAttribute('aria-current', 'page');
             expect(within(nav).getByRole('link', { name: 'Início' })).not.toHaveAttribute('aria-current');
         }
-        expect(screen.getByRole('link', { name: 'Sua localização' })).toHaveAttribute('href', '/localizacao');
+        expect(screen.getByRole('link', { name: /^Seu bairro: .+\. Toque para mudar$/ })).toHaveAttribute('href', '/conta');
         expect(screen.getByRole('link', { name: 'Notificações' })).toHaveAttribute('href', '/notificacoes');
     });
 

@@ -27,7 +27,7 @@ function EntregarReserva() {
         <div className='mx-auto flex max-w-xl flex-col gap-6 pt-4 pb-16 lg:pt-8'>
             <header className='flex flex-col gap-3'>
                 <RotuloNumerado>{reserva.doacaoTitulo ?? 'Doação'}</RotuloNumerado>
-                <h1 className='text-title-1 font-semibold'>Entregar para {reserva.receptorNome ?? 'quem pediu'}</h1>
+                <h1 className='text-title-1 font-semibold'>Entregar para {reserva.receptorNome ?? 'a pessoa interessada'}</h1>
                 <p className='text-body-l text-muted'>Confira se é a pessoa certa e confirme a entrega.</p>
             </header>
             <ConfirmarComCodigo
@@ -35,7 +35,7 @@ function EntregarReserva() {
                 codigoInicial={parametros.get('codigo') ?? ''}
                 aoConcluir={() => navegar(`/reservas/${reserva.id}`, { replace: true })}
             />
-            <Link to={`/reservas/${reserva.id}`} className='self-center text-label underline underline-offset-4'>Voltar para o pedido</Link>
+            <Link to={`/reservas/${reserva.id}`} className='self-center text-label underline underline-offset-4'>Voltar para a reserva</Link>
         </div>
     );
 }

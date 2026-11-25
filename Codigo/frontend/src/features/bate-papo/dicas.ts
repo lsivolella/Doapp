@@ -35,7 +35,7 @@ export const TOPICOS_SEGURANCA: TopicoSeguranca[] = [
     icone: HandHeart,
     dicas: [
       'Confira o item antes de levar. Se não for o combinado, tudo bem desistir.',
-      'Depois de receber, confirme o recebimento no pedido para concluir a doação.',
+      'Depois de receber, toque em "Recebi o item" para concluir a doação.',
     ],
   },
   {

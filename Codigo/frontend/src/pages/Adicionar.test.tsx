@@ -26,7 +26,7 @@ describe('Adicionar', () => {
 
         expect(screen.getByRole('heading', { level: 1, name: 'O que você quer fazer hoje?' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Cadastrar item' })).toHaveAttribute('href', '/adicionar/item');
-        expect(screen.getByRole('link', { name: 'Cadastrar pedido' })).toHaveAttribute('href', '/adicionar/pedido');
+        expect(screen.getByRole('link', { name: 'Cadastrar pedido de ajuda' })).toHaveAttribute('href', '/adicionar/pedido');
         expect(screen.getByRole('heading', { level: 2, name: 'Doar um item' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Pedir ajuda' })).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Ver todas as dicas' })).toHaveAttribute('href', '/dicas-de-seguranca');

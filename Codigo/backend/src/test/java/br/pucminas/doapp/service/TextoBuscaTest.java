@@ -39,4 +39,42 @@ class TextoBuscaTest {
         assertThat(padrao.matcher("Livro de C++ (livro) usado").find()).isTrue();
         assertThat(padrao.matcher("qualquer caractere").find()).isFalse();
     }
+
+    private static boolean casaTodas(String termo, String texto) {
+        return TextoBusca.palavrasDaBusca(termo).stream().allMatch(padrao -> padrao.matcher(texto).find());
+    }
+
+    @Test
+    void buscaEncontraSingularEPlural() {
+        assertThat(casaTodas("carrinhos", "Carrinho de bebê dobrável")).isTrue();
+        assertThat(casaTodas("carrinho", "Dois carrinhos de boneca")).isTrue();
+        assertThat(casaTodas("colchões", "Berço com colchão")).isTrue();
+        assertThat(casaTodas("lençóis", "Jogo de lençol casal")).isTrue();
+        assertThat(casaTodas("coberta", "Cobertores para minha mãe")).isTrue();
+    }
+
+    @Test
+    void buscaProcuraCadaPalavraEmQualquerOrdem() {
+        assertThat(casaTodas("roupa de frio", "Roupas de frio para 24 crianças")).isTrue();
+        assertThat(casaTodas("carrinhos de bebe", "Carrinho leve para bebê")).isTrue();
+        assertThat(casaTodas("bebe carrinho", "Carrinho leve para bebê")).isTrue();
+        assertThat(casaTodas("carrinho de mão", "Carrinho de bebê")).isFalse();
+    }
+
+    @Test
+    void buscaIgnoraPalavrasDeLigacao() {
+        assertThat(TextoBusca.palavrasDaBusca("casaco para a escola")).hasSize(2);
+        assertThat(TextoBusca.palavrasDaBusca("de")).singleElement()
+                .satisfies(padrao -> assertThat(padrao.matcher("Mesa de jantar").find()).isTrue());
+        assertThat(TextoBusca.palavrasDaBusca("   ")).isEmpty();
+    }
+
+    @Test
+    void radicalTiraPluralESoCortaVogalDePalavraLonga() {
+        assertThat(TextoBusca.radical("carrinhos")).isEqualTo("carrinh");
+        assertThat(TextoBusca.radical("cobertores")).isEqualTo("cobertor");
+        assertThat(TextoBusca.radical("roupas")).isEqualTo("roupa");
+        assertThat(TextoBusca.radical("casa")).isEqualTo("casa");
+        assertThat(TextoBusca.radical("luzes")).isEqualTo("luz");
+    }
 }

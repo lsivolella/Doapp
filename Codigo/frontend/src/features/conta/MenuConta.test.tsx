@@ -43,7 +43,7 @@ describe('MenuConta', () => {
     it('marca a aba certa da página Você', () => {
         abrir('/voce?aba=pedindo');
 
-        expect(screen.getByRole('link', { name: 'Meus pedidos' })).toHaveAttribute('aria-current', 'page');
+        expect(screen.getByRole('link', { name: 'Pedidos e interesses' })).toHaveAttribute('aria-current', 'page');
         expect(screen.getByRole('link', { name: 'Meu perfil' })).not.toHaveAttribute('aria-current');
     });
 

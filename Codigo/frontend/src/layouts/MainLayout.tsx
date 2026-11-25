@@ -24,7 +24,7 @@ function MainLayout() {
             <main id='conteudo' className={clsx('container-pagina py-5', logado && 'max-lg:pb-24')}>
                 <Outlet />
             </main>
-            <Rodape className={clsx(logado && 'max-lg:hidden')} />
+            <Rodape logado={logado} className={clsx(logado && 'max-lg:hidden')} />
             {logado && <NavegacaoInferior />}
         </NotificacoesProvider>
     );

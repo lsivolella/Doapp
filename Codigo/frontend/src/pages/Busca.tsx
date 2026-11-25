@@ -1,10 +1,12 @@
 import { LoaderCircle, Search, SlidersHorizontal } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 
+import { buttonClasses } from '@/components/Button/buttonStyles';
 import ChipGroup from '@/components/ChipGroup';
 import TextField from '@/components/Field/TextField';
 import ItemCard from '@/components/ItemCard';
 import RotuloNumerado from '@/components/RotuloNumerado';
+import { sugerirCategoria } from '@/features/categoria/exemplos';
 import SolicitacaoCard from '@/features/solicitacao/SolicitacaoCard';
 import { useBusca } from '@/hooks/useBusca';
 import { useCategorias } from '@/hooks/useCategorias';
@@ -48,6 +50,8 @@ function Busca() {
 
     const total = doacoes.length + solicitacoes.length;
     const semResultado = !carregando && !erro && temAlgumFiltro && total === 0;
+    // Sem resultado para o termo, oferece a categoria provável em vez de uma tela vazia (#32).
+    const categoriaProvavel = semResultado && termo && !categoriaId ? sugerirCategoria(termo, categorias) : undefined;
 
     return (
         <div className='flex flex-col gap-8 py-8'>
@@ -129,6 +133,15 @@ function Busca() {
                     <p className='max-w-md text-body-l text-muted'>
                         Nada encontrado com esses filtros. Tente outras palavras ou ajuste os filtros.
                     </p>
+                    {categoriaProvavel && (
+                        <button
+                            type='button'
+                            onClick={() => definirParametros(new URLSearchParams({ categoria: categoriaProvavel.id }), { replace: true })}
+                            className={buttonClasses('primary')}
+                        >
+                            Ver tudo em {categoriaProvavel.nome}
+                        </button>
+                    )}
                     <Link to='/' className='text-label text-accent underline-offset-4 hover:underline'>
                         Ver doações e pedidos recentes
                     </Link>

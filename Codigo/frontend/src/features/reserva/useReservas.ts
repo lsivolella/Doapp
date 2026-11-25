@@ -5,7 +5,7 @@ import { buscarReserva, listarPedidosDaDoacao } from '@/services/reservas';
 import type { Reserva } from '@/types/reserva';
 
 function mensagemDeErro(e: unknown, padrao: string) {
-  if (e instanceof ApiError && e.status === 404) return 'Não encontramos este pedido.';
+  if (e instanceof ApiError && e.status === 404) return 'Não encontramos esta reserva.';
   return e instanceof ApiError ? e.message : padrao;
 }
 
@@ -19,7 +19,7 @@ export function useReserva(id: string | undefined) {
     let ativo = true;
     buscarReserva(id)
       .then((reserva) => ativo && setResultado({ chave: id, dados: reserva, erro: null }))
-      .catch((e: unknown) => ativo && setResultado({ chave: id, dados: null, erro: mensagemDeErro(e, 'Não foi possível carregar o pedido.') }));
+      .catch((e: unknown) => ativo && setResultado({ chave: id, dados: null, erro: mensagemDeErro(e, 'Não foi possível carregar a reserva.') }));
     return () => {
       ativo = false;
     };
@@ -30,7 +30,7 @@ export function useReserva(id: string | undefined) {
   return {
     reserva: atual?.dados ?? null,
     carregando: !!id && !atual,
-    erro: id ? (atual?.erro ?? null) : 'Não encontramos este pedido.',
+    erro: id ? (atual?.erro ?? null) : 'Não encontramos esta reserva.',
     atualizar: (reserva: Reserva) => setResultado({ chave: reserva.id, dados: reserva, erro: null }),
   };
 }
@@ -43,7 +43,7 @@ export function usePedidosDaDoacao(doacaoId: string, ativo: boolean) {
     let vivo = true;
     listarPedidosDaDoacao(doacaoId)
       .then((pedidos) => vivo && setResultado({ chave: doacaoId, dados: pedidos, erro: null }))
-      .catch((e: unknown) => vivo && setResultado({ chave: doacaoId, dados: null, erro: mensagemDeErro(e, 'Não foi possível carregar os pedidos.') }));
+      .catch((e: unknown) => vivo && setResultado({ chave: doacaoId, dados: null, erro: mensagemDeErro(e, 'Não foi possível carregar os interessados.') }));
     return () => {
       vivo = false;
     };

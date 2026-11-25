@@ -54,7 +54,7 @@ describe('Notificacoes', () => {
         expect((await screen.findByText(/Não lida:/)).parentElement).toHaveTextContent('Não lida: Seu pedido de “Cachecol” foi confirmado');
         expect(screen.getByText('Agora é só combinar a entrega.')).toBeInTheDocument();
         expect(screen.getByText('Alguém pediu “Casaco”')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Ver pedido' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Ver detalhes' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Ver doação' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { name: 'Hoje' })).toBeInTheDocument();
     });
@@ -97,7 +97,7 @@ describe('Notificacoes', () => {
         servico.marcarComoLida.mockResolvedValue(notificacao({ lida: true }));
         const router = abrir();
 
-        await userEvent.click(await screen.findByRole('button', { name: 'Ver pedido' }));
+        await userEvent.click(await screen.findByRole('button', { name: 'Ver detalhes' }));
 
         expect(servico.marcarComoLida).toHaveBeenCalledWith('n1');
         expect(await screen.findByText('Tela do pedido')).toBeInTheDocument();

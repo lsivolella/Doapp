@@ -41,8 +41,8 @@ async function chegarNaRevisao() {
     await continuar();
     await userEvent.click(await screen.findByRole('radio', { name: 'Roupas' }));
     await userEvent.click(screen.getByRole('radio', { name: /Urgente/ }));
+    await userEvent.clear(screen.getByLabelText('Bairro'));
     await userEvent.type(screen.getByLabelText('Bairro'), 'Ipiranga');
-    await userEvent.type(screen.getByLabelText('Cidade'), 'Belo Horizonte');
     await continuar();
     expect(await screen.findByRole('heading', { name: 'Tudo certo para publicar?' })).toBeInTheDocument();
 }
@@ -68,6 +68,8 @@ describe('NovaSolicitacao', () => {
         abrir();
         await userEvent.type(screen.getByLabelText('Título'), 'Fraldas');
         await continuar();
+        await userEvent.clear(await screen.findByLabelText('Bairro'));
+        await userEvent.clear(screen.getByLabelText('Cidade'));
 
         await continuar();
 
@@ -80,15 +82,19 @@ describe('NovaSolicitacao', () => {
             .toEqual(['Categoria', 'Para quando você precisa', 'Bairro', 'Cidade']);
     });
 
-    it('preenche bairro e cidade com a localização da conta', async () => {
+    it('já traz bairro e cidade da conta, e o botão restaura depois de mudar', async () => {
         abrir();
         await userEvent.type(screen.getByLabelText('Título'), 'Fraldas');
         await continuar();
 
-        await userEvent.click(await screen.findByRole('button', { name: 'Usar localização da conta' }));
+        expect(await screen.findByLabelText('Bairro')).toHaveValue('Savassi');
+        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
+        expect(screen.queryByRole('button', { name: 'Usar localização da conta' })).not.toBeInTheDocument();
+
+        await userEvent.type(screen.getByLabelText('Bairro'), ' Nova');
+        await userEvent.click(screen.getByRole('button', { name: 'Usar localização da conta' }));
 
         expect(screen.getByLabelText('Bairro')).toHaveValue('Savassi');
-        expect(screen.getByLabelText('Cidade')).toHaveValue('Belo Horizonte');
     });
 
     it('revisa e publica, levando à confirmação', async () => {

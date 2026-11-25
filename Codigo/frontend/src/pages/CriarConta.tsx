@@ -189,7 +189,7 @@ function CriarConta() {
                 <LocationField
                     label='Bairro'
                     placeholder='Ex.: Savassi, Belo Horizonte'
-                    hint='Digite e escolha seu bairro na lista.'
+                    hint='Digite o nome do bairro e toque nele na lista.'
                     value={formulario.local}
                     onChange={(local) => alterar('local', local)}
                     error={erros.local ?? (formulario.local ? undefined : localizacaoAtual.mensagem ?? undefined)}

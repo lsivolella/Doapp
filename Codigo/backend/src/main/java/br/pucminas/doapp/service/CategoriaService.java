@@ -15,12 +15,16 @@ public class CategoriaService {
 
     public static final String ALIMENTOS = "Alimentos";
 
+    /** Entrou depois do teste de usabilidade (#32): bicicletas, bolas e patins não tinham onde ficar. */
+    public static final String ESPORTES_E_LAZER = "Esportes e lazer";
+
     static final List<String> CATEGORIAS_INICIAIS = List.of(
             "Roupas",
             "Calçados",
             "Acessórios",
             "Bebê e gestante",
             "Brinquedos",
+            ESPORTES_E_LAZER,
             "Livros e material escolar",
             "Móveis",
             "Eletrodomésticos",

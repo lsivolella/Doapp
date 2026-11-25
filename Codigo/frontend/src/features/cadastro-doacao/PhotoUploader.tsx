@@ -38,6 +38,7 @@ function PhotoUploader() {
             </div>
             <p id={`${id}-dica`} className='text-caption leading-snug text-muted'>
                 Adicione até {DOACAO.fotos.maximo} fotos. A primeira é a capa do anúncio.
+                {fotos.length === 0 && ' Sem a foto agora? Continue e adicione antes de publicar, pelo computador ou pelo celular.'}
             </p>
 
             {!cheio && (

@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router';
 
 import { buttonClasses } from '@/components/Button/buttonStyles';
 import { tempoDesde } from '@/features/solicitacao/formatos';
@@ -12,18 +13,25 @@ interface PedidosRecebidosProps {
 
 function PedidosRecebidos({ doacaoId }: PedidosRecebidosProps) {
     const { pedidos, carregando, erro } = usePedidosDaDoacao(doacaoId, true);
+    const { hash } = useLocation();
+    const secao = useRef<HTMLElement>(null);
+
+    // O cartão do perfil leva para /doacoes/{id}#interessados: rola até a lista quando ela carrega.
+    useEffect(() => {
+        if (hash === '#interessados' && !carregando) secao.current?.scrollIntoView?.({ block: 'start' });
+    }, [hash, carregando]);
 
     return (
-        <section aria-labelledby='titulo-pedidos' className='flex flex-col gap-4 rounded-painel bg-surface p-5 shadow-card md:p-7'>
+        <section ref={secao} id='interessados' aria-labelledby='titulo-pedidos' className='flex flex-col gap-4 rounded-painel bg-surface p-5 shadow-card md:p-7'>
             <div className='flex flex-col gap-1'>
                 <p className='text-eyebrow text-accent'>Sua doação</p>
-                <h2 id='titulo-pedidos' className='text-title-3'>Pedidos recebidos</h2>
-                <p className='text-body text-muted'>Você escolhe uma pessoa. Os outros pedidos são encerrados, e dá para desfazer depois.</p>
+                <h2 id='titulo-pedidos' className='text-title-3'>Interessados</h2>
+                <p className='text-body text-muted'>Você escolhe quem recebe. As outras pessoas são avisadas, e dá para desfazer depois.</p>
             </div>
             {carregando && <p role='status' className='text-body text-muted'>Carregando…</p>}
             {erro && <p role='alert' className='text-body text-danger'>{erro}</p>}
             {!carregando && !erro && pedidos.length === 0 && (
-                <p className='text-body text-muted'>Quando alguém pedir este item, o pedido aparece aqui.</p>
+                <p className='text-body text-muted'>Quando alguém tiver interesse neste item, a pessoa aparece aqui.</p>
             )}
             {pedidos.length > 0 && (
                 <ul className='flex flex-col divide-y divide-line'>
@@ -36,7 +44,7 @@ function PedidosRecebidos({ doacaoId }: PedidosRecebidosProps) {
                                 <span className='flex min-w-0 flex-col'>
                                 <span className='text-card-title break-words'>{pedido.receptorNome ?? 'Pessoa interessada'}</span>
                                 <span className='text-caption text-muted'>
-                                    {rotuloSituacaoReserva(pedido.situacao)} · pediu {tempoDesde(pedido.criadaEm)}
+                                    {rotuloSituacaoReserva(pedido.situacao)} · {tempoDesde(pedido.criadaEm)}
                                 </span>
                                 </span>
                             </div>
@@ -44,7 +52,7 @@ function PedidosRecebidos({ doacaoId }: PedidosRecebidosProps) {
                                 to={`/reservas/${pedido.id}`}
                                 className={buttonClasses('secondary', 'min-h-11 px-5')}
                             >
-                                Ver pedido
+                                Ver detalhes
                             </Link>
                         </li>
                     ))}

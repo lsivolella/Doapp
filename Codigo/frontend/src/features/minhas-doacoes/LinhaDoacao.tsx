@@ -7,6 +7,7 @@ import Selo from '@/components/Selo';
 import { useAgora } from '@/hooks/useAgora';
 import type { Doacao } from '@/types/doacao';
 import { formatarData, tempoDesde } from '@/utils/datas';
+import { plural } from '@/utils/texto';
 
 import { SELO_DA_SITUACAO } from './abas';
 import MenuAcoes, { type AcaoMenu } from './MenuAcoes';
@@ -17,14 +18,10 @@ interface LinhaDoacaoProps {
     onDescartar: (doacao: Doacao) => void;
 }
 
-function plural(quantidade: number, singular: string, plural: string) {
-    return `${quantidade} ${quantidade === 1 ? singular : plural}`;
-}
-
 function detalhe(doacao: Doacao, agora: Date) {
     switch (doacao.situacao) {
         case 'DISPONIVEL': {
-            const pedidos = plural(doacao.totalPedidos ?? 0, 'pedido', 'pedidos');
+            const pedidos = plural(doacao.totalPedidos ?? 0, 'interessado', 'interessados');
             return doacao.publicadaEm ? `${pedidos} · publicada ${tempoDesde(doacao.publicadaEm, agora)}` : pedidos;
         }
         case 'RESERVADA':
@@ -46,7 +43,7 @@ function acaoPrincipal(doacao: Doacao) {
     switch (doacao.situacao) {
         case 'DISPONIVEL':
             return pedidos > 0
-                ? { rotulo: `Ver ${plural(pedidos, 'pedido', 'pedidos')}`, para: pagina, variante: 'primary' as const }
+                ? { rotulo: `Ver ${plural(pedidos, 'interessado', 'interessados')}`, para: `${pagina}#interessados`, variante: 'primary' as const }
                 : { rotulo: 'Ver doação', para: pagina, variante: 'secondary' as const };
         case 'RESERVADA':
             return { rotulo: 'Ver reserva', para: pagina, variante: 'secondary' as const };

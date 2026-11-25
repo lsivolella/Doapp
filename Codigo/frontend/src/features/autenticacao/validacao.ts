@@ -21,7 +21,7 @@ export type FormularioCadastro = {
   cnpj?: string;
 };
 
-export const ESCOLHA_O_BAIRRO = 'Digite seu bairro e escolha uma opção da lista.';
+export const ESCOLHA_O_BAIRRO = 'Toque no seu bairro na lista para confirmar.';
 
 export type FormularioLogin = {
   email: string;

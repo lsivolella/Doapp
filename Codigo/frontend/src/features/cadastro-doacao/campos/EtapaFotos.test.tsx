@@ -61,7 +61,7 @@ describe('EtapaFotos', () => {
         expect(servico.removerFoto).toHaveBeenCalledWith('d1', 'a');
     });
 
-    it('ao avançar sem fotos, mostra o erro', async () => {
+    it('avança sem fotos, salvando o rascunho para adicionar a foto depois', async () => {
         function Avancar() {
             const { continuar } = useCadastroDoacao();
             return <button type='button' onClick={() => void continuar()}>Continuar</button>;
@@ -75,7 +75,8 @@ describe('EtapaFotos', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-        expect(screen.getByRole('alert')).toHaveTextContent('Adicione pelo menos uma foto do item.');
-        expect(servico.criarRascunho).not.toHaveBeenCalled();
+        expect(screen.getByText(/Sem a foto agora\? Continue e adicione antes de publicar/)).toBeInTheDocument();
+        await waitFor(() => expect(servico.criarRascunho).toHaveBeenCalled());
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 });

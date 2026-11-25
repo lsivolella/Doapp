@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react';
+import { HandHeart } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -26,7 +26,7 @@ function PedirItem({ doacaoId, aoPedir }: PedirItemProps) {
             await pedirItem(doacaoId);
             aoPedir();
         } catch (e) {
-            setErro(e instanceof ApiError ? e.message : 'Não foi possível enviar o pedido. Tente de novo em instantes.');
+            setErro(e instanceof ApiError ? e.message : 'Não foi possível registrar o seu interesse. Tente de novo em instantes.');
         } finally {
             setEnviando(false);
         }
@@ -38,18 +38,18 @@ function PedirItem({ doacaoId, aoPedir }: PedirItemProps) {
         <>
             <h2 className='hidden text-subtitle lg:block'>Quer este item?</h2>
             {situacao === 'logado' ? (
-                <Button onClick={pedir} loading={enviando} icon={<MessageCircle size={18} aria-hidden />} className='w-full'>
-                    Pedir item
+                <Button onClick={pedir} loading={enviando} icon={<HandHeart size={18} aria-hidden />} className='w-full'>
+                    Quero este item
                 </Button>
             ) : (
                 <Link to='/entrar' state={estado} className={buttonClasses('primary', 'w-full')}>
-                    <MessageCircle size={18} aria-hidden />
-                    Entre para pedir o item
+                    <HandHeart size={18} aria-hidden />
+                    Entre para demonstrar interesse
                 </Link>
             )}
             {erro && <p role='alert' className='text-caption leading-snug text-danger'>{erro}</p>}
             <p className='text-center text-caption leading-snug text-muted lg:text-left'>
-                O doador vai receber o seu pedido e escolher para quem reservar. Seus contatos não são compartilhados.
+                O doador vê quem tem interesse e escolhe para quem reservar. Seus contatos não são compartilhados.
             </p>
         </>
     );

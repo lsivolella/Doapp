@@ -95,12 +95,12 @@ describe('DetalheReserva', () => {
         expect(screen.queryByRole('button', { name: 'Confirmar reserva' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Já recebi o item' })).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Cancelar pedido' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Desistir do item' }));
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sim, cancelar' }));
 
-        expect(await screen.findByText('Você cancelou este pedido.')).toBeInTheDocument();
+        expect(await screen.findByText('Você desistiu deste item.')).toBeInTheDocument();
         expect(servico.cancelarReserva).toHaveBeenCalledWith('r1');
-        expect(screen.queryByRole('button', { name: 'Cancelar pedido' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Desistir do item' })).not.toBeInTheDocument();
     });
 
     it('o receptor confirma que recebeu o item', async () => {
@@ -177,7 +177,7 @@ describe('DetalheReserva', () => {
         servico.buscarReserva.mockRejectedValue(new ApiError(404, 'Pedido não encontrado.'));
         abrir();
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('Não encontramos este pedido');
+        expect(await screen.findByRole('alert')).toHaveTextContent('Não encontramos esta reserva');
     });
 
     it('doador e receptor abrem a conversa sobre o pedido', async () => {

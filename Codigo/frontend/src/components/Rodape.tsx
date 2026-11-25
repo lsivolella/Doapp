@@ -3,26 +3,36 @@ import { Link } from 'react-router';
 
 import Logo from '@/components/AppHeader/Logo';
 
-const COLUNAS = [
-    {
-        titulo: 'Plataforma',
-        links: [
-            { rotulo: 'Doações e pedidos', para: '/' },
-            { rotulo: 'Buscar', para: '/buscar' },
-            { rotulo: 'Doar ou pedir', para: '/adicionar' },
-        ],
-    },
-    {
-        titulo: 'Para você',
-        links: [
-            { rotulo: 'Criar conta', para: '/criar-conta' },
-            { rotulo: 'Entrar', para: '/entrar' },
-            { rotulo: 'Dicas de segurança', para: '/dicas-de-seguranca' },
-        ],
-    },
-];
+const PLATAFORMA = {
+    titulo: 'Plataforma',
+    links: [
+        { rotulo: 'Doações e pedidos', para: '/' },
+        { rotulo: 'Buscar', para: '/buscar' },
+        { rotulo: 'Doar ou pedir', para: '/adicionar' },
+    ],
+};
 
-function Rodape({ className }: { className?: string }) {
+const PARA_VISITANTE = {
+    titulo: 'Para você',
+    links: [
+        { rotulo: 'Criar conta', para: '/criar-conta' },
+        { rotulo: 'Entrar', para: '/entrar' },
+        { rotulo: 'Dicas de segurança', para: '/dicas-de-seguranca' },
+    ],
+};
+
+// Quem já entrou não precisa de "Criar conta" e "Entrar" (teste de usabilidade, #32).
+const PARA_QUEM_ENTROU = {
+    titulo: 'Para você',
+    links: [
+        { rotulo: 'Minhas doações', para: '/minhas-doacoes' },
+        { rotulo: 'Dados da conta', para: '/conta' },
+        { rotulo: 'Dicas de segurança', para: '/dicas-de-seguranca' },
+    ],
+};
+
+function Rodape({ className, logado = false }: { className?: string; logado?: boolean }) {
+    const colunas = [PLATAFORMA, logado ? PARA_QUEM_ENTROU : PARA_VISITANTE];
     return (
         <footer className={clsx('mt-16 bg-foreground text-background', className)}>
             <div className='container-pagina flex flex-col gap-12 py-14'>
@@ -34,7 +44,7 @@ function Rodape({ className }: { className?: string }) {
                         </p>
                     </div>
                     <div className='grid grid-cols-2 gap-10 sm:gap-16'>
-                        {COLUNAS.map(({ titulo, links }) => (
+                        {colunas.map(({ titulo, links }) => (
                             <nav key={titulo} aria-label={titulo} className='flex flex-col gap-3'>
                                 <p className='text-eyebrow text-highlight'>{titulo}</p>
                                 <ul className='flex flex-col gap-2.5'>

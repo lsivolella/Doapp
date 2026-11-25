@@ -134,7 +134,7 @@ describe('CriarConta', () => {
         expect(screen.getByLabelText('Nome completo')).toHaveFocus();
         expect(screen.getByLabelText('Nome completo')).toHaveAccessibleDescription('Informe seu nome.');
         expect(screen.getByRole('combobox', { name: 'Bairro' })).toHaveAccessibleDescription(
-            'Digite e escolha seu bairro na lista. Digite seu bairro e escolha uma opção da lista.',
+            'Digite o nome do bairro e toque nele na lista. Toque no seu bairro na lista para confirmar.',
         );
         expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription(
             'Use pelo menos 8 caracteres. A senha precisa ter pelo menos 8 caracteres.',

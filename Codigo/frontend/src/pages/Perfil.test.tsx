@@ -41,7 +41,7 @@ function dados(): DadosPerfil {
     return {
         contadores: { doando: 2, doados: 0, pedindo: 2, recebidos: 0 },
         doando: [
-            doacao({ id: 'd1', titulo: 'Cachecol vermelho', situacao: 'DISPONIVEL' }),
+            doacao({ id: 'd1', titulo: 'Cachecol vermelho', situacao: 'DISPONIVEL', totalPedidos: 2, localizacao: { bairro: 'Savassi', cidade: 'Belo Horizonte' } }),
             doacao({ id: 'd2', titulo: 'Casaco de lã', situacao: 'RESERVADA' }),
         ],
         doados: [],
@@ -73,6 +73,16 @@ describe('Perfil', () => {
         const painel = screen.getByRole('tabpanel');
         expect(within(painel).getAllByRole('link')).toHaveLength(2);
         expect(within(painel).getByText('Reservada')).toBeInTheDocument();
+    });
+
+    it('mostra quantas pessoas querem cada doação e leva direto à lista de interessados', async () => {
+        abrir();
+
+        const cartao = await screen.findByRole('link', { name: /Cachecol vermelho/ });
+        expect(within(cartao).getByText('2 interessados')).toBeInTheDocument();
+        expect(within(cartao).getByText('Savassi')).toBeInTheDocument();
+        expect(cartao).toHaveAttribute('href', '/doacoes/d1#interessados');
+        expect(screen.getByRole('link', { name: /Casaco de lã/ })).toHaveAttribute('href', '/doacoes/d2');
     });
 
     it('o contador de "Pedindo" bate com os itens da aba', async () => {

@@ -35,7 +35,7 @@ describe('validarCadastro', () => {
       nome: 'Informe seu nome.',
       email: 'Informe um e-mail válido, como nome@email.com.',
       telefone: 'Informe o telefone com DDD.',
-      local: 'Digite seu bairro e escolha uma opção da lista.',
+      local: 'Toque no seu bairro na lista para confirmar.',
       senha: 'A senha precisa ter pelo menos 8 caracteres.',
     });
   });

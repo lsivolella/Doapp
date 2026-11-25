@@ -4,6 +4,7 @@ const SUGESTOES: Record<string, string[]> = {
   'Acessórios': ['inverno', 'bolsa', 'cachecol', 'boné', 'unissex'],
   'Bebê e gestante': ['recém-nascido', 'enxoval', 'carrinho', 'fralda', 'gestante'],
   'Brinquedos': ['educativo', 'pelúcia', 'jogo', 'infantil', 'montar'],
+  'Esportes e lazer': ['bicicleta', 'bola', 'patins', 'infantil', 'camping'],
   'Livros e material escolar': ['didático', 'literatura', 'caderno', 'mochila', 'infantil'],
   'Móveis': ['sala', 'quarto', 'cozinha', 'madeira', 'grande porte'],
   'Eletrodomésticos': ['cozinha', 'lavanderia', 'funcionando', '110v', '220v'],
