@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: Se você usar este software, cite-o usando estes metadados.
+message: Please cite this software using these metadata.
 type: software
 title: Doapp
 abstract: >-
@@ -11,28 +11,24 @@ abstract: >-
 authors:
   - family-names: Freitas da Silva
     given-names: Ana Clara
-    affiliation: PUC Minas
   - family-names: Silva Conceição
     given-names: Arthur Augusto
-    affiliation: PUC Minas
   - family-names: Bambirra
     given-names: Enzo
-    affiliation: PUC Minas
   - family-names: Sivolella
     given-names: Lucas
-    affiliation: PUC Minas
   - family-names: Ferreira
     given-names: Plínio Ângelo
-    affiliation: PUC Minas
   - family-names: Ramos Sales
     given-names: Vinicius
+  - name-suffix: Professor
     affiliation: PUC Minas
-  - family-names: Lacerda Marques
+    family-names: Lacerda Marques
     given-names: Ramon
+  - name-suffix: Professor
     affiliation: PUC Minas
-  - family-names: Gomes
+    family-names: Gomes
     given-names: Débora Line
-    affiliation: PUC Minas
 keywords:
   - doações
   - ODS 11
