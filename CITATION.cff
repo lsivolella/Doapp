@@ -1,33 +1,45 @@
-cff-version: 1.0.1
-message: Please cite this software using these metadata.
+cff-version: 1.2.0
+message: Se você usar este software, cite-o usando estes metadados.
+type: software
 title: Doapp
+abstract: >-
+  Plataforma web que conecta quem quer doar com quem precisa receber.
+  O doador cadastra o item com foto e descrição, o receptor informa do que
+  precisa e os dois combinam a retirada ou entrega pela própria plataforma.
+  Projeto alinhado ao ODS 11, desenvolvido no Trabalho Interdisciplinar 2 do
+  curso de Engenharia de Software da PUC Minas, 2º semestre de 2026.
 authors:
   - family-names: Freitas da Silva
     given-names: Ana Clara
+    affiliation: PUC Minas
   - family-names: Silva Conceição
     given-names: Arthur Augusto
+    affiliation: PUC Minas
   - family-names: Bambirra
     given-names: Enzo
+    affiliation: PUC Minas
   - family-names: Sivolella
     given-names: Lucas
+    affiliation: PUC Minas
   - family-names: Ferreira
     given-names: Plínio Ângelo
+    affiliation: PUC Minas
   - family-names: Ramos Sales
     given-names: Vinicius
-  - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: Lacerda Marques
+  - family-names: Lacerda Marques
     given-names: Ramon
-  - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: Gomes
+  - family-names: Gomes
     given-names: Débora Line
+    affiliation: PUC Minas
 keywords:
   - doações
   - ODS 11
   - React
   - Spring Boot
 repository-code: https://github.com/ICEI-PUC-Minas-PPLES-TI/plf-es-2026-2-ti2-7600100-doapp
+url: https://doapp.onrender.com
 license: CC-BY-4.0
 version: 1.0.0
-date-released: "2026-11-02"
+date-released: "2026-11-29"
