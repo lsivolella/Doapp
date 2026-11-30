@@ -7,25 +7,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import br.pucminas.doapp.config.DoacaoProperties;
-import br.pucminas.doapp.exception.ArquivoMuitoGrandeException;
-import br.pucminas.doapp.exception.DadosInvalidosException;
 import br.pucminas.doapp.exception.RecursoNaoEncontradoException;
 import br.pucminas.doapp.model.Foto;
 
+/** Guarda as fotos numa pasta do disco. Use com {@code doapp.doacoes.fotos.armazenamento=local}. */
 @Service
+@ConditionalOnProperty(name = "doapp.doacoes.fotos.armazenamento", havingValue = "local")
 public class ArmazenamentoLocal implements ArmazenamentoFotos {
-
-    private static final Pattern ID_SEGURO = Pattern.compile("[A-Za-z0-9-]+");
-    private static final Pattern ARQUIVO_SEGURO = Pattern.compile("[A-Za-z0-9-]+\\.[a-z]+");
 
     private final DoacaoProperties.Fotos regras;
     private final Path raiz;
@@ -37,17 +34,7 @@ public class ArmazenamentoLocal implements ArmazenamentoFotos {
 
     @Override
     public Foto salvar(String doacaoId, MultipartFile arquivo) {
-        if (arquivo.isEmpty()) {
-            throw new DadosInvalidosException("arquivo", "Escolha uma foto para enviar.");
-        }
-        if (arquivo.getSize() > regras.tamanhoMaximo().toBytes()) {
-            throw new ArquivoMuitoGrandeException("Esta foto passa de %d MB. Escolha uma foto menor."
-                    .formatted(regras.tamanhoMaximo().toMegabytes()));
-        }
-
-        FormatoImagem formato = FormatoImagem.detectar(lerInicio(arquivo))
-                .filter(f -> regras.tiposPermitidos().contains(f.tipo()))
-                .orElseThrow(() -> new DadosInvalidosException("arquivo", "Envie fotos em JPG, PNG ou WEBP."));
+        FormatoImagem formato = ValidadorFotos.validar(arquivo, regras);
 
         String id = UUID.randomUUID().toString();
         String nome = id + "." + formato.extensao();
@@ -94,26 +81,12 @@ public class ArmazenamentoLocal implements ArmazenamentoFotos {
         }
     }
 
-    private byte[] lerInicio(MultipartFile arquivo) {
-        try (InputStream entrada = arquivo.getInputStream()) {
-            return entrada.readNBytes(FormatoImagem.BYTES_ASSINATURA);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Não foi possível ler a foto enviada", e);
-        }
-    }
-
     private Path pasta(String doacaoId) {
-        if (doacaoId == null || !ID_SEGURO.matcher(doacaoId).matches()) {
-            throw new RecursoNaoEncontradoException("Foto não encontrada.");
-        }
-        return dentroDaRaiz(raiz.resolve(doacaoId));
+        return dentroDaRaiz(raiz.resolve(ValidadorFotos.exigirId(doacaoId)));
     }
 
     private Path caminho(String doacaoId, String arquivo) {
-        if (arquivo == null || !ARQUIVO_SEGURO.matcher(arquivo).matches()) {
-            throw new RecursoNaoEncontradoException("Foto não encontrada.");
-        }
-        return dentroDaRaiz(pasta(doacaoId).resolve(arquivo));
+        return dentroDaRaiz(pasta(doacaoId).resolve(ValidadorFotos.exigirArquivo(arquivo)));
     }
 
     private Path dentroDaRaiz(Path caminho) {
