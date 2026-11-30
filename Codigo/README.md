@@ -173,7 +173,9 @@ O mesmo CNPJ já conferido não é consultado de novo ao salvar a conta. As doa�
 
 ### Fotos das doações
 
-As fotos ficam no disco, em `backend/uploads/fotos` (fora do Git). Para mudar a pasta, defina `DOAPP_FOTOS_DIRETORIO`. No Docker Compose elas ficam no volume `fotos-doacoes`. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
+As fotos ficam no próprio MongoDB, com o GridFS (coleções `fotos.files` e `fotos.chunks`). Assim elas ficam junto dos dados e não somem quando a API reinicia num servidor sem disco permanente, como o plano gratuito da Render. Os limites (quantidade, tamanho e formatos) estão no bloco `doapp.doacoes` do `application.yml`.
+
+Para guardar as fotos numa pasta do disco, defina `DOAPP_FOTOS_ARMAZENAMENTO=local`. A pasta padrão é `backend/uploads/fotos` (fora do Git) e muda com `DOAPP_FOTOS_DIRETORIO`.
 
 A foto de referência dos pedidos usa o mesmo armazenamento, numa pasta com o id do pedido, e é servida pelo mesmo `GET /api/fotos/{id}/{arquivo}`. Vale o mesmo tamanho e formatos; a quantidade (uma) está em `doapp.solicitacoes.fotos-maximo`.
 

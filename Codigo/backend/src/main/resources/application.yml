@@ -64,6 +64,8 @@ doapp:
     descricao-maximo: 300
     tags-maximo: 5
     fotos:
+      # mongo (padrão): fotos no próprio MongoDB, com GridFS. local: fotos na pasta do diretório abaixo.
+      armazenamento: ${DOAPP_FOTOS_ARMAZENAMENTO:mongo}
       diretorio: ${DOAPP_FOTOS_DIRETORIO:./uploads/fotos}
       minimo: 1
       maximo: 10
