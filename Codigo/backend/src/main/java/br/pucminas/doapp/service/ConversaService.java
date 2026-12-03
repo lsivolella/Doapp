@@ -168,7 +168,7 @@ public class ConversaService {
         if (existente.isPresent()) {
             return new ConversaIniciada(resposta(existente.get(), usuarioId), false);
         }
-        if (!doacao.ehDisponivel() && !usuarioId.equals(doacao.getReceptorId())) {
+        if ((!doacao.ehDisponivel() || doacao.estaExcluida()) && !usuarioId.equals(doacao.getReceptorId())) {
             throw new ConflitoException("Esta doação não está mais disponível.");
         }
         return criar(Conversa.sobreDoacao(doacaoId, doacao.getDoadorId(), usuarioId, agora()), usuarioId);
@@ -201,7 +201,7 @@ public class ConversaService {
         if (existente.isPresent()) {
             return new ConversaIniciada(resposta(existente.get(), usuarioId), false);
         }
-        if (!solicitacao.ehAberta()) {
+        if (!solicitacao.ehAberta() || solicitacao.estaExcluida()) {
             throw new ConflitoException("Este pedido já foi encerrado.");
         }
         return criar(Conversa.sobreSolicitacao(solicitacaoId, solicitacao.getReceptorId(), usuarioId, agora()), usuarioId);

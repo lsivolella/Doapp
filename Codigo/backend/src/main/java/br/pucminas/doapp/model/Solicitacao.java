@@ -31,6 +31,7 @@ public class Solicitacao {
 
     private Instant dataCadastro;
     private Instant atualizadaEm;
+    private Instant deletadoEm;
 
     protected Solicitacao() {
     }
@@ -51,6 +52,20 @@ public class Solicitacao {
             throw new IllegalStateException("Só um pedido aberto pode ser cancelado.");
         }
         this.situacao = SituacaoSolicitacao.CANCELADA;
+        this.atualizadaEm = agora;
+    }
+
+    public boolean estaExcluida() {
+        return deletadoEm != null;
+    }
+
+    public void excluir(Instant agora) {
+        this.deletadoEm = agora;
+        this.atualizadaEm = agora;
+    }
+
+    public void reativar(Instant agora) {
+        this.deletadoEm = null;
         this.atualizadaEm = agora;
     }
 
@@ -133,5 +148,9 @@ public class Solicitacao {
 
     public Instant getAtualizadaEm() {
         return atualizadaEm;
+    }
+
+    public Instant getDeletadoEm() {
+        return deletadoEm;
     }
 }

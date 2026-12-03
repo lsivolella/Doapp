@@ -60,6 +60,11 @@ public class DoacaoController {
         return service.listarMinhas();
     }
 
+    @GetMapping("/excluidas")
+    public List<DoacaoResposta> listarExcluidas() {
+        return service.listarExcluidas();
+    }
+
     @PostMapping
     public ResponseEntity<DoacaoResposta> criarRascunho(@RequestBody DoacaoRascunhoRequisicao dados) {
         DoacaoResposta criada = service.criarRascunho(dados);
@@ -97,6 +102,16 @@ public class DoacaoController {
     @PostMapping("/{id}/cancelar")
     public DoacaoResposta cancelar(@PathVariable String id) {
         return service.cancelar(id);
+    }
+
+    @PostMapping("/{id}/excluir")
+    public DoacaoResposta excluir(@PathVariable String id) {
+        return service.excluir(id);
+    }
+
+    @PostMapping("/{id}/reativar")
+    public DoacaoResposta reativar(@PathVariable String id) {
+        return service.reativar(id);
     }
 
     @PostMapping("/{id}/publicar")

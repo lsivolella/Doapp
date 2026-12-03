@@ -12,13 +12,15 @@ import br.pucminas.doapp.model.Urgencia;
 
 public interface SolicitacaoRepository extends MongoRepository<Solicitacao, String>, SolicitacaoBuscaOperacoes {
 
-    List<Solicitacao> findBySituacaoAndUrgenciaOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
+    List<Solicitacao> findBySituacaoAndUrgenciaAndDeletadoEmIsNullOrderByDataCadastroDesc(SituacaoSolicitacao situacao, Urgencia urgencia,
             Pageable pageable);
 
-    List<Solicitacao> findByReceptorIdAndSituacao(String receptorId, SituacaoSolicitacao situacao);
+    List<Solicitacao> findByReceptorIdAndSituacaoAndDeletadoEmIsNull(String receptorId, SituacaoSolicitacao situacao);
 
-    List<Solicitacao> findBySituacaoAndCategoriaId(SituacaoSolicitacao situacao, String categoriaId);
+    List<Solicitacao> findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoSolicitacao situacao, String categoriaId);
 
-    List<Solicitacao> findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(String receptorId,
+    List<Solicitacao> findByReceptorIdAndSituacaoInAndDeletadoEmIsNullOrderByAtualizadaEmDesc(String receptorId,
             Collection<SituacaoSolicitacao> situacoes);
+
+    List<Solicitacao> findByReceptorIdAndDeletadoEmIsNotNullOrderByDeletadoEmDesc(String receptorId);
 }

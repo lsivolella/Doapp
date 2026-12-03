@@ -17,9 +17,11 @@ public interface DoacaoRepository extends MongoRepository<Doacao, String>, Doaca
 
     List<Doacao> findBySituacaoAndExpiraEmBefore(SituacaoDoacao situacao, Instant agora);
 
-    List<Doacao> findBySituacaoAndCategoriaId(SituacaoDoacao situacao, String categoriaId);
+    List<Doacao> findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoDoacao situacao, String categoriaId);
 
-    List<Doacao> findBySituacaoInOrderByPublicadaEmDesc(Collection<SituacaoDoacao> situacoes, Pageable pageable);
+    List<Doacao> findBySituacaoInAndDeletadoEmIsNullOrderByPublicadaEmDesc(Collection<SituacaoDoacao> situacoes, Pageable pageable);
 
-    List<Doacao> findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(String doadorId, Collection<SituacaoDoacao> situacoes);
+    List<Doacao> findByDoadorIdAndSituacaoInAndDeletadoEmIsNullOrderByAtualizadaEmDesc(String doadorId, Collection<SituacaoDoacao> situacoes);
+
+    List<Doacao> findByDoadorIdAndDeletadoEmIsNotNullOrderByDeletadoEmDesc(String doadorId);
 }

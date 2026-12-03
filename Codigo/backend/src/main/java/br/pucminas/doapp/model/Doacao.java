@@ -49,6 +49,8 @@ public class Doacao {
     private Instant reservadaEm;
     private Instant entregueEm;
 
+    private Instant deletadoEm;
+
     protected Doacao() {
     }
 
@@ -121,6 +123,20 @@ public class Doacao {
             throw new IllegalStateException("Só uma doação disponível pode ser cancelada.");
         }
         this.situacao = SituacaoDoacao.CANCELADA;
+        this.atualizadaEm = agora;
+    }
+
+    public boolean estaExcluida() {
+        return deletadoEm != null;
+    }
+
+    public void excluir(Instant agora) {
+        this.deletadoEm = agora;
+        this.atualizadaEm = agora;
+    }
+
+    public void reativar(Instant agora) {
+        this.deletadoEm = null;
         this.atualizadaEm = agora;
     }
 
@@ -270,5 +286,9 @@ public class Doacao {
 
     public Instant getEntregueEm() {
         return entregueEm;
+    }
+
+    public Instant getDeletadoEm() {
+        return deletadoEm;
     }
 }

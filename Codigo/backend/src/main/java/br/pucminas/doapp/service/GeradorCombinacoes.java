@@ -44,7 +44,7 @@ public class GeradorCombinacoes {
 
     public void paraDoacao(Doacao doacao) {
         try {
-            List<Solicitacao> candidatos = solicitacoes.findBySituacaoAndCategoriaId(
+            List<Solicitacao> candidatos = solicitacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(
                     SituacaoSolicitacao.ABERTA, doacao.getCategoriaId());
             Instant agora = Instant.now(relogio);
             candidatos.stream()
@@ -58,7 +58,7 @@ public class GeradorCombinacoes {
 
     public void paraSolicitacao(Solicitacao solicitacao) {
         try {
-            List<Doacao> candidatas = doacoes.findBySituacaoAndCategoriaId(
+            List<Doacao> candidatas = doacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(
                     SituacaoDoacao.DISPONIVEL, solicitacao.getCategoriaId());
             Instant agora = Instant.now(relogio);
             List<Doacao> novas = candidatas.stream()

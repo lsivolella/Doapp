@@ -290,7 +290,7 @@ public class ReservaService {
 
     private Doacao doacaoPublicada(String doacaoId) {
         Doacao doacao = doacoes.findById(doacaoId).orElseThrow(() -> new RecursoNaoEncontradoException("Doação não encontrada."));
-        if (doacao.ehRascunho()) {
+        if (doacao.ehRascunho() || doacao.estaExcluida()) {
             throw new RecursoNaoEncontradoException("Doação não encontrada.");
         }
         return doacao;
