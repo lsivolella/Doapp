@@ -36,6 +36,8 @@ Doapp is a web application that connects people and institutions with items to d
 - [REFERÊNCIAS](#referências)
 - [APÊNDICE A – Respostas das entrevistas qualitativas](#apêndice-a--respostas-das-entrevistas-qualitativas)
 - [APÊNDICE B – Respostas do questionário SUS](#apêndice-b--respostas-do-questionário-sus)
+- [APÊNDICE C – Protótipo de alta fidelidade](#apêndice-c--protótipo-de-alta-fidelidade)
+- [APÊNDICE D – Diagramas ampliados](#apêndice-d--diagramas-ampliados)
 
 ## 1 INTRODUÇÃO
 
@@ -348,7 +350,7 @@ Esses fluxos orientaram a ordem das etapas na aplicação. Na versão implementa
 
 #### 3.5.3 Protótipo interativo
 
-Os wireframes e os fluxos estão no Figma, no arquivo "TIAW2 - Desenvolvimento Centrado no Usuário": https://www.figma.com/design/7N80RNJ7UMyFksLvjtEjnw/TIAW2---Desenvolvimento-Centrado-no-Usu%C3%A1rio?node-id=376-2
+Os wireframes e os fluxos de baixa fidelidade estão no Figma, no arquivo "TIAW2 - Desenvolvimento Centrado no Usuário" (https://www.figma.com/design/7N80RNJ7UMyFksLvjtEjnw?node-id=376-2). Depois deles, a equipe fez o protótipo de alta fidelidade, também no Figma, com a identidade visual, os componentes e os estados de vazio e de erro da versão final, em 32 telas de celular e 29 de computador (https://www.figma.com/design/iN78eIxHHY7erffq67O2tw). O [Apêndice C](#apêndice-c--protótipo-de-alta-fidelidade) mostra as principais telas desse protótipo, e o Quadro 17 descreve os elementos de interação de cada uma, com a tela correspondente da versão final e o que mudou na implementação. As telas da versão final estão na seção 5.3 e nos casos de teste da seção 6.2.
 
 ## 4 METODOLOGIA
 
@@ -389,7 +391,7 @@ A equipe adotou o Scrum, com o trabalho dividido em sprints de duração fixa e 
 
 Cada tarefa foi registrada como uma issue no quadro do projeto, com as colunas Backlog, A fazer, Em andamento, Em revisão e Concluído. O fluxo de trabalho, descrito no arquivo `CONTRIBUTING.md` do repositório, usa uma branch por tarefa, com o nome no padrão `<tipo>/<número-da-issue>-<descrição>`, e integra o código à `main` somente por Pull Request revisado por outro integrante. As mensagens de commit seguem o padrão Conventional Commits, descrito no arquivo `COMMITS.md`. Entre 27/08 e 03/12/2026, o repositório registrou 505 commits e 40 Pull Requests integrados à `main`.
 
-Todos os integrantes atuaram na descoberta e no desenvolvimento. O modelo de dados registra as principais responsabilidades de implementação: Enzo Bambirra na base técnica, nas categorias e no bate-papo; Ana Clara Freitas da Silva na autenticação; Arthur Augusto Silva Conceição na conta e no cadastro de instituições; Lucas Sivolella no cadastro de doações e na reserva; e Plínio Ângelo Ferreira no cadastro de pedidos de ajuda. No teste de usabilidade, Plínio Ângelo Ferreira foi o moderador, Lucas Sivolella e Arthur Augusto Silva Conceição foram observadores, e Vinicius Ramos Sales foi o relator e analista dos dados.
+Todos os integrantes atuaram na descoberta e no desenvolvimento. As principais responsabilidades de implementação foram: Enzo Bambirra na base técnica, nas categorias, no bate-papo e na identidade visual; Ana Clara Freitas da Silva na autenticação; Arthur Augusto Silva Conceição na conta e no cadastro de instituições; Lucas Sivolella no cadastro de doações e na reserva; Plínio Ângelo Ferreira no cadastro de pedidos de ajuda; e Vinicius Ramos Sales na busca. No teste de usabilidade, Plínio Ângelo Ferreira foi o moderador, Lucas Sivolella e Arthur Augusto Silva Conceição foram observadores, e Vinicius Ramos Sales foi o relator e analista dos dados.
 
 ## 5 SOLUÇÃO IMPLEMENTADA
 
@@ -403,7 +405,7 @@ O Doapp segue a arquitetura cliente-servidor, em três camadas (Figura 15).
 
 ![Arquitetura da solução](images/arquitetura.png)
 
-*Fonte: elaborado pelos autores (2026).*
+*Fonte: elaborado pelos autores (2026). Versão ampliada no Apêndice D (Figura 55).*
 
 O cliente é uma aplicação de página única (SPA) escrita em React com TypeScript (React, c2026). O código fica organizado em páginas ligadas às rotas, componentes reutilizáveis e módulos por funcionalidade (por exemplo, cadastro de doação, reserva e bate-papo). Toda chamada à API passa por um único módulo de serviço, que envia o token de acesso e transforma os erros da API em mensagens para o usuário. A aplicação também é um Progressive Web App (PWA): tem manifesto e service worker, pode ser instalada na tela inicial do celular e recebe notificações push.
 
@@ -453,7 +455,7 @@ A Figura 16 mostra o diagrama do modelo de dados na versão final, conferida com
 
 ![Diagrama do modelo de dados](images/modelo-de-dados.png)
 
-*Fonte: elaborado pelos autores (2026).*
+*Fonte: elaborado pelos autores (2026). Versão ampliada no Apêndice D (Figura 56).*
 
 ### 5.3 Funcionalidades
 
@@ -601,7 +603,7 @@ Os requisitos foram conferidos com o código da branch `main` em 03/12/2026 e co
 | RF06 | Atendido | Filtros por categoria, cidade e urgência, combinados com a busca por palavra. A urgência vale para os pedidos, já que as doações não têm urgência | CT06 |
 | RF07 | Atendido | Bate-papo em tempo real iniciado pela doação, pelo pedido ou pela reserva | CT07 |
 | RF08 | Fora do escopo | As mensagens são somente de texto. A gravação, o armazenamento e a reprodução de áudio exigiriam armazenamento de arquivos de áudio e regras de privacidade próprias, e o recurso não foi priorizado nas três sprints. A comunicação por texto atende ao fluxo de combinar a entrega | – |
-| RF09 | Fora do escopo | Não há agenda com data e horário. A data, o horário e o local da entrega são combinados por mensagem no bate-papo, e a tela da reserva orienta "Combinem dia, hora e local pelo bate-papo". O campo de agendamentos previsto na primeira versão do modelo de dados não foi implementado | CT07 |
+| RF09 | Fora do escopo | Não há agenda com data e horário. A data, o horário e o local da entrega são combinados por mensagem no bate-papo, e a tela da reserva orienta "Combinem dia, hora e local pelo bate-papo". O campo de agendamentos previsto na primeira versão do modelo de dados não foi implementado | – |
 | RF10 | Parcialmente atendido | O doador escolhe entre a combinar, retirada no local (a pessoa busca no bairro do doador), ponto de encontro e posso entregar (o doador leva até a pessoa). Não há tratamento específico para itens de grande porte nem serviço de coleta, que dependeria de parceria com transportadores | CT03 |
 | RF11 | Atendido | Situações disponível, reservada, entregue, expirada e cancelada, visíveis no detalhe da doação, nas listas e na linha do tempo da reserva | CT08, CT09 |
 | RF12 | Atendido | Selo "Instituição verificada" para instituições com CNPJ ativo, exibido no detalhe da doação e nos cartões | CT02 |
@@ -654,7 +656,7 @@ Os casos de teste foram executados em 03/12/2026, no ambiente local: API Spring 
 | CT04 | Funcional | RF02, RF13 | Publicar um pedido de ajuda urgente sem comprovantes | Aprovado |
 | CT05 | Funcional | RF04, RF05 | Receber sugestões e notificações de uma doação compatível | Aprovado |
 | CT06 | Funcional | RF06 | Buscar por palavra no plural e sem acento e filtrar por categoria, cidade e urgência | Aprovado |
-| CT07 | Funcional | RF07, RF09 | Trocar mensagens em tempo real pelo bate-papo | Aprovado |
+| CT07 | Funcional | RF07 | Trocar mensagens em tempo real pelo bate-papo | Aprovado |
 | CT08 | Funcional | RF11 | Escolher um interessado e reservar a doação | Aprovado |
 | CT09 | Funcional | RF11 | Confirmar a entrega pelo código do receptor | Aprovado |
 | CT10 | Funcional | RF15 | Exibir os pedidos urgentes em destaque na página inicial | Aprovado |
@@ -794,7 +796,7 @@ Os casos de teste foram executados em 03/12/2026, no ambiente local: API Spring 
 
 #### 6.2.7 CT07 – Bate-papo em tempo real
 
-- **Requisitos:** RF07 e RF09.
+- **Requisito:** RF07.
 - **Pré-condições:** conversa entre a Maria (doadora) e a Sophia (receptora) sobre o berço reservado, com a combinação da entrega já registrada ("na praça da Savassi, perto da padaria, às 10h").
 - **Passos:** abrir a conversa nas contas das duas pessoas, ao mesmo tempo; com a conta da Maria, enviar "Sophia, já separei o berço e o colchão. Até sábado!".
 - **Resultado esperado:** a mensagem aparece para a Sophia sem recarregar a página; a conversa mostra as dicas de segurança e apenas o primeiro nome da outra pessoa, sem telefone ou e-mail.
@@ -986,7 +988,7 @@ O teste de usabilidade foi realizado em 24/11/2026 com cinco participantes exter
 
 *Fonte: elaborado pelos autores (2026).*
 
-A nota média de 69,5 fica na faixa aceitável, logo acima do limite de 68. A participante de baixa familiaridade com tecnologia precisou de ajuda em três tarefas e não concluiu o anúncio da doação, porque não encontrou a foto na janela de arquivos do computador. O teste identificou dez problemas, e a Sprint 3 tratou todos eles. O Quadro 13 mostra cada problema e a correção feita.
+A nota média de 69,5 fica na faixa aceitável, logo acima do limite de 68. A participante de baixa familiaridade com tecnologia precisou de ajuda em três tarefas e não concluiu o anúncio da doação, porque não encontrou a foto na janela de arquivos do computador. O teste identificou dez problemas; a Sprint 3 corrigiu nove deles e, em parte, o PROB-02. O Quadro 13 mostra cada problema e a correção.
 
 **Quadro 13 – Problemas do teste de usabilidade e correções**
 
@@ -1148,5 +1150,56 @@ Respostas dos cinco participantes do teste de usabilidade, na escala de 1 (disco
 | 9. Eu me senti muito confiante usando o sistema. | 4 | 4 | 4 | 3 | 3 |
 | 10. Eu precisei aprender muitas coisas antes de conseguir usar o sistema. | 2 | 2 | 2 | 2 | 4 |
 | Pontuação SUS | 87,5 | 75,0 | 70,0 | 65,0 | 50,0 |
+
+*Fonte: elaborado pelos autores (2026).*
+
+## APÊNDICE C – PROTÓTIPO DE ALTA FIDELIDADE
+
+O protótipo de alta fidelidade foi feito no Figma depois dos wireframes, já com a identidade visual da versão final: as cores, as fontes Plus Jakarta Sans e Inter, os componentes (botões, campos, selos e cartões) e os estados de vazio e de erro. Ele tem 32 telas de celular e 29 de computador, ligadas pelos fluxos de entrada, doação, pedido de ajuda, reserva e conversa, e está disponível em https://www.figma.com/design/iN78eIxHHY7erffq67O2tw. As Figuras 53 e 54 mostram as principais telas do celular. O Quadro 17 descreve os elementos de interação de cada uma e indica onde a tela correspondente da versão final aparece neste documento e o que mudou na implementação.
+
+**Figura 53 – Protótipo: início, detalhe, fotos e pedido de ajuda**
+
+![a) Início](images/prototipo-03-home.png)
+![b) Detalhe da doação](images/prototipo-04-detalhe.png)
+![c) Doar: fotos](images/prototipo-11-doar-fotos.png)
+![d) Pedir ajuda](images/prototipo-14-novo-pedido.png)
+
+*Fonte: elaborado pelos autores (2026).*
+
+**Figura 54 – Protótipo: interessados, reserva, conversa e instituição**
+
+![a) Interessados no item](images/prototipo-32-pedidos-item.png)
+![b) Detalhe da reserva](images/prototipo-07-reserva.png)
+![c) Conversa](images/prototipo-09-conversa.png)
+![d) Cadastro de instituição](images/prototipo-24-instituicao.png)
+
+*Fonte: elaborado pelos autores (2026).*
+
+**Quadro 17 – Elementos de interação do protótipo e versão final**
+
+| Tela do protótipo | Elementos de interação | Na versão final |
+|---|---|---|
+| Início (Figura 53a) | Campo de busca com botão de filtros; atalhos por categoria em chips; cartões de doação que abrem o detalhe; sino de notificações com indicador de não lidas | Implementado. A busca fica no cabeçalho e os filtros na página de resultados; os pedidos urgentes aparecem primeiro. O contador "itens doados no bairro" e o botão de favoritar não foram implementados (Figuras 19, 46 e 47) |
+| Detalhe da doação (Figura 53b) | Galeria de fotos com contador; botões de compartilhar e voltar; cartão de quem doa; cartões de condição, entrega e prazo; botão para pedir o item | Implementado. O botão "Quero este item" fica abaixo do título e, no celular, fixo na parte de baixo da tela; instituições mostram o selo de verificada. A nota de avaliação de quem doa ficou fora, junto com o RF14 (Figuras 28, 42, 48 e 49) |
+| Doar: fotos (Figura 53c) | Assistente em etapas com barra de progresso; escolha da foto de capa; botão para adicionar fotos; dicas para a foto | Implementado com quatro etapas (fotos, detalhes, entrega e revisão), até 10 fotos e rascunho salvo a cada etapa. Depois do teste de usabilidade, a foto passou a ser exigida só na publicação (Figuras 20, 29 e 30) |
+| Pedir ajuda (Figura 53d) | Campo "O que você precisa"; categoria em chips; cartões de urgência; aviso para não informar telefone ou endereço; foto de referência opcional | Implementado em três etapas. A urgência passou a "Sem pressa", "Em breve" e "Urgente", com texto acolhedor (Figuras 31 e 32) |
+| Interessados no item (Figura 54a) | Lista de quem pediu, com mensagem e forma de entrega; botões "Conversar" e "Escolher"; aviso de que os outros pedidos são encerrados | Implementado. A lista mostra o primeiro nome de cada interessado, e a escolha pede confirmação antes de reservar (Figuras 39 e 40) |
+| Detalhe da reserva (Figura 54b) | Linha do tempo da reserva; cartão do item; orientação para combinar pelo bate-papo; botões "Conversar", "Propor dia e horário" e "Recebi o item" | Implementado, com o código QR e os 6 números de entrega e o botão "Já recebi o item". O botão "Propor dia e horário" não foi implementado, porque o agendamento (RF09) ficou fora do escopo (Figuras 41, 43, 44 e 45) |
+| Conversa (Figura 54c) | Dicas de segurança no topo; mensagens com indicação de leitura; mensagem de áudio; cartão de proposta de retirada com "Confirmar" e "Sugerir outro"; campo de texto e envio | Implementado com dicas de segurança, entrega em tempo real e indicação "Vista". Áudio (RF08) e proposta de retirada (RF09) ficaram fora do escopo; dia, hora e local são combinados por mensagem (Figuras 37 e 38) |
+| Cadastro de instituição (Figura 54d) | Assistente em três etapas; nome, CNPJ, tipo em chips e responsável; envio de comprovante; aviso sobre o selo de verificada | Implementado em uma única tela de cadastro. O CNPJ é conferido automaticamente na Receita Federal pela BrasilAPI, o que dispensa o envio de comprovante, e o tipo indica se a instituição recebe, faz ou recebe e faz doações (Figuras 26, 27 e 28) |
+
+*Fonte: elaborado pelos autores (2026).*
+
+## APÊNDICE D – DIAGRAMAS AMPLIADOS
+
+**Figura 55 – Arquitetura da solução (versão ampliada)**
+
+![Arquitetura da solução](images/arquitetura.png)
+
+*Fonte: elaborado pelos autores (2026).*
+
+**Figura 56 – Diagrama do modelo de dados (versão ampliada)**
+
+![Diagrama do modelo de dados](images/modelo-de-dados.png)
 
 *Fonte: elaborado pelos autores (2026).*
