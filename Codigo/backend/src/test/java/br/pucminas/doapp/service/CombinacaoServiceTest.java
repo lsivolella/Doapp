@@ -97,7 +97,7 @@ class CombinacaoServiceTest {
     }
 
     private void comPedidos(Solicitacao... pedidos) {
-        when(solicitacoes.findByReceptorIdAndSituacao(RECEPTOR, SituacaoSolicitacao.ABERTA)).thenReturn(List.of(pedidos));
+        when(solicitacoes.findByReceptorIdAndSituacaoAndDeletadoEmIsNull(RECEPTOR, SituacaoSolicitacao.ABERTA)).thenReturn(List.of(pedidos));
     }
 
     private void comSugestoes(Combinacao... sugestoes) {

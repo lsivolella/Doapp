@@ -65,7 +65,7 @@ public class SolicitacaoService {
             if (faltam == 0) {
                 break;
             }
-            repository.findBySituacaoAndUrgenciaOrderByDataCadastroDesc(
+            repository.findBySituacaoAndUrgenciaAndDeletadoEmIsNullOrderByDataCadastroDesc(
                             SituacaoSolicitacao.ABERTA, urgencia, PageRequest.of(0, faltam))
                     .forEach(solicitacao -> pedidos.add(resposta(solicitacao)));
         }
@@ -80,11 +80,15 @@ public class SolicitacaoService {
     }
 
     public SolicitacaoResposta buscar(String id) {
-        return resposta(encontrar(id));
+        Solicitacao solicitacao = encontrar(id);
+        if (solicitacao.estaExcluida() && !ehDono(solicitacao)) {
+            throw new RecursoNaoEncontradoException("Pedido não encontrado.");
+        }
+        return resposta(solicitacao);
     }
 
     public List<SolicitacaoResposta> listarMinhas(Collection<SituacaoSolicitacao> situacoes) {
-        return repository.findByReceptorIdAndSituacaoInOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
+        return repository.findByReceptorIdAndSituacaoInAndDeletadoEmIsNullOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
                 .stream()
                 .map(this::resposta)
                 .toList();
@@ -101,6 +105,33 @@ public class SolicitacaoService {
         Solicitacao solicitacao = abertaDoUsuario(id);
         solicitacao.cancelar(agora());
         return resposta(repository.save(solicitacao));
+    }
+
+    public SolicitacaoResposta excluir(String id) {
+        Solicitacao solicitacao = encontrar(id);
+        acesso.garantirDono(solicitacao.getReceptorId());
+        if (!solicitacao.estaExcluida()) {
+            solicitacao.excluir(agora());
+            solicitacao = repository.save(solicitacao);
+        }
+        return resposta(solicitacao);
+    }
+
+    public SolicitacaoResposta reativar(String id) {
+        Solicitacao solicitacao = encontrar(id);
+        acesso.garantirDono(solicitacao.getReceptorId());
+        if (!solicitacao.estaExcluida()) {
+            return resposta(solicitacao);
+        }
+        solicitacao.reativar(agora());
+        return solicitacao.ehAberta() ? salvarEGerarCombinacoes(solicitacao) : resposta(repository.save(solicitacao));
+    }
+
+    public List<SolicitacaoResposta> listarExcluidas() {
+        return repository.findByReceptorIdAndDeletadoEmIsNotNullOrderByDeletadoEmDesc(acesso.idUsuarioAtual())
+                .stream()
+                .map(this::resposta)
+                .toList();
     }
 
     public FotoResposta adicionarFoto(String id, MultipartFile arquivo) {
@@ -144,6 +175,9 @@ public class SolicitacaoService {
     private Solicitacao abertaDoUsuario(String id) {
         Solicitacao solicitacao = encontrar(id);
         acesso.garantirDono(solicitacao.getReceptorId());
+        if (solicitacao.estaExcluida()) {
+            throw new ConflitoException("Este pedido foi excluído. Reative-o para alterar.");
+        }
         if (!solicitacao.ehAberta()) {
             throw new ConflitoException("Este pedido já foi encerrado e não pode mais ser alterado.");
         }

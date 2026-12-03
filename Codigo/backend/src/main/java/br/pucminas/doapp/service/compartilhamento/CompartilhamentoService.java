@@ -37,6 +37,7 @@ public class CompartilhamentoService {
     public String doacao(String id) {
         String destino = urlApp + "/doacoes/" + id;
         Previa previa = doacoes.findById(id)
+                .filter(doacao -> !doacao.estaExcluida())
                 .filter(doacao -> doacao.getSituacao() == SituacaoDoacao.DISPONIVEL
                         || doacao.getSituacao() == SituacaoDoacao.RESERVADA)
                 .map(doacao -> new Previa(
@@ -51,7 +52,7 @@ public class CompartilhamentoService {
     public String pedido(String id) {
         String destino = urlApp + "/pedidos/" + id;
         Previa previa = solicitacoes.findById(id)
-                .filter(pedido -> pedido.getSituacao() == SituacaoSolicitacao.ABERTA)
+                .filter(pedido -> !pedido.estaExcluida() && pedido.getSituacao() == SituacaoSolicitacao.ABERTA)
                 .map(pedido -> new Previa(
                         "Alguém precisa de: " + pedido.getTitulo(),
                         descricaoPedido(pedido),

@@ -224,6 +224,6 @@ class SolicitacaoControllerTest {
                 new CategoriaResposta("cat-roupas", "Roupas"), Urgencia.ALTA,
                 new Localizacao("Ipiranga", "Belo Horizonte"),
                 List.of(new FotoResposta("f1", "/api/fotos/" + id + "/f1.jpg", "image/jpeg", 100)),
-                situacao, agora, agora, true);
+                situacao, agora, agora, null, true);
     }
 }

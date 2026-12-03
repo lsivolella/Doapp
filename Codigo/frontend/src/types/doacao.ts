@@ -31,6 +31,7 @@ export type Doacao = {
   expiraEm: string | null;
   reservadaEm: string | null;
   entregueEm: string | null;
+  deletadoEm?: string | null;
   souDoador: boolean;
   minhaReserva: ReservaResumo | null;
   totalPedidos: number | null;

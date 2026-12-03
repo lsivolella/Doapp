@@ -20,7 +20,8 @@ public class DoacaoReservaOperacoesImpl implements DoacaoReservaOperacoes {
 
     @Override
     public boolean reservarSeDisponivel(String doacaoId, String reservaId, String receptorId, Instant agora) {
-        Query disponivel = Query.query(Criteria.where("_id").is(doacaoId).and("situacao").is(SituacaoDoacao.DISPONIVEL));
+        Query disponivel = Query.query(Criteria.where("_id").is(doacaoId).and("situacao").is(SituacaoDoacao.DISPONIVEL)
+                .and("deletadoEm").is(null));
         Update reservada = new Update()
                 .set("situacao", SituacaoDoacao.RESERVADA)
                 .set("reservaId", reservaId)

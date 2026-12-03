@@ -19,6 +19,7 @@ public record SolicitacaoResposta(
         SituacaoSolicitacao situacao,
         Instant dataCadastro,
         Instant atualizadaEm,
+        Instant deletadoEm,
         boolean souDono) {
 
     public static SolicitacaoResposta de(Solicitacao solicitacao, CategoriaResposta categoria, boolean souDono) {
@@ -33,6 +34,7 @@ public record SolicitacaoResposta(
                 solicitacao.getSituacao(),
                 solicitacao.getDataCadastro(),
                 solicitacao.getAtualizadaEm(),
+                solicitacao.getDeletadoEm(),
                 souDono);
     }
 }

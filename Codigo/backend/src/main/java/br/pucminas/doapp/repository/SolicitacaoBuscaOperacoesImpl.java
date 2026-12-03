@@ -24,7 +24,8 @@ public class SolicitacaoBuscaOperacoesImpl implements SolicitacaoBuscaOperacoes 
 
     @Override
     public List<Solicitacao> buscar(SolicitacaoFiltro filtro, int limite) {
-        var criterios = Criteria.where("situacao").is(SituacaoSolicitacao.ABERTA);
+        var criterios = Criteria.where("situacao").is(SituacaoSolicitacao.ABERTA)
+                .and("deletadoEm").is(null);
 
         if (filtro.temTexto()) {
             // Cada palavra precisa aparecer em algum campo, em qualquer ordem e no

@@ -29,6 +29,7 @@ public record DoacaoResposta(
         Instant expiraEm,
         Instant reservadaEm,
         Instant entregueEm,
+        Instant deletadoEm,
         boolean souDoador,
         ReservaResumo minhaReserva,
         Integer totalPedidos,
@@ -55,6 +56,7 @@ public record DoacaoResposta(
                 doacao.getExpiraEm(),
                 doacao.getReservadaEm(),
                 doacao.getEntregueEm(),
+                doacao.getDeletadoEm(),
                 false,
                 null,
                 null,
@@ -65,13 +67,13 @@ public record DoacaoResposta(
     public DoacaoResposta paraUsuario(boolean souDoador, ReservaResumo minhaReserva, Integer totalPedidos) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
-                entregueEm, souDoador, minhaReserva, totalPedidos, doadorNome, doadorVerificado);
+                entregueEm, deletadoEm, souDoador, minhaReserva, totalPedidos, doadorNome, doadorVerificado);
     }
 
     public DoacaoResposta comDoador(String nome, boolean verificado) {
         return new DoacaoResposta(id, titulo, descricao, fotos, categoria, tags, condicao, formasEntrega, validade,
                 naoPerecivel, localizacao, situacao, dataCadastro, atualizadaEm, publicadaEm, expiraEm, reservadaEm,
-                entregueEm, souDoador, minhaReserva, totalPedidos, nome, verificado);
+                entregueEm, deletadoEm, souDoador, minhaReserva, totalPedidos, nome, verificado);
     }
 
     public DoacaoResposta comSelo(boolean verificado) {

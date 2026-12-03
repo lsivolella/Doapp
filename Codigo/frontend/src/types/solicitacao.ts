@@ -17,6 +17,7 @@ export type Solicitacao = {
   situacao: SituacaoSolicitacao;
   dataCadastro: string;
   atualizadaEm: string;
+  deletadoEm?: string | null;
   souDono: boolean;
 };
 

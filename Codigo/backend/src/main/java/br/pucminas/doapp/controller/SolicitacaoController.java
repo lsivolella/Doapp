@@ -56,6 +56,11 @@ public class SolicitacaoController {
         return service.buscar(new SolicitacaoFiltro(q, categoriaId, cidade, urgencia), Math.clamp(limite, 1, 100));
     }
 
+    @GetMapping("/excluidas")
+    public List<SolicitacaoResposta> listarExcluidas() {
+        return service.listarExcluidas();
+    }
+
     @GetMapping("/{id}")
     public SolicitacaoResposta buscar(@PathVariable String id) {
         return service.buscar(id);
@@ -69,6 +74,16 @@ public class SolicitacaoController {
     @PostMapping("/{id}/cancelar")
     public SolicitacaoResposta cancelar(@PathVariable String id) {
         return service.cancelar(id);
+    }
+
+    @PostMapping("/{id}/excluir")
+    public SolicitacaoResposta excluir(@PathVariable String id) {
+        return service.excluir(id);
+    }
+
+    @PostMapping("/{id}/reativar")
+    public SolicitacaoResposta reativar(@PathVariable String id) {
+        return service.reativar(id);
     }
 
     @PostMapping(path = "/{id}/fotos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

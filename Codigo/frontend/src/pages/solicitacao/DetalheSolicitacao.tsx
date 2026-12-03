@@ -11,6 +11,7 @@ import BotaoCompartilhar from '@/features/compartilhar/BotaoCompartilhar';
 import ListaSugestoes from '@/features/combinacao/ListaSugestoes';
 import AvisoPagina from '@/features/solicitacao/AvisoPagina';
 import CancelarSolicitacao from '@/features/solicitacao/CancelarSolicitacao';
+import ExcluirSolicitacao from '@/features/solicitacao/ExcluirSolicitacao';
 import { tempoDesde, textoLocalizacao } from '@/features/solicitacao/formatos';
 import UrgenciaBadge from '@/features/solicitacao/UrgenciaBadge';
 import { useSolicitacao } from '@/hooks/useSolicitacao';
@@ -22,8 +23,22 @@ const SITUACAO_ENCERRADA = {
 };
 
 function AcoesDono({ solicitacao, atualizar }: { solicitacao: Solicitacao; atualizar: (s: Solicitacao) => void }) {
+    if (solicitacao.deletadoEm) {
+        return (
+            <>
+                <p className='text-body-l leading-snug'>Você excluiu este pedido. Ele não aparece para as pessoas.</p>
+                <Link to='/itens-excluidos' className={buttonClasses('secondary', 'w-full')}>Ver itens excluídos</Link>
+            </>
+        );
+    }
+    const excluir = <ExcluirSolicitacao solicitacaoId={solicitacao.id} aoExcluir={atualizar} />;
     if (solicitacao.situacao !== 'ABERTA') {
-        return <p className='text-body-l leading-snug'>{SITUACAO_ENCERRADA[solicitacao.situacao]}</p>;
+        return (
+            <>
+                <p className='text-body-l leading-snug'>{SITUACAO_ENCERRADA[solicitacao.situacao]}</p>
+                {excluir}
+            </>
+        );
     }
     return (
         <>
@@ -32,6 +47,7 @@ function AcoesDono({ solicitacao, atualizar }: { solicitacao: Solicitacao; atual
                 Editar pedido
             </Link>
             <CancelarSolicitacao solicitacaoId={solicitacao.id} aoCancelar={atualizar} />
+            {excluir}
         </>
     );
 }
@@ -89,7 +105,7 @@ function DetalheSolicitacao() {
 
             <div className='grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12'>
                 <article className='flex min-w-0 flex-col gap-8'>
-                    {solicitacao.souDono && solicitacao.situacao === 'ABERTA' && (
+                    {solicitacao.souDono && solicitacao.situacao === 'ABERTA' && !solicitacao.deletadoEm && (
                         <InfoBanner tone='highlight' icon={<ShieldCheck size={18} />}>
                             <strong>Este é o seu pedido.</strong> Só você vê os botões de editar e cancelar.
                         </InfoBanner>
@@ -119,7 +135,7 @@ function DetalheSolicitacao() {
                         </div>
                     </header>
 
-                    {solicitacao.souDono && solicitacao.situacao === 'ABERTA' && (
+                    {solicitacao.souDono && solicitacao.situacao === 'ABERTA' && !solicitacao.deletadoEm && (
                         <section aria-labelledby='titulo-sugestoes' className='flex flex-col gap-4 rounded-painel bg-surface p-5 shadow-card md:p-7'>
                             <RotuloNumerado>Combinam com seu pedido</RotuloNumerado>
                             <h2 id='titulo-sugestoes' className='text-title-3'>Doações compatíveis</h2>

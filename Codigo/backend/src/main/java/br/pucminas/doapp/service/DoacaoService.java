@@ -94,7 +94,7 @@ public class DoacaoService {
     public DoacaoResposta cancelar(String id) {
         Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
         acesso.garantirDono(doacao.getDoadorId());
-        if (!doacao.ehDisponivel()) {
+        if (!doacao.ehDisponivel() || doacao.estaExcluida()) {
             throw new ConflitoException("Só dá para cancelar uma doação disponível. Se ela está reservada, desfaça a reserva antes.");
         }
 
@@ -108,6 +108,54 @@ public class DoacaoService {
         pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), cancelada,
                 "“%s” não está mais disponível", "Quem doou cancelou a doação.", "/reservas/" + pendente.getId()));
         return paraDono(cancelada);
+    }
+
+    public DoacaoResposta excluir(String id) {
+        Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
+        acesso.garantirDono(doacao.getDoadorId());
+        if (doacao.ehRascunho()) {
+            throw new ConflitoException("Isto ainda é um rascunho. Descarte-o em vez de excluir.");
+        }
+        if (doacao.getSituacao() == SituacaoDoacao.RESERVADA) {
+            throw new ConflitoException("Esta doação está reservada. Desfaça a reserva antes de excluir.");
+        }
+        if (doacao.estaExcluida()) {
+            return paraDono(doacao);
+        }
+
+        Instant agora = agora();
+        doacao.excluir(agora);
+        Doacao excluida = repository.save(doacao);
+        if (excluida.ehDisponivel()) {
+            List<Reserva> pendentes = reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc(
+                    excluida.getId(), EnumSet.of(SituacaoReserva.PENDENTE));
+            pendentes.forEach(pendente -> pendente.encerrar(agora));
+            reservas.saveAll(pendentes);
+            pendentes.forEach(pendente -> notificacoes.avisarSobreDoacao(pendente.getReceptorId(), excluida,
+                    "“%s” não está mais disponível", "Quem doou excluiu a doação.", "/reservas/" + pendente.getId()));
+        }
+        return paraDono(excluida);
+    }
+
+    public DoacaoResposta reativar(String id) {
+        Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
+        acesso.garantirDono(doacao.getDoadorId());
+        if (!doacao.estaExcluida()) {
+            return paraDono(doacao);
+        }
+        doacao.reativar(agora());
+        Doacao reativada = repository.save(doacao);
+        if (reativada.ehDisponivel()) {
+            combinacoes.paraDoacao(reativada);
+        }
+        return paraDono(reativada);
+    }
+
+    public List<DoacaoResposta> listarExcluidas() {
+        return repository.findByDoadorIdAndDeletadoEmIsNotNullOrderByDeletadoEmDesc(acesso.idUsuarioAtual())
+                .stream()
+                .map(this::paraDono)
+                .toList();
     }
 
     public void descartarRascunho(String id) {
@@ -159,7 +207,7 @@ public class DoacaoService {
     }
 
     public List<DoacaoResposta> listar(int limite) {
-        return comSelos(repository.findBySituacaoInOrderByPublicadaEmDesc(
+        return comSelos(repository.findBySituacaoInAndDeletadoEmIsNullOrderByPublicadaEmDesc(
                 Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, limite)));
     }
 
@@ -168,7 +216,7 @@ public class DoacaoService {
     }
 
     public List<DoacaoResposta> listarMinhas(Collection<SituacaoDoacao> situacoes) {
-        return repository.findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
+        return repository.findByDoadorIdAndSituacaoInAndDeletadoEmIsNullOrderByAtualizadaEmDesc(acesso.idUsuarioAtual(), situacoes)
                 .stream()
                 .map(this::paraDono)
                 .toList();
@@ -180,7 +228,7 @@ public class DoacaoService {
 
     public DoacaoResposta buscar(String id) {
         Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
-        if (doacao.ehRascunho() && !acesso.ehDono(doacao.getDoadorId())) {
+        if ((doacao.ehRascunho() || doacao.estaExcluida()) && !acesso.ehDono(doacao.getDoadorId())) {
             throw naoEncontrada();
         }
         var doador = usuarios.findById(doacao.getDoadorId());
@@ -231,6 +279,9 @@ public class DoacaoService {
     private Doacao editavelDoUsuario(String id) {
         Doacao doacao = repository.findById(id).orElseThrow(DoacaoService::naoEncontrada);
         acesso.garantirDono(doacao.getDoadorId());
+        if (doacao.estaExcluida()) {
+            throw new ConflitoException("Esta doação foi excluída. Reative-a para editar.");
+        }
         if (!doacao.ehRascunho() && !doacao.ehDisponivel()) {
             throw new ConflitoException("Só dá para editar uma doação disponível.");
         }

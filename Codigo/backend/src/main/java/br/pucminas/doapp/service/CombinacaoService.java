@@ -56,7 +56,7 @@ public class CombinacaoService {
 
     public List<CombinacaoResposta> listar(String solicitacaoId) {
         Map<String, Solicitacao> pedidos = solicitacoes
-                .findByReceptorIdAndSituacao(acesso.idUsuarioAtual(), SituacaoSolicitacao.ABERTA).stream()
+                .findByReceptorIdAndSituacaoAndDeletadoEmIsNull(acesso.idUsuarioAtual(), SituacaoSolicitacao.ABERTA).stream()
                 .filter(pedido -> solicitacaoId == null || solicitacaoId.equals(pedido.getId()))
                 .collect(Collectors.toMap(Solicitacao::getId, Function.identity()));
         if (pedidos.isEmpty()) {
@@ -71,7 +71,7 @@ public class CombinacaoService {
         return sugeridas.stream()
                 .filter(combinacao -> {
                     Doacao doacao = doacoesPorId.get(combinacao.getDoacaoId());
-                    return doacao != null && regras.compativeis(doacao, pedidos.get(combinacao.getSolicitacaoId()));
+                    return doacao != null && !doacao.estaExcluida() && regras.compativeis(doacao, pedidos.get(combinacao.getSolicitacaoId()));
                 })
                 .map(combinacao -> CombinacaoResposta.de(combinacao, pedidos.get(combinacao.getSolicitacaoId()),
                         resposta(doacoesPorId.get(combinacao.getDoacaoId()))))

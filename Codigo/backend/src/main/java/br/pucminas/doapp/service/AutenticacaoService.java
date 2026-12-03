@@ -54,14 +54,24 @@ public class AutenticacaoService {
         if (senhaLongaDemais(dados.senha())) {
             throw new DadosInvalidosException("senha", "Use no máximo 72 caracteres.");
         }
-        if (usuarios.existsByEmail(dados.email())) {
+        Optional<Usuario> existente = usuarios.findByEmail(dados.email());
+        if (existente.isPresent() && existente.get().getDeletadoEm() == null) {
             throw new ConflitoException(EMAIL_EM_USO);
         }
         var instituicao = dados.tipo() == TipoConta.INSTITUICAO
                 ? verificacao.montar(dados.tipoInstituicao(), dados.responsavel(), dados.cnpj(), null)
                 : null;
+        var localizacao = new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf());
+        if (existente.isPresent()) {
+            // Recadastro com o e-mail de uma conta excluída: reativa a mesma conta (mesmo id,
+            // histórico e itens) com os dados novos. A instituição passa pela verificação de novo.
+            Usuario reativada = existente.get();
+            reativada.reativar(dados.tipo(), dados.nome(), dados.telefone(), localizacao, instituicao,
+                    senhas.encode(dados.senha()), relogio.instant());
+            return sessao(usuarios.save(reativada), true);
+        }
         var usuario = new Usuario(dados.tipo(), dados.nome(), dados.email(), dados.telefone(),
-                new LocalizacaoConta(dados.bairro(), dados.cidade(), dados.uf()), instituicao,
+                localizacao, instituicao,
                 senhas.encode(dados.senha()), relogio.instant());
         try {
             usuario = usuarios.save(usuario);

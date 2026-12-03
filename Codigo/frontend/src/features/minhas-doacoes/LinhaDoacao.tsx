@@ -16,6 +16,7 @@ interface LinhaDoacaoProps {
     doacao: Doacao;
     onCancelar: (doacao: Doacao) => void;
     onDescartar: (doacao: Doacao) => void;
+    onExcluir: (doacao: Doacao) => void;
 }
 
 function detalhe(doacao: Doacao, agora: Date) {
@@ -54,7 +55,7 @@ function acaoPrincipal(doacao: Doacao) {
     }
 }
 
-function acoesDoMenu(doacao: Doacao, onCancelar: () => void, onDescartar: () => void): AcaoMenu[] {
+function acoesDoMenu(doacao: Doacao, onCancelar: () => void, onDescartar: () => void, onExcluir: () => void): AcaoMenu[] {
     if (doacao.situacao === 'RASCUNHO') {
         return [
             { rotulo: 'Continuar cadastro', para: `/adicionar/item/${doacao.id}` },
@@ -62,15 +63,18 @@ function acoesDoMenu(doacao: Doacao, onCancelar: () => void, onDescartar: () => 
         ];
     }
     const ver: AcaoMenu = { rotulo: 'Ver doação', para: `/doacoes/${doacao.id}` };
-    if (doacao.situacao !== 'DISPONIVEL') return [ver];
+    const excluir: AcaoMenu = { rotulo: 'Excluir doação', aoEscolher: onExcluir, perigo: true };
+    if (doacao.situacao === 'RESERVADA') return [ver];
+    if (doacao.situacao !== 'DISPONIVEL') return [ver, excluir];
     return [
         ver,
         { rotulo: 'Editar', para: `/doacoes/${doacao.id}/editar` },
         { rotulo: 'Cancelar doação', aoEscolher: onCancelar, perigo: true },
+        excluir,
     ];
 }
 
-function LinhaDoacao({ doacao, onCancelar, onDescartar }: LinhaDoacaoProps) {
+function LinhaDoacao({ doacao, onCancelar, onDescartar, onExcluir }: LinhaDoacaoProps) {
     const agora = useAgora();
     const titulo = doacao.titulo || 'Item sem nome';
     const selo = SELO_DA_SITUACAO[doacao.situacao];
@@ -97,7 +101,7 @@ function LinhaDoacao({ doacao, onCancelar, onDescartar }: LinhaDoacaoProps) {
                 </Link>
                 <MenuAcoes
                     rotulo={`Mais ações para ${titulo}`}
-                    acoes={acoesDoMenu(doacao, () => onCancelar(doacao), () => onDescartar(doacao))}
+                    acoes={acoesDoMenu(doacao, () => onCancelar(doacao), () => onDescartar(doacao), () => onExcluir(doacao))}
                 />
             </div>
         </article>

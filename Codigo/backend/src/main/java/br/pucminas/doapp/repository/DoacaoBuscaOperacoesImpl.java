@@ -23,7 +23,8 @@ public class DoacaoBuscaOperacoesImpl implements DoacaoBuscaOperacoes {
     @Override
     public List<Doacao> buscar(DoacaoFiltro filtro, int limite) {
         var criterios = Criteria.where("situacao")
-                .in(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA);
+                .in(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA)
+                .and("deletadoEm").is(null);
 
         if (filtro.temTexto()) {
             // Cada palavra precisa aparecer em algum campo, em qualquer ordem e no

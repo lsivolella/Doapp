@@ -19,6 +19,7 @@ import Home from './pages/Home';
 import ItemPublicado from './pages/ItemPublicado';
 import Menu from './pages/Menu';
 import MinhasDoacoes from './pages/MinhasDoacoes';
+import ItensExcluidos from './pages/ItensExcluidos';
 import NaoEncontrada from './pages/NaoEncontrada';
 import Notificacoes from './pages/Notificacoes';
 import Perfil from './pages/Perfil';
@@ -49,6 +50,7 @@ function App() {
           <Route path='/reservas/:id/entregar' element={<EntregarReserva />} />
           <Route path='/sugestoes' element={<Sugestoes />} />
           <Route path='/minhas-doacoes' element={<MinhasDoacoes />} />
+          <Route path='/itens-excluidos' element={<ItensExcluidos />} />
           <Route path='/doacoes/:id/editar' element={<EditarDoacao />} />
           <Route path='/menu' element={<Menu />} />
           <Route path='/conta' element={<Conta />} />

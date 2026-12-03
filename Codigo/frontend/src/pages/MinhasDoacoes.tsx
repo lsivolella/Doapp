@@ -13,10 +13,10 @@ import { ABAS, abaDaDoacao, abaDoParametro, type AbaMinhasDoacoes } from '@/feat
 import LinhaDoacao from '@/features/minhas-doacoes/LinhaDoacao';
 import { useMinhasDoacoes } from '@/features/minhas-doacoes/useMinhasDoacoes';
 import { ApiError } from '@/services/api';
-import { cancelarDoacao, descartarRascunho } from '@/services/doacoes';
+import { cancelarDoacao, descartarRascunho, excluirDoacao } from '@/services/doacoes';
 import type { Doacao } from '@/types/doacao';
 
-type Confirmacao = { tipo: 'cancelar' | 'descartar'; doacao: Doacao };
+type Confirmacao = { tipo: 'cancelar' | 'descartar' | 'excluir'; doacao: Doacao };
 
 const TEXTOS_CONFIRMACAO = {
     cancelar: {
@@ -30,6 +30,12 @@ const TEXTOS_CONFIRMACAO = {
         descricao: 'O rascunho e as fotos dele são apagados. Não dá para desfazer.',
         confirmar: 'Sim, descartar',
         erro: 'Não conseguimos descartar o rascunho. Tente de novo.',
+    },
+    excluir: {
+        titulo: 'Excluir esta doação?',
+        descricao: 'Ela some da sua lista e da vitrine, mas fica guardada com as fotos. Se mudar de ideia, reative em Menu › Itens excluídos.',
+        confirmar: 'Sim, excluir',
+        erro: 'Não conseguimos excluir a doação. Tente de novo.',
     },
 };
 
@@ -56,6 +62,7 @@ function MinhasDoacoes() {
         setErroAcao(null);
         try {
             if (confirmacao.tipo === 'cancelar') await cancelarDoacao(confirmacao.doacao.id);
+            else if (confirmacao.tipo === 'excluir') await excluirDoacao(confirmacao.doacao.id);
             else await descartarRascunho(confirmacao.doacao.id);
             fecharConfirmacao();
             recarregar();
@@ -124,6 +131,7 @@ function MinhasDoacoes() {
                                                 doacao={doacao}
                                                 onCancelar={(alvo) => setConfirmacao({ tipo: 'cancelar', doacao: alvo })}
                                                 onDescartar={(alvo) => setConfirmacao({ tipo: 'descartar', doacao: alvo })}
+                                                onExcluir={(alvo) => setConfirmacao({ tipo: 'excluir', doacao: alvo })}
                                             />
                                         </li>
                                     ))}

@@ -232,8 +232,78 @@ class DoacaoServiceTest {
     }
 
     @Test
+    void excluiDoacaoDisponivelSemApagarEEncerraOsPedidosPendentes() {
+        Doacao doacao = publicada("d1");
+        var pendente = new Reserva("d1", "receptor-1", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(doacao));
+        when(reservas.findByDoacaoIdAndSituacaoInOrderByCriadaEmAsc("d1", EnumSet.of(SituacaoReserva.PENDENTE)))
+                .thenReturn(List.of(pendente));
+
+        var excluida = service.excluir("d1");
+
+        assertThat(excluida.deletadoEm()).isEqualTo(AGORA);
+        assertThat(excluida.situacao()).isEqualTo(SituacaoDoacao.DISPONIVEL);
+        assertThat(pendente.getSituacao()).isEqualTo(SituacaoReserva.ENCERRADA);
+        verify(repository, never()).delete(any());
+        verify(notificacoes).avisarSobreDoacao(eq("receptor-1"), eq(doacao), any(), any(), any());
+    }
+
+    @Test
+    void naoExcluiDoacaoReservada() {
+        Doacao reservada = publicada("d1");
+        reservada.reservar("r1", "outra-pessoa", AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(reservada));
+
+        assertThatThrownBy(() -> service.excluir("d1")).isInstanceOf(ConflitoException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void soODonoExclui() {
+        when(repository.findById("d1")).thenReturn(Optional.of(publicada("d1")));
+        doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))
+                .when(acesso).garantirDono(DONO);
+
+        assertThatThrownBy(() -> service.excluir("d1")).isInstanceOf(AcessoNegadoException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void reativaDoacaoExcluidaMantendoFotosEGerandoSugestoes() {
+        Doacao doacao = publicada("d1");
+        doacao.excluir(AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(doacao));
+
+        var reativada = service.reativar("d1");
+
+        assertThat(reativada.deletadoEm()).isNull();
+        assertThat(reativada.fotos()).isNotEmpty();
+        verify(combinacoes).paraDoacao(doacao);
+    }
+
+    @Test
+    void doacaoExcluidaSomeParaQuemNaoEDono() {
+        Doacao doacao = publicada("d1");
+        doacao.excluir(AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(doacao));
+        when(acesso.ehDono(DONO)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.buscar("d1")).isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void naoEditaDoacaoExcluida() {
+        Doacao doacao = publicada("d1");
+        doacao.excluir(AGORA);
+        when(repository.findById("d1")).thenReturn(Optional.of(doacao));
+
+        assertThatThrownBy(() -> service.atualizar("d1", requisicao("Casaco", null, null)))
+                .isInstanceOf(ConflitoException.class);
+    }
+
+    @Test
     void listaTodasAsDoacoesDoUsuarioComOsPedidosDasDisponiveis() {
-        when(repository.findByDoadorIdAndSituacaoInOrderByAtualizadaEmDesc(DONO, EnumSet.allOf(SituacaoDoacao.class)))
+        when(repository.findByDoadorIdAndSituacaoInAndDeletadoEmIsNullOrderByAtualizadaEmDesc(DONO, EnumSet.allOf(SituacaoDoacao.class)))
                 .thenReturn(List.of(publicada("d1"), rascunho("d2", DONO)));
         when(reservas.countByDoacaoIdAndSituacao("d1", SituacaoReserva.PENDENTE)).thenReturn(3L);
 
@@ -419,7 +489,7 @@ class DoacaoServiceTest {
 
     @Test
     void vitrineListaDisponiveisEReservadas() {
-        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+        when(repository.findBySituacaoInAndDeletadoEmIsNullOrderByPublicadaEmDesc(
                 Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
                 .thenReturn(List.of(publicada("d1")));
 
@@ -449,7 +519,7 @@ class DoacaoServiceTest {
     void vitrineMarcaAsDoacoesDeInstituicoesVerificadas() {
         Doacao outra = rascunhoCompleto("d2", "pessoa-2");
         outra.publicar(AGORA, Duration.ofDays(30));
-        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+        when(repository.findBySituacaoInAndDeletadoEmIsNullOrderByPublicadaEmDesc(
                 Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
                 .thenReturn(List.of(publicada("d1"), outra));
         when(usuarios.findAllById(any())).thenReturn(List.of(instituicao(VerificacaoCnpj.VERIFICADO)));
@@ -462,7 +532,7 @@ class DoacaoServiceTest {
     void vitrineMarcaAsDoacoesDeQuemEstaOlhando() {
         Doacao outra = rascunhoCompleto("d2", "pessoa-2");
         outra.publicar(AGORA, Duration.ofDays(30));
-        when(repository.findBySituacaoInOrderByPublicadaEmDesc(
+        when(repository.findBySituacaoInAndDeletadoEmIsNullOrderByPublicadaEmDesc(
                 Set.of(SituacaoDoacao.DISPONIVEL, SituacaoDoacao.RESERVADA), PageRequest.of(0, 20)))
                 .thenReturn(List.of(publicada("d1"), outra));
         when(acesso.idUsuarioOuVisitante()).thenReturn(Optional.of(DONO));

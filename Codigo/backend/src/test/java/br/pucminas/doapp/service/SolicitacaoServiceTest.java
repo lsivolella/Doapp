@@ -170,6 +170,58 @@ class SolicitacaoServiceTest {
     }
 
     @Test
+    void donoExcluiOPedidoSemApagar() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", DONO)));
+
+        var excluida = service.excluir("s1");
+
+        assertThat(excluida.deletadoEm()).isNotNull();
+        assertThat(excluida.situacao()).isEqualTo(SituacaoSolicitacao.ABERTA);
+        verify(repository, never()).delete(any());
+        verify(acesso).garantirDono(DONO);
+    }
+
+    @Test
+    void outraPessoaNaoExclui() {
+        when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", OUTRA_PESSOA)));
+        doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))
+                .when(acesso).garantirDono(OUTRA_PESSOA);
+
+        assertThatThrownBy(() -> service.excluir("s1")).isInstanceOf(AcessoNegadoException.class);
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void reativaPedidoAbertoEGeraAsCombinacoes() {
+        var pedido = solicitacao("s1", DONO);
+        pedido.excluir(java.time.Instant.parse("2026-11-01T10:00:00Z"));
+        when(repository.findById("s1")).thenReturn(Optional.of(pedido));
+
+        var reativado = service.reativar("s1");
+
+        assertThat(reativado.deletadoEm()).isNull();
+        verify(combinacoes).paraSolicitacao(pedido);
+    }
+
+    @Test
+    void pedidoExcluidoSomeParaOutrasPessoas() {
+        var pedido = solicitacao("s1", OUTRA_PESSOA);
+        pedido.excluir(java.time.Instant.parse("2026-11-01T10:00:00Z"));
+        when(repository.findById("s1")).thenReturn(Optional.of(pedido));
+
+        assertThatThrownBy(() -> service.buscar("s1")).isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void pedidoExcluidoNaoPodeSerEditado() {
+        var pedido = solicitacao("s1", DONO);
+        pedido.excluir(java.time.Instant.parse("2026-11-01T10:00:00Z"));
+        when(repository.findById("s1")).thenReturn(Optional.of(pedido));
+
+        assertThatThrownBy(() -> service.editar("s1", requisicao())).isInstanceOf(ConflitoException.class);
+    }
+
+    @Test
     void outraPessoaNaoCancela() {
         when(repository.findById("s1")).thenReturn(Optional.of(solicitacao("s1", OUTRA_PESSOA)));
         doThrow(new AcessoNegadoException("Só quem criou este item pode alterá-lo."))

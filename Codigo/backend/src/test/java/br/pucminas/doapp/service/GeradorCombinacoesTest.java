@@ -71,7 +71,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void doacaoPublicadaGeraSoParaOsPedidosCompativeis() {
-        when(solicitacoes.findBySituacaoAndCategoriaId(SituacaoSolicitacao.ABERTA, CATEGORIA))
+        when(solicitacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoSolicitacao.ABERTA, CATEGORIA))
                 .thenReturn(List.of(pedido, pedidoEm("s2", "Contagem")));
 
         gerador.paraDoacao(doacao);
@@ -86,7 +86,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void pedidoGeraParaAsDoacoesDisponiveisCompativeis() {
-        when(doacoes.findBySituacaoAndCategoriaId(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
+        when(doacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
 
         gerador.paraSolicitacao(pedido);
 
@@ -96,7 +96,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void naoRepeteOParQueJaFoiSugerido() {
-        when(doacoes.findBySituacaoAndCategoriaId(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
+        when(doacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
         when(combinacoes.existsByDoacaoIdAndSolicitacaoId("d1", "s1")).thenReturn(true);
 
         gerador.paraSolicitacao(pedido);
@@ -107,7 +107,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void parJaSugeridoNaoAvisaDeNovoAoPublicar() {
-        when(solicitacoes.findBySituacaoAndCategoriaId(SituacaoSolicitacao.ABERTA, CATEGORIA)).thenReturn(List.of(pedido));
+        when(solicitacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoSolicitacao.ABERTA, CATEGORIA)).thenReturn(List.of(pedido));
         when(combinacoes.existsByDoacaoIdAndSolicitacaoId("d1", "s1")).thenReturn(true);
 
         gerador.paraDoacao(doacao);
@@ -117,7 +117,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void duasGeracoesSimultaneasNaoDaoErroNemAvisoRepetido() {
-        when(doacoes.findBySituacaoAndCategoriaId(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
+        when(doacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoDoacao.DISPONIVEL, CATEGORIA)).thenReturn(List.of(doacao));
         when(combinacoes.save(any())).thenThrow(new DuplicateKeyException("par repetido"));
 
         assertThatCode(() -> gerador.paraSolicitacao(pedido)).doesNotThrowAnyException();
@@ -126,7 +126,7 @@ class GeradorCombinacoesTest {
 
     @Test
     void falhaNoBancoNaoImpedeAPublicacao() {
-        when(solicitacoes.findBySituacaoAndCategoriaId(SituacaoSolicitacao.ABERTA, CATEGORIA))
+        when(solicitacoes.findBySituacaoAndCategoriaIdAndDeletadoEmIsNull(SituacaoSolicitacao.ABERTA, CATEGORIA))
                 .thenThrow(new DataAccessResourceFailureException("sem conexão"));
 
         assertThatCode(() -> gerador.paraDoacao(doacao)).doesNotThrowAnyException();

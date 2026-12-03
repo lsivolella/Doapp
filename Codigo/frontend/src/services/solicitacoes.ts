@@ -49,3 +49,15 @@ export function enviarFotoSolicitacao(id: string, arquivo: File) {
 export function removerFotoSolicitacao(id: string, fotoId: string) {
   return api<void>(`/solicitacoes/${encodeURIComponent(id)}/fotos/${encodeURIComponent(fotoId)}`, { method: 'DELETE' });
 }
+
+export function excluirSolicitacao(id: string) {
+  return api<Solicitacao>(`/solicitacoes/${id}/excluir`, { method: 'POST' });
+}
+
+export function reativarSolicitacao(id: string) {
+  return api<Solicitacao>(`/solicitacoes/${id}/reativar`, { method: 'POST' });
+}
+
+export function listarSolicitacoesExcluidas() {
+  return api<Solicitacao[]>('/solicitacoes/excluidas');
+}

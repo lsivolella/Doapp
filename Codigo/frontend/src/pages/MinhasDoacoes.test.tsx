@@ -86,7 +86,7 @@ describe('MinhasDoacoes', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Mais ações para Berço de madeira' }));
 
         const menu = screen.getByRole('menu', { name: 'Mais ações para Berço de madeira' });
-        expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Ver doação', 'Editar', 'Cancelar doação']);
+        expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Ver doação', 'Editar', 'Cancelar doação', 'Excluir doação']);
         expect(within(menu).getByRole('menuitem', { name: 'Editar' })).toHaveAttribute('href', '/doacoes/d1/editar');
 
         await userEvent.keyboard('{Escape}');
@@ -106,6 +106,20 @@ describe('MinhasDoacoes', () => {
         expect(servico.cancelarDoacao).toHaveBeenCalledWith('d1');
         await waitFor(() => expect(screen.getByRole('tab', { name: 'Concluídas (1)' })).toBeInTheDocument());
         expect(servico.listarMinhasDoacoes).toHaveBeenCalledTimes(2);
+    });
+
+    it('exclui sem apagar depois de confirmar e recarrega a lista', async () => {
+        servico.excluirDoacao.mockResolvedValue(doacao({ id: 'd1', situacao: 'DISPONIVEL', deletadoEm: '2026-12-03T12:00:00Z' }));
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Mais ações para Berço de madeira' }));
+        await userEvent.click(screen.getByRole('menuitem', { name: 'Excluir doação' }));
+        const dialogo = screen.getByRole('dialog', { name: 'Excluir esta doação?' });
+        expect(dialogo).toHaveTextContent('Itens excluídos');
+        await userEvent.click(within(dialogo).getByRole('button', { name: 'Sim, excluir' }));
+
+        expect(servico.excluirDoacao).toHaveBeenCalledWith('d1');
+        await waitFor(() => expect(servico.listarMinhasDoacoes).toHaveBeenCalledTimes(2));
     });
 
     it('mostra o erro da API no diálogo e não fecha', async () => {
