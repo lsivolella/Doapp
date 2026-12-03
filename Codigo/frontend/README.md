@@ -31,7 +31,9 @@ src/
 ├── components/           componentes reutilizáveis (botões, campos, cartões, diálogo, etapas…)
 ├── features/
 │   ├── cadastro-doacao/  assistente de cadastro de doação: estado, validação, etapas e aviso de saída
-│   └── solicitacao/      assistente de pedido (cadastro e edição), cartão, selo de urgência e cancelamento
+│   ├── solicitacao/      assistente de pedido (cadastro e edição), cartão, selo de urgência e cancelamento
+│   └── …                 autenticacao, bate-papo, categoria, combinacao, compartilhar, conta, doacao,
+│                         instituicao, minhas-doacoes, notificacoes, perfil, push e reserva
 ├── pages/                telas ligadas às rotas
 ├── layouts/              moldura das páginas (cabeçalho)
 ├── services/             chamadas à API e a serviços externos
@@ -45,24 +47,40 @@ src/
 
 ## Rotas
 
+Rotas públicas (qualquer pessoa abre):
+
 | Rota | Tela |
 |---|---|
-| `/adicionar` | Escolha entre cadastrar um item ou um pedido; com um rascunho de doação, mostra a faixa "Continuar rascunho" |
-| `/adicionar/item` | Cadastro de item em 4 etapas (Fotos, Detalhes, Entrega e Revisar); oferece continuar o rascunho existente |
-| `/adicionar/item/:id?etapa=N` | Cadastro do rascunho `id`, na etapa `N` |
+| `/` | Início: doações recentes, pedidos com os urgentes primeiro e convite para entrar |
+| `/buscar?q=` | Busca por palavra, com filtros de categoria, cidade e urgência |
+| `/doacoes/:id` | Detalhe da doação, com fotos, selo de instituição verificada e "Pedir item" |
+| `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar |
+| `/dicas-de-seguranca` | Dicas para a entrega |
+| `/entrar`, `/criar-conta` | Login e cadastro de pessoa ou instituição |
+| `/esqueci-senha`, `/redefinir-senha` | Recuperação de senha por e-mail |
+
+Rotas protegidas (exigem conta, dentro de `<RotaProtegida />`):
+
+| Rota | Tela |
+|---|---|
+| `/adicionar` | Escolha entre cadastrar um item ou um pedido; com um rascunho de doação, mostra "Continuar rascunho" |
+| `/adicionar/item/:id?` | Cadastro de item em 4 etapas (Fotos, Detalhes, Entrega e Revisar), com rascunho (`?etapa=N`) |
 | `/adicionar/item/:id/publicado` | Confirmação depois de publicar, com os próximos passos e o botão de compartilhar |
-| `/doacoes/:id` | Provisória, até a página da doação existir |
-| `/adicionar/pedido` | Cadastro de pedido em 3 etapas (só título, categoria e urgência são obrigatórios) |
+| `/adicionar/pedido` | Cadastro de pedido em 3 etapas (obrigatórios: título, categoria, urgência, bairro e cidade) |
 | `/adicionar/pedido/:id/publicado` | Confirmação depois de publicar o pedido |
-| `/pedidos/:id` | Detalhe do pedido; o dono vê editar e cancelar, com as ações fixas no rodapé no celular |
 | `/pedidos/:id/editar` | Edição de um pedido aberto, só para o dono |
-| `/minhas-doacoes` | Doações de quem está logado nas abas No ar, Em andamento, Concluídas e Rascunhos (a aba fica em `?aba=`), com editar, cancelar e descartar no menu de cada uma |
-| `/doacoes/:id/editar` | Edição de uma doação disponível, só para o dono: usa o mesmo assistente, abre na revisão e só salva em "Salvar alterações" |
-| `/buscar?q=` | Resultado da busca do cabeçalho (provisório, até a busca na API existir) |
-| `/menu` | Menu da conta, com "Sair" |
-| `/voce` | Perfil com contadores e as abas Doando, Doados, Pedindo e Recebidos (a aba fica em `?aba=`) |
-| `/notificacoes` | Central de notificações, agrupada em Hoje, Esta semana e Anteriores; as não lidas aparecem em branco e o botão de cada uma leva ao item |
-| `/bate-papo`, `/localizacao` | Provisórias, já ligadas à navegação do cabeçalho |
+| `/doacoes/:id/editar` | Edição de uma doação disponível, só para o dono |
+| `/minhas-doacoes` | Doações nas abas No ar, Em andamento, Concluídas e Rascunhos (`?aba=`) |
+| `/itens-excluidos` | Doações e pedidos excluídos, com a opção de reativar |
+| `/reservas/:id` | Linha do tempo da reserva; o receptor vê o QR code e o código de entrega |
+| `/reservas/:id/entregar` | O doador confirma a entrega lendo o QR code ou digitando o código de 6 dígitos |
+| `/sugestoes` | Doações sugeridas para os pedidos abertos (match) |
+| `/bate-papo`, `/bate-papo/:id` | Lista de conversas e conversa em tempo real |
+| `/voce` | Perfil com contadores e as abas Doando, Doados, Pedindo e Recebidos (`?aba=`) |
+| `/notificacoes` | Central de notificações, agrupada em Hoje, Esta semana e Anteriores |
+| `/menu`, `/conta` | Menu da conta e dados da conta (senha, avisos no celular e exclusão) |
+
+`/theme` mostra os tokens do tema, para conferência visual. Qualquer outra rota abre a página "não encontrada".
 
 ### Cabeçalho e navegação
 

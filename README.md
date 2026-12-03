@@ -44,7 +44,7 @@ O projeto está alinhado ao ODS 11 (Cidades e Comunidades Sustentáveis) e foi d
 | Material | Onde está |
 |---|---|
 | Aplicação publicada | https://doapp.onrender.com |
-| Documentação do projeto (PDF) | [`Documentacao`](Documentacao) |
+| Documentação do projeto | [`Documentacao/README.md`](Documentacao/README.md) e [PDF](Documentacao/Documentacao-Doapp.pdf) |
 | Apresentação final (slides) | [`Divulgacao/Apresentacao`](Divulgacao/Apresentacao) |
 | Vídeo de divulgação | [`Divulgacao/Video`](Divulgacao/Video) |
 | Protótipo de interfaces | [Figma](https://www.figma.com/design/7N80RNJ7UMyFksLvjtEjnw/TIAW2---Desenvolvimento-Centrado-no-Usu%C3%A1rio?node-id=327-1675) |
@@ -60,7 +60,7 @@ O projeto está alinhado ao ODS 11 (Cidades e Comunidades Sustentáveis) e foi d
 |---|---|
 | [`Artefatos`](Artefatos) | Personas, proposta de valor, requisitos e demais artefatos produzidos ao longo do semestre |
 | [`Codigo`](Codigo) | Código-fonte da aplicação (front-end em React e back-end em Spring Boot) |
-| [`Documentacao`](Documentacao) | Atas e documentos formais do projeto |
+| [`Documentacao`](Documentacao) | Documentação final do projeto (texto e PDF), imagens e modelos de ata |
 | [`Divulgacao`](Divulgacao) | Apresentações e vídeo de divulgação |
 
 ## Gestão do projeto
@@ -129,7 +129,8 @@ docker compose up --build -d
 |---|---|
 | Doapp (front-end) | http://localhost:5173 |
 | API | http://localhost:8080 |
-| E-mails de teste (Mailpit) | http://localhost:8025 |
+
+O envio de e-mails (recuperação de senha) precisa de um servidor SMTP configurado no `.env`. Sem ele, a API sobe normalmente e só não envia os e-mails. Os detalhes estão no [README do código](Codigo/README.md).
 
 Para começar com os mesmos dados de demonstração da versão publicada, rode na raiz do repositório (precisa do Node 18 ou mais novo):
 
