@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, Settings, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArchiveRestore, ChevronRight, LogOut, Settings, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -26,6 +26,11 @@ function Menu() {
                 <Link to='/sugestoes' className={LINHA}>
                     <span aria-hidden className='grid size-10 place-items-center rounded-xl bg-highlight-soft text-foreground'><Sparkles size={20} /></span>
                     <span className='flex-1'>Sugestões para você</span>
+                    <ChevronRight size={20} className='text-faint' aria-hidden />
+                </Link>
+                <Link to='/itens-excluidos' className={LINHA}>
+                    <span aria-hidden className='grid size-10 place-items-center rounded-xl bg-surface-soft text-muted'><ArchiveRestore size={20} /></span>
+                    <span className='flex-1'>Itens excluídos</span>
                     <ChevronRight size={20} className='text-faint' aria-hidden />
                 </Link>
             </section>
