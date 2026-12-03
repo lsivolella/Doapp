@@ -1,6 +1,13 @@
-cff-version: 1.0.1
+cff-version: 1.2.0
 message: Please cite this software using these metadata.
+type: software
 title: Doapp
+abstract: >-
+  Plataforma web que conecta quem quer doar com quem precisa receber.
+  O doador cadastra o item com foto e descrição, o receptor informa do que
+  precisa e os dois combinam a retirada ou entrega pela própria plataforma.
+  Projeto alinhado ao ODS 11, desenvolvido no Trabalho Interdisciplinar 2 do
+  curso de Engenharia de Software da PUC Minas, 2º semestre de 2026.
 authors:
   - family-names: Freitas da Silva
     given-names: Ana Clara
@@ -28,6 +35,7 @@ keywords:
   - React
   - Spring Boot
 repository-code: https://github.com/ICEI-PUC-Minas-PPLES-TI/plf-es-2026-2-ti2-7600100-doapp
+url: https://doapp.onrender.com
 license: CC-BY-4.0
 version: 1.0.0
-date-released: "2026-11-02"
+date-released: "2026-11-29"
