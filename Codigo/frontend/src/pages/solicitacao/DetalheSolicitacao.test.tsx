@@ -145,6 +145,21 @@ describe('DetalheSolicitacao', () => {
         expect(screen.queryByRole('link', { name: 'Editar pedido' })).not.toBeInTheDocument();
     });
 
+    it('o dono exclui o pedido sem apagar e vê o caminho para reativar', async () => {
+        servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
+        servico.excluirSolicitacao.mockResolvedValue(solicitacao({ souDono: true, deletadoEm: '2026-12-03T12:00:00Z' }));
+        abrir();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Excluir pedido' }));
+        const dialogo = screen.getByRole('dialog', { name: 'Excluir este pedido?' });
+        await userEvent.click(within(dialogo).getByRole('button', { name: 'Sim, excluir pedido' }));
+
+        expect(servico.excluirSolicitacao).toHaveBeenCalledWith('s1');
+        expect(await screen.findByText('Você excluiu este pedido. Ele não aparece para as pessoas.')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver itens excluídos' })).toHaveAttribute('href', '/itens-excluidos');
+        expect(screen.queryByRole('link', { name: 'Editar pedido' })).not.toBeInTheDocument();
+    });
+
     it('manter o pedido fecha a confirmação sem cancelar', async () => {
         servico.buscarSolicitacao.mockResolvedValue(solicitacao({ souDono: true }));
         abrir();

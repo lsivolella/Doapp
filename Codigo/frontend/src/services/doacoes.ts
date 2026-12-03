@@ -66,3 +66,15 @@ export function cancelarDoacao(id: string) {
 export function buscarDoacao(id: string) {
   return api<Doacao>(`/doacoes/${id}`);
 }
+
+export function excluirDoacao(id: string) {
+  return api<Doacao>(`/doacoes/${id}/excluir`, { method: 'POST' });
+}
+
+export function reativarDoacao(id: string) {
+  return api<Doacao>(`/doacoes/${id}/reativar`, { method: 'POST' });
+}
+
+export function listarDoacoesExcluidas() {
+  return api<Doacao[]>('/doacoes/excluidas');
+}
