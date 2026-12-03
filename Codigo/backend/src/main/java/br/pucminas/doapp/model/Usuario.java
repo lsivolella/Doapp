@@ -128,6 +128,16 @@ public class Usuario {
         this.versaoSessao++;
     }
 
+    public void reativar(TipoConta tipo, String nome, String telefone, LocalizacaoConta localizacao,
+            InstituicaoDados instituicao, String senhaHash, Instant agora) {
+        this.tipo = tipo;
+        atualizar(nome, telefone, localizacao, instituicao);
+        this.senhaHash = senhaHash;
+        this.senhaAlteradaEm = agora;
+        this.deletadoEm = null;
+        this.versaoSessao++;
+    }
+
     public void excluir(Instant agora) {
         this.deletadoEm = agora;
         this.versaoSessao++;

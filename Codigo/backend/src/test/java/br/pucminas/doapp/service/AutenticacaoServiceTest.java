@@ -101,12 +101,30 @@ class AutenticacaoServiceTest {
 
     @Test
     void emailJaCadastradoDa409() {
-        when(usuarios.existsByEmail("maria@email.com")).thenReturn(true);
+        when(usuarios.findByEmail("maria@email.com")).thenReturn(Optional.of(contaExistente("outra-senha")));
 
         assertThatThrownBy(() -> servico.cadastrar(cadastro()))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessage("Já existe uma conta com este e-mail.");
         verify(usuarios, never()).save(any());
+    }
+
+    @Test
+    void recadastroComEmailDeContaExcluidaReativaAMesmaConta() {
+        Usuario excluida = contaExistente("senha-antiga");
+        excluida.excluir(AGORA.minusSeconds(3600));
+        when(usuarios.findByEmail("maria@email.com")).thenReturn(Optional.of(excluida));
+
+        servico.cadastrar(cadastro());
+
+        var salvo = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarios).save(salvo.capture());
+        Usuario reativada = salvo.getValue();
+        assertThat(reativada.getId()).isEqualTo("u1");
+        assertThat(reativada.getDeletadoEm()).isNull();
+        assertThat(reativada.getNome()).isEqualTo("Maria da Silva");
+        assertThat(senhas.matches("segredo123", reativada.getSenhaHash())).isTrue();
+        assertThat(reativada.getVersaoSessao()).isEqualTo(2);
     }
 
     @Test
