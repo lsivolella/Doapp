@@ -9,19 +9,20 @@ Esta pasta reúne todo o código-fonte do Doapp. O projeto é organizado como um
 
 O front-end se comunica com o back-end por meio de requisições HTTP à API.
 
-## Estrutura prevista
+## Estrutura
 
 ```
 Codigo/
+├── docker-compose.yml    sobe banco, API e front-end juntos
+├── scripts/              carga dos dados de demonstração
 ├── frontend/
 │   └── src/
-│       ├── assets/       imagens e ícones
 │       ├── components/   componentes reutilizáveis
-│       ├── pages/        telas da aplicação
-│       ├── services/     chamadas à API do back-end
-│       ├── hooks/
-│       ├── contexts/
-│       └── routes/
+│       ├── features/     uma pasta por funcionalidade (doação, pedido, reserva, bate-papo…)
+│       ├── pages/        telas ligadas às rotas
+│       ├── layouts/      moldura das páginas
+│       ├── services/     chamadas à API e a serviços externos
+│       └── …             hooks, types, config, theme, utils e test (detalhes no README do front-end)
 └── backend/
     └── src/main/java/br/pucminas/doapp/
         ├── controller/   endpoints da API

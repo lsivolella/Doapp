@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Documentacao/images/logo-doapp-claro.svg">
+    <img src="Documentacao/images/logo-doapp-escuro.svg" alt="Logo do Doapp" width="280">
+  </picture>
+</p>
+
 # Doapp
 
 O Doapp é uma plataforma web que conecta quem quer doar com quem precisa receber. **Acesse em https://doapp.onrender.com.**
